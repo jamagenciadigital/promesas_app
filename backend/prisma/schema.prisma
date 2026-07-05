@@ -639,6 +639,7 @@ model deportes {
   deportes_config_campos deportes_config_campos[]
   ligas                  ligas[]
   escenarios             escenarios[]
+  escenario_deportes     escenario_deportes[]
 
   @@schema("public")
 }
@@ -858,6 +859,7 @@ model escenarios {
   perfiles_escenarios_administrador_idToperfiles perfiles?            @relation("escenarios_administrador_idToperfiles", fields: [administrador_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   perfiles_escenarios_gestor_idToperfiles        perfiles?            @relation("escenarios_gestor_idToperfiles", fields: [gestor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   reserva_escenario                              reserva_escenario[]
+  escenario_deportes                             escenario_deportes[]
   deportes                                       deportes?            @relation(fields: [deporte_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   incidencias                                    incidencias[]
   capacidad                                      Int?
@@ -865,6 +867,18 @@ model escenarios {
   campos_reserva_particular                      Json?                @default("[{\"id\": \"nombre\", \"label\": \"Nombre\", \"tipo\": \"text\", \"requerido\": true, \"fijo\": true}, {\"id\": \"correo\", \"label\": \"Correo\", \"tipo\": \"email\", \"requerido\": true, \"fijo\": true}]")
   auditoria_escenario                            auditoria_escenario[]
 
+  @@schema("public")
+}
+
+model escenario_deportes {
+  id           String   @id @default(uuid()) @db.Uuid
+  escenario_id String   @db.Uuid
+  deporte_id   String   @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  escenarios   escenarios @relation(fields: [escenario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  deportes     deportes   @relation(fields: [deporte_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([escenario_id, deporte_id])
   @@schema("public")
 }
 

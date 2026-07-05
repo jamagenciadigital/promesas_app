@@ -36,6 +36,20 @@ interface AgendaEvent {
   isJuego?: boolean;
 }
 
+const getLocalDateString = (dateInput: any): string => {
+  if (!dateInput) return '';
+  if (typeof dateInput === 'string') {
+    const datePart = dateInput.includes('T') ? dateInput.split('T')[0] : dateInput.split(' ')[0];
+    return datePart.substring(0, 10);
+  }
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
 export default function Calendar() {
   const { profile } = useAuth();
   const { t } = useLanguage();
@@ -160,7 +174,7 @@ export default function Calendar() {
         fetchTeamPlayersCount(selectedEvent.equipo_id);
         
         // Cargar planificación para tener el título correcto en el Modal
-        const dateOnly = selectedEvent.fecha.includes('T') ? selectedEvent.fecha.split('T')[0] : selectedEvent.fecha.split(' ')[0];
+        const dateOnly = getLocalDateString(selectedEvent.fecha);
         supabase
           .from('planificaciones')
           .select('*')
@@ -565,16 +579,7 @@ export default function Calendar() {
       // 1. Buscar planificación (Normalización de fecha ULTRA-RESISTENTE)
       if (eventToUse?.tipo === 'entrenamiento' && eventToUse.equipo_id) {
         // Extraemos solo YYYY-MM-DD cortando por T, por espacio o por longitud
-        const rawDate = eventToUse.fecha;
-        let dateOnly = '';
-        
-        if (typeof rawDate === 'string') {
-          // Cortamos en el primer caracter que no sea de fecha o simplemente los primeros 10
-          dateOnly = rawDate.includes('T') ? rawDate.split('T')[0] : rawDate.split(' ')[0];
-          if (dateOnly.length > 10) dateOnly = dateOnly.substring(0, 10);
-        } else {
-          dateOnly = new Date(rawDate).toISOString().split('T')[0];
-        }
+        const dateOnly = getLocalDateString(eventToUse.fecha);
 
         const { data: planning, error: pError } = await supabase
           .from('planificaciones')
@@ -1970,8 +1975,8 @@ export default function Calendar() {
                             onClick={() => {
                               const newData = [...attendanceData];
                               newData[idx].estado = status.id;
-                              // Limpiar evaluaciones si no está presente
-                              if (status.id !== 'presente') {
+                              // Limpiar evaluaciones si no está presente o tarde
+                              if (!['presente', 'tarde'].includes(status.id)) {
                                 newData[idx].evaluaciones = [];
                                 newData[idx].puntaje_total = 0;
                               }
@@ -1992,7 +1997,7 @@ export default function Calendar() {
                    </div>
 
                    {/* Evaluación por Jugador */}
-                   {record.estado === 'presente' && planningForEvent && planningForEvent.objetivos?.length > 0 && (
+                   {['presente', 'tarde'].includes(record.estado) && planningForEvent && planningForEvent.objetivos?.length > 0 && (
                      <div className="bg-gray-50 dark:bg-black/20 rounded-2xl p-4 space-y-4 animate-in slide-in-from-top-2 border border-[var(--primary-10)]">
                         <div className="flex items-center justify-between mb-2">
                            <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest italic">Desempeño Individual</p>

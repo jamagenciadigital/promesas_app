@@ -115,7 +115,7 @@ export default function Planning() {
     } else {
       setAvailableDates([]);
     }
-  }, [form.equipo_id]);
+  }, [form.equipo_id, monthFilter]);
 
   async function fetchTeams() {
     const { data } = await supabase
@@ -151,7 +151,10 @@ export default function Planning() {
       // Y filtrar por el mes seleccionado
       const filtered = agenda?.filter(a => {
         const isNotPlanned = !plannedDates.has(a.fecha) || a.fecha === form.fecha;
-        const month = new Date(a.fecha + 'T00:00:00').getMonth() + 1;
+        // split('T')[0] in case it has time component, then split by '-'
+        const dateStr = typeof a.fecha === 'string' ? a.fecha.split('T')[0] : '';
+        const dateParts = dateStr.split('-');
+        const month = dateParts.length >= 2 ? parseInt(dateParts[1], 10) : 0;
         return isNotPlanned && month === monthFilter;
       });
       

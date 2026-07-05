@@ -82,7 +82,10 @@ export default function PlayerCalendar() {
 
       if (error) throw error;
       
-      let finalEvents = data || [];
+      let finalEvents = (data || []).map((e: any) => ({
+        ...e,
+        fecha: e.fecha ? (typeof e.fecha === 'string' ? e.fecha.split('T')[0] : new Date(e.fecha).toISOString().split('T')[0]) : ''
+      }));
 
       // Fetch Juegos Amistosos convocados
       try {
@@ -347,54 +350,57 @@ export default function PlayerCalendar() {
            )}
 
            {/* Evaluación del Jugador */}
-           {playerAttendance && (
-             <div className="bg-white dark:bg-white/5 p-6 rounded-[32px] border border-gray-100 dark:border-white/10 space-y-6">
-                <div className="flex items-center justify-between">
-                   <div className="flex items-center gap-2">
-                      <div className="p-2 bg-emerald-500/20 text-emerald-500 rounded-lg"><CheckCircle2 size={14} /></div>
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Mi Desempeño</h4>
-                   </div>
-                   <Badge className={cn(
-                     "text-[8px] px-2 py-1 uppercase italic font-black",
-                     playerAttendance.estado === 'presente' ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
-                   )}>
-                     {playerAttendance.estado}
-                   </Badge>
-                </div>
-
-                {playerAttendance.estado === 'presente' && playerAttendance.puntaje_total > 0 && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-4">
-                       <div className="flex-1 h-3 bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-[var(--primary)] transition-all duration-1000" 
-                            style={{ width: `${playerAttendance.puntaje_total}%` }}
-                          />
-                       </div>
-                       <span className="text-2xl font-black text-[var(--primary)] italic leading-none">{playerAttendance.puntaje_total}%</span>
-                    </div>
-                    
-                    {playerAttendance.evaluaciones?.length > 0 && (
-                      <div className="grid grid-cols-1 gap-2">
-                        {playerAttendance.evaluaciones.map((ev: any, idx: number) => (
-                          <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-black/20">
-                            <span className="text-[9px] font-bold text-gray-400 uppercase italic truncate pr-4">{ev.objetivo}</span>
-                            <span className="text-[9px] font-black text-[var(--primary)]">{ev.puntaje}/5</span>
-                          </div>
-                        ))}
+           {playerAttendance && (() => {
+              const puntajeNum = playerAttendance.puntaje_total ? parseFloat(playerAttendance.puntaje_total) : 0;
+              return (
+                <div className="bg-white dark:bg-white/5 p-6 rounded-[32px] border border-gray-100 dark:border-white/10 space-y-6">
+                   <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                         <div className="p-2 bg-emerald-500/20 text-emerald-500 rounded-lg"><CheckCircle2 size={14} /></div>
+                         <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Mi Desempeño</h4>
                       </div>
-                    )}
-                  </div>
-                )}
+                      <Badge className={cn(
+                        "text-[8px] px-2 py-1 uppercase italic font-black",
+                        playerAttendance.estado === 'presente' ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
+                      )}>
+                        {playerAttendance.estado}
+                      </Badge>
+                   </div>
 
-                {playerAttendance.notas && (
-                  <div className="p-4 bg-[var(--primary-5)] border border-[var(--primary-10)] rounded-2xl">
-                    <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Observación del Entrenador</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 italic">"{playerAttendance.notas}"</p>
-                  </div>
-                )}
-             </div>
-           )}
+                   {playerAttendance.estado === 'presente' && puntajeNum > 0 && (
+                     <div className="space-y-4">
+                       <div className="flex items-center gap-4">
+                          <div className="flex-1 h-3 bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                             <div 
+                               className="h-full bg-[var(--primary)] transition-all duration-1000" 
+                               style={{ width: `${puntajeNum}%` }}
+                             />
+                          </div>
+                          <span className="text-2xl font-black text-[var(--primary)] italic leading-none">{puntajeNum}%</span>
+                       </div>
+                       
+                       {playerAttendance.evaluaciones?.length > 0 && (
+                         <div className="grid grid-cols-1 gap-2">
+                           {playerAttendance.evaluaciones.map((ev: any, idx: number) => (
+                             <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-black/20">
+                               <span className="text-[9px] font-bold text-gray-400 uppercase italic truncate pr-4">{ev.objetivo}</span>
+                               <span className="text-[9px] font-black text-[var(--primary)]">{ev.puntaje}/5</span>
+                             </div>
+                           ))}
+                         </div>
+                       )}
+                     </div>
+                   )}
+
+                   {playerAttendance.notas && (
+                     <div className="p-4 bg-[var(--primary-5)] border border-[var(--primary-10)] rounded-2xl">
+                       <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Observación del Entrenador</p>
+                       <p className="text-xs text-gray-600 dark:text-gray-300 italic">"{playerAttendance.notas}"</p>
+                     </div>
+                   )}
+                </div>
+              );
+            })()}
 
            <div className="pt-6 border-t border-gray-100 dark:border-white/5 flex gap-4">
               <Button 

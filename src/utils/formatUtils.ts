@@ -68,8 +68,10 @@ export function formatToClubTime(date: string | Date, timezoneString: string): s
 /**
  * Parsea una fecha YYYY-MM-DD sin desplazamientos de zona horaria
  */
-export function parseLocalDate(dateStr: string): Date {
+export function parseLocalDate(dateStr: string | Date): Date {
   if (!dateStr) return new Date();
-  const [year, month, day] = dateStr.split('-').map(Number);
+  if (dateStr instanceof Date) return dateStr;
+  const cleanDateStr = dateStr.split('T')[0].split(' ')[0];
+  const [year, month, day] = cleanDateStr.split('-').map(Number);
   return new Date(year, month - 1, day);
 }

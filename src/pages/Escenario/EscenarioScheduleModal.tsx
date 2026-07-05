@@ -628,6 +628,28 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
       if (aCancha !== bCancha) return aCancha.localeCompare(bCancha);
       return (a.hora_inicio || '').localeCompare(b.hora_inicio || '');
     });
+
+  const groupedDaySlots = React.useMemo(() => {
+    const grouped: Record<string, any[]> = {};
+    daySlots.forEach(slot => {
+      const key = slot.cancha_id || '__none__';
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(slot);
+    });
+    return Object.entries(grouped)
+      .map(([canchaId, slots]) => ({
+        canchaId,
+        canchaName: canchaId !== '__none__'
+          ? (canchas.find(c => c.id === canchaId)?.nombre || 'Cancha')
+          : 'Sin asignar',
+        slots: [...slots].sort((a, b) => (a.hora_inicio || '').localeCompare(b.hora_inicio || ''))
+      }))
+      .sort((a, b) => {
+        if (a.canchaId === '__none__') return 1;
+        if (b.canchaId === '__none__') return -1;
+        return a.canchaName.localeCompare(b.canchaName);
+      });
+  }, [daySlots, canchas]);
   
   const activeDateUiDay = getSelectedDateUiDay();
   const activeDateSlots = horarios
@@ -767,221 +789,219 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                   </button>
                 </div>
               ) : (
-                <div className="space-y-4 max-h-[44vh] overflow-y-auto pr-1">
-                  {daySlots.reduce((acc: React.ReactNode[], slot) => {
-                    const isInvalid = slot.hora_inicio >= slot.hora_fin;
-                    const prevSlot = acc.length > 0 ? (acc[acc.length - 1] as any)?.__slot : null;
-                    const prevCanchaId = prevSlot?.cancha_id || '';
-                    const slotCanchaId = slot.cancha_id || '';
-                    if (slotCanchaId !== prevCanchaId) {
-                      const canchaName = canchas.find(c => c.id === slot.cancha_id)?.nombre || 'Sin cancha';
-                      acc.push(
-                        <div key={`header-${slotCanchaId || 'none'}-${slot.tempId}`} className="pt-2 first:pt-0">
-                          <div className="flex items-center gap-2 px-1 mb-3">
-                            <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
-                            <span className="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest">{canchaName}</span>
-                            <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
-                          </div>
-                        </div>
-                      );
-                    }
-                    acc.push(
-                      <div 
-                        key={slot.id || slot.tempId} 
-                        className={`relative bg-white dark:bg-[#182332]/20 p-5 rounded-2xl border transition-all duration-300 flex flex-col lg:flex-row gap-4 items-stretch lg:items-end ${
-                          isInvalid 
-                            ? 'border-red-500 bg-red-50/50 dark:bg-red-950/10' 
-                            : 'border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10 shadow-sm hover:shadow-md'
-                        }`}
-                      >
-                        {/* Time Inputs Group */}
-                        <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">
-                          {/* Hora Inicio */}
-                          <div className="w-full sm:w-auto flex-1">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Hora Inicio</span>
-                            <div className="relative">
-                              <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
-                              <input 
-                                type="time" 
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
-                                value={slot.hora_inicio}
-                                onChange={e => updateSlot(slot.tempId, slot.id, { hora_inicio: e.target.value })}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Timeline Arrow */}
-                          <div className="hidden sm:flex text-gray-300 dark:text-gray-700 mt-5 items-center justify-center">
-                            <ArrowRight className="w-4 h-4" />
-                          </div>
-
-                          {/* Hora Fin */}
-                          <div className="w-full sm:w-auto flex-1">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Hora Fin</span>
-                            <div className="relative">
-                              <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
-                              <input 
-                                type="time" 
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
-                                value={slot.hora_fin}
-                                onChange={e => updateSlot(slot.tempId, slot.id, { hora_fin: e.target.value })}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Pricing and Action Toggles Group */}
-                        <div className="flex flex-wrap sm:flex-nowrap items-stretch sm:items-end gap-3 w-full lg:w-auto">
-                          {/* Precio Club/Jugador (COP) */}
-                          <div className="flex-1 min-w-[120px]">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Club/Jugador (COP)</span>
-                            <div className="relative">
-                              <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
-                              <input 
-                                disabled={slot.es_gratis || slot.es_bloqueado}
-                                type="number" 
-                                placeholder="0.00"
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
-                                value={slot.precio || ''}
-                                onChange={e => updateSlot(slot.tempId, slot.id, { precio: parseFloat(e.target.value) || 0 })}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Precio Particular (COP) */}
-                          <div className="flex-1 min-w-[120px]">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Particular (COP)</span>
-                            <div className="relative">
-                              <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
-                              <input 
-                                disabled={slot.es_gratis || slot.es_bloqueado}
-                                type="number" 
-                                placeholder="0.00"
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
-                                value={slot.precio_particular || ''}
-                                onChange={e => updateSlot(slot.tempId, slot.id, { precio_particular: parseFloat(e.target.value) || 0 })}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Free Toggle */}
-                          <div className="w-full sm:w-auto">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Régimen</span>
-                            <button 
-                              disabled={slot.es_bloqueado}
-                              type="button"
-                              onClick={() => {
-                                const nextGratis = !slot.es_gratis;
-                                updateSlot(slot.tempId, slot.id, { 
-                                  es_gratis: nextGratis, 
-                                  precio: nextGratis ? 0 : slot.precio,
-                                  precio_particular: nextGratis ? 0 : slot.precio_particular
-                                });
-                              }}
-                              className={`w-full sm:w-auto h-[44px] px-4 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 border disabled:opacity-30 ${
-                                slot.es_gratis 
-                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/15' 
-                                  : 'bg-gray-100/70 dark:bg-white/5 text-gray-500 dark:text-gray-400 border-transparent hover:bg-gray-200 dark:hover:bg-white/10'
-                              }`}
-                            >
-                              {slot.es_gratis ? (
-                                <>
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                                  Gratis
-                                </>
-                              ) : (
-                                <>
-                                  <DollarSign className="w-3.5 h-3.5 text-gray-400" />
-                                  Paga
-                                </>
-                              )}
-                            </button>
-                          </div>
-
-                          {/* Bloqueado Toggle (Fijo para toda la semana) */}
-                          <div className="w-full sm:w-auto">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Estado</span>
-                            <button 
-                              type="button"
-                              onClick={() => {
-                                updateSlot(slot.tempId, slot.id, { 
-                                  es_bloqueado: !slot.es_bloqueado 
-                                });
-                              }}
-                              className={`w-full sm:w-auto h-[44px] px-4 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 border ${
-                                slot.es_bloqueado 
-                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/15' 
-                                  : 'bg-gray-100/70 dark:bg-white/5 text-gray-500 dark:text-gray-400 border-transparent hover:bg-gray-200 dark:hover:bg-white/10'
-                              }`}
-                            >
-                              {slot.es_bloqueado ? (
-                                <>
-                                  <X className="w-3.5 h-3.5 text-red-500" />
-                                  Bloqueado
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                                  Disponible
-                                </>
-                              )}
-                            </button>
-                          </div>
-
-                          {/* Fraccionar Bloque en horas */}
-                          <div className="w-full sm:w-auto">
-                            <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Fraccionar</span>
-                            <button 
-                              type="button"
-                              onClick={() => splitSlot(slot)}
-                              className="w-full sm:w-auto h-[44px] px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100/50 dark:bg-white/5 text-gray-500 dark:text-gray-400 border border-gray-200/50 dark:border-white/10 hover:bg-[#E30613]/10 hover:text-[#E30613] hover:border-[#E30613]/20 transition-all duration-300 flex items-center justify-center gap-1"
-                              title="Dividir en bloques individuales de 1 hora"
-                            >
-                              <Clock className="w-3.5 h-3.5" />
-                              Dividir 1h
-                            </button>
-                          </div>
-
-                          {/* Cancha / Área */}
-                          {canchas.length > 0 && (
-                            <div className="w-full sm:w-auto min-w-[140px]">
-                              <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Cancha</span>
-                              <select
-                                value={slot.cancha_id || ''}
-                                onChange={e => updateSlot(slot.tempId, slot.id, { cancha_id: e.target.value })}
-                                className="w-full h-[44px] px-3 bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-[10px] font-bold text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all"
-                              >
-                                <option value="">Sin asignar</option>
-                                {canchas.map(c => (
-                                  <option key={c.id} value={c.id}>{c.nombre}</option>
-                                ))}
-                              </select>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Delete Action Button */}
-                        <div className="flex justify-end lg:block">
-                          <button 
-                            type="button"
-                            onClick={() => removeSlot(slot)}
-                            className="h-[44px] w-full lg:w-[44px] flex items-center justify-center bg-red-500/5 hover:bg-red-500 text-red-500 hover:text-white rounded-xl border border-red-500/10 hover:border-transparent transition-all duration-300"
-                            title="Eliminar Bloque"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-
-                        {/* Warning for Invalid Hour Ranges */}
-                        {isInvalid && (
-                          <div className="absolute -bottom-2.5 left-4 px-2 py-0.5 bg-red-500 text-white rounded text-[8px] font-bold uppercase tracking-wider shadow-sm">
-                            La hora de inicio debe ser menor que la de fin
-                          </div>
-                        )}
+                <div className="space-y-6 max-h-[44vh] overflow-y-auto pr-1">
+                  {groupedDaySlots.map(group => (
+                    <div key={group.canchaId} className="space-y-4">
+                      {/* Header de Cancha */}
+                      <div className="flex items-center gap-2 px-1">
+                        <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
+                        <span className="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest">{group.canchaName}</span>
+                        <div className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
                       </div>
-                    );
-                    return acc;
-                  }, [])}
+
+                      {/* Lista de Slots de la Cancha */}
+                      <div className="space-y-4">
+                        {group.slots.map(slot => {
+                          const isInvalid = slot.hora_inicio >= slot.hora_fin;
+                          return (
+                            <div 
+                              key={slot.id || slot.tempId} 
+                              className={`relative bg-white dark:bg-[#182332]/20 p-5 rounded-2xl border transition-all duration-300 flex flex-col lg:flex-row gap-4 items-stretch lg:items-end ${
+                                isInvalid 
+                                  ? 'border-red-500 bg-red-50/50 dark:bg-red-950/10' 
+                                  : 'border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10 shadow-sm hover:shadow-md'
+                              }`}
+                            >
+                              {/* Time Inputs Group */}
+                              <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">
+                                {/* Hora Inicio */}
+                                <div className="w-full sm:w-auto flex-1">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Hora Inicio</span>
+                                  <div className="relative">
+                                    <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
+                                    <input 
+                                      type="time" 
+                                      className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
+                                      value={slot.hora_inicio}
+                                      onChange={e => updateSlot(slot.tempId, slot.id, { hora_inicio: e.target.value })}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Timeline Arrow */}
+                                <div className="hidden sm:flex text-gray-300 dark:text-gray-700 mt-5 items-center justify-center">
+                                  <ArrowRight className="w-4 h-4" />
+                                </div>
+
+                                {/* Hora Fin */}
+                                <div className="w-full sm:w-auto flex-1">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Hora Fin</span>
+                                  <div className="relative">
+                                    <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
+                                    <input 
+                                      type="time" 
+                                      className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
+                                      value={slot.hora_fin}
+                                      onChange={e => updateSlot(slot.tempId, slot.id, { hora_fin: e.target.value })}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Pricing and Action Toggles Group */}
+                              <div className="flex flex-wrap sm:flex-nowrap items-stretch sm:items-end gap-3 w-full lg:w-auto">
+                                {/* Precio Club/Jugador (COP) */}
+                                <div className="flex-1 min-w-[120px]">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Club/Jugador (COP)</span>
+                                  <div className="relative">
+                                    <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
+                                    <input 
+                                      disabled={slot.es_gratis || slot.es_bloqueado}
+                                      type="number" 
+                                      placeholder="0.00"
+                                      className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
+                                      value={slot.precio || ''}
+                                      onChange={e => updateSlot(slot.tempId, slot.id, { precio: parseFloat(e.target.value) || 0 })}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Precio Particular (COP) */}
+                                <div className="flex-1 min-w-[120px]">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1">Particular (COP)</span>
+                                  <div className="relative">
+                                    <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
+                                    <input 
+                                      disabled={slot.es_gratis || slot.es_bloqueado}
+                                      type="number" 
+                                      placeholder="0.00"
+                                      className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
+                                      value={slot.precio_particular || ''}
+                                      onChange={e => updateSlot(slot.tempId, slot.id, { precio_particular: parseFloat(e.target.value) || 0 })}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Free Toggle */}
+                                <div className="w-full sm:w-auto">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Régimen</span>
+                                  <button 
+                                    disabled={slot.es_bloqueado}
+                                    type="button"
+                                    onClick={() => {
+                                      const nextGratis = !slot.es_gratis;
+                                      updateSlot(slot.tempId, slot.id, { 
+                                        es_gratis: nextGratis, 
+                                        precio: nextGratis ? 0 : slot.precio,
+                                        precio_particular: nextGratis ? 0 : slot.precio_particular
+                                      });
+                                    }}
+                                    className={`w-full sm:w-auto h-[44px] px-4 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 border disabled:opacity-30 ${
+                                      slot.es_gratis 
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/15' 
+                                        : 'bg-gray-100/70 dark:bg-white/5 text-gray-500 dark:text-gray-400 border-transparent hover:bg-gray-200 dark:hover:bg-white/10'
+                                    }`}
+                                  >
+                                    {slot.es_gratis ? (
+                                      <>
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                                        Gratis
+                                      </>
+                                    ) : (
+                                      <>
+                                        <DollarSign className="w-3.5 h-3.5 text-gray-400" />
+                                        Paga
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+
+                                {/* Bloqueado Toggle (Fijo para toda la semana) */}
+                                <div className="w-full sm:w-auto">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Estado</span>
+                                  <button 
+                                    type="button"
+                                    onClick={() => {
+                                      updateSlot(slot.tempId, slot.id, { 
+                                        es_bloqueado: !slot.es_bloqueado 
+                                      });
+                                    }}
+                                    className={`w-full sm:w-auto h-[44px] px-4 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 border ${
+                                      slot.es_bloqueado 
+                                        ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/15' 
+                                        : 'bg-gray-100/70 dark:bg-white/5 text-gray-500 dark:text-gray-400 border-transparent hover:bg-gray-200 dark:hover:bg-white/10'
+                                    }`}
+                                  >
+                                    {slot.es_bloqueado ? (
+                                      <>
+                                        <X className="w-3.5 h-3.5 text-red-500" />
+                                        Bloqueado
+                                      </>
+                                    ) : (
+                                      <>
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                                        Disponible
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+
+                                {/* Fraccionar Bloque en horas */}
+                                <div className="w-full sm:w-auto">
+                                  <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Fraccionar</span>
+                                  <button 
+                                    type="button"
+                                    onClick={() => splitSlot(slot)}
+                                    className="w-full sm:w-auto h-[44px] px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100/50 dark:bg-white/5 text-gray-500 dark:text-gray-400 border border-gray-200/50 dark:border-white/10 hover:bg-[#E30613]/10 hover:text-[#E30613] hover:border-[#E30613]/20 transition-all duration-300 flex items-center justify-center gap-1"
+                                    title="Dividir en bloques individuales de 1 hora"
+                                  >
+                                    <Clock className="w-3.5 h-3.5" />
+                                    Dividir 1h
+                                  </button>
+                                </div>
+
+                                {/* Cancha / Área */}
+                                {canchas.length > 0 && (
+                                  <div className="w-full sm:w-auto min-w-[140px]">
+                                    <span className="block text-[9px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5 px-1 text-center sm:text-left">Cancha</span>
+                                    <select
+                                      value={slot.cancha_id || ''}
+                                      onChange={e => updateSlot(slot.tempId, slot.id, { cancha_id: e.target.value })}
+                                      className="w-full h-[44px] px-3 bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-[10px] font-bold text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all"
+                                    >
+                                      <option value="">Sin asignar</option>
+                                      {canchas.map(c => (
+                                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Delete Action Button */}
+                              <div className="flex justify-end lg:block">
+                                <button 
+                                  type="button"
+                                  onClick={() => removeSlot(slot)}
+                                  className="h-[44px] w-full lg:w-[44px] flex items-center justify-center bg-red-500/5 hover:bg-red-500 text-red-500 hover:text-white rounded-xl border border-red-500/10 hover:border-transparent transition-all duration-300"
+                                  title="Eliminar Bloque"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+
+                              {/* Warning for Invalid Hour Ranges */}
+                              {isInvalid && (
+                                <div className="absolute -bottom-2.5 left-4 px-2 py-0.5 bg-red-500 text-white rounded text-[8px] font-bold uppercase tracking-wider shadow-sm">
+                                  La hora de inicio debe ser menor que la de fin
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
