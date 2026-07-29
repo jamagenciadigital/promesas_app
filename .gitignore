@@ -1,5 +1,6 @@
 .vercel
-node_modules
+node_modules/
+**/node_modules/
 backend/uploads/
 uploads/
 .env.production.local
