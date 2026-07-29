@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Badge } from '../../components/ui/Badge';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageState';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
@@ -22,6 +23,7 @@ export default function ClubList() {
   const { setActiveClubId, setIsViewOnly } = useAuth();
   const [clubs, setClubs] = useState<Club[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -78,12 +80,11 @@ export default function ClubList() {
     }
 
     try {
-      const [reservationsResult, paymentsResult] = await Promise.all([
+      const [teamsResult, paymentsResult] = await Promise.all([
         backend
-          .from('reserva_escenario')
-          .select('monto_total, equipos!inner(club_id)')
-          .in('equipos.club_id', clubIds)
-          .eq('estado', 'confirmada'),
+          .from('equipos')
+          .select('id, club_id')
+          .in('club_id', clubIds),
         backend
           .from('cartera')
           .select('club_id, monto')
@@ -91,14 +92,29 @@ export default function ClubList() {
           .eq('estado', 'pagado')
       ]);
 
-      if (reservationsResult.error) throw reservationsResult.error;
+      if (teamsResult.error) throw teamsResult.error;
       if (paymentsResult.error) throw paymentsResult.error;
+
+      const teamRows = teamsResult.data || [];
+      const teamToClub = new Map<string, string>(
+        teamRows.map((team: any) => [team.id, team.club_id])
+      );
+      const teamIds = teamRows.map((team: any) => team.id);
+      const reservationsResult = teamIds.length > 0
+        ? await backend
+            .from('reserva_escenario')
+            .select('monto_total, equipo_id')
+            .in('equipo_id', teamIds)
+            .eq('estado', 'confirmada')
+        : { data: [], error: null };
+
+      if (reservationsResult.error) throw reservationsResult.error;
 
       const reservationsByClub = new Map<string, { count: number; total: number }>();
       const paymentsByClub = new Map<string, { count: number; total: number }>();
 
       (reservationsResult.data || []).forEach((reservation: any) => {
-        const clubId = reservation.equipos?.club_id;
+        const clubId = teamToClub.get(reservation.equipo_id);
         if (!clubId) return;
         const current = reservationsByClub.get(clubId) || { count: 0, total: 0 };
         reservationsByClub.set(clubId, {
@@ -169,6 +185,7 @@ export default function ClubList() {
   const fetchClubs = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const { data, error } = await backend
         .from('clubes')
         .select('*, deportes(nombre), planes_suscripcion(nombre, precio, comision)')
@@ -176,8 +193,9 @@ export default function ClubList() {
 
       if (error) throw error;
       setClubs(data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching clubs:', error);
+      setLoadError(error?.message || 'No fue posible cargar los clubes.');
     } finally {
       setLoading(false);
     }
@@ -337,17 +355,11 @@ export default function ClubList() {
       {/* Table */}
       <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
         {loading ? (
-          <div className="py-20 flex items-center justify-center">
-            <div className="w-10 h-10 border-3 border-gray-100 dark:border-white/10 border-t-[#182332] dark:border-t-[var(--primary)] rounded-full animate-spin"></div>
-          </div>
+          <LoadingState title="Cargando clubes" description="Consultando organizaciones y metricas principales." />
+        ) : loadError ? (
+          <ErrorState title="No se pudieron cargar los clubes" description={loadError} onAction={fetchClubs} />
         ) : filteredClubs.length === 0 ? (
-          <div className="py-16 flex flex-col items-center justify-center text-center px-4">
-            <div className="w-16 h-16 bg-gray-50 dark:bg-white/5 rounded-2xl flex items-center justify-center mb-4">
-              <Building2 className="w-8 h-8 text-gray-300" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No se encontraron clubes</h3>
-            <p className="text-sm text-gray-400 mt-1">Ajusta los filtros de búsqueda</p>
-          </div>
+          <EmptyState title="No se encontraron clubes" description="Ajusta la busqueda o crea una nueva organizacion para comenzar." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">

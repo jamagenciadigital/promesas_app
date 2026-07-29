@@ -191,3 +191,26 @@ Este archivo resume los requerimientos que el usuario vaya pidiendo para poder r
 - Requerimiento: Usar la imagen logo-login-dark.png cuando el login este en modo dark.
 - Estado: Implementado.
 - Nota demo: En /login, alternar theme dark/light y validar que el logo por defecto cambie entre logo-login-dark.png y logo-login.png.
+### Estabilizacion integral app
+- Fecha: 2026-07-29
+- Requerimiento: Ejecutar mejoras 1, 2, 3, 4, 5, 7 y 8: QA post-Supabase, estados de carga/error/vacio, performance, theme centralizado, mobile QA, tests backend y limpieza de artefactos.
+- Estado: Implementado con verificacion parcial en backend vivo.
+- Nota demo: Validar login mobile sin overflow, estados de carga/error/vacio en rutas clave, dashboard superadmin con endpoint agregado tras reiniciar backend, smoke tests y repo mas limpio.
+
+### Filtro relacional reservas backend
+- Fecha: 2026-07-29
+- Requerimiento: Corregir error 400 en consultas HEAD de reserva_escenario filtradas por equipos.club_id usando el backend propio.
+- Estado: Implementado.
+- Nota demo: Validar que en superadmin/clubes y dashboard no aparezca el 400 de reserva_escenario y que las metricas de reservas/comisiones carguen.
+
+
+### Backend local superadmin summary
+- Fecha: 2026-07-29
+- Requerimiento: Corregir 404 en GET /dashboard/superadmin-summary levantando el backend actualizado en localhost:3001.
+- Estado: Implementado.
+- Nota demo: Validar en /superadmin que el dashboard cargue metricas desde el endpoint /dashboard/superadmin-summary sin 404.
+### React Router future flag
+- Fecha: 2026-07-29
+- Requerimiento: Corregir warning de React Router sobre v7_startTransition activando el future flag.
+- Estado: Implementado.
+- Nota demo: Validar que al abrir /login no aparezca el warning de React Router Future Flag en consola.

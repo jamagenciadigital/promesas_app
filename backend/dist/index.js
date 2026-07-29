@@ -20,6 +20,16 @@ const pool = new pg_1.Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new adapter_pg_1.PrismaPg(pool);
 const prisma = new prisma_1.PrismaClient({ adapter });
 const app = (0, express_1.default)();
+// Strip /api prefix for Vercel serverless routing
+app.use((req, res, next) => {
+    if (req.url.startsWith('/api')) {
+        req.url = req.url.substring(4);
+        if (!req.url.startsWith('/')) {
+            req.url = '/' + req.url;
+        }
+    }
+    next();
+});
 const port = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || '5qkGYgq4OsMFS0Ii';
 app.use((0, cors_1.default)({
@@ -29,7 +39,9 @@ app.use((0, cors_1.default)({
     exposedHeaders: ['Content-Range']
 }));
 // Local file storage (replaces Supabase Storage)
-const UPLOADS_DIR = path_1.default.resolve(__dirname, '..', 'uploads');
+const UPLOADS_DIR = process.env.VERCEL
+    ? path_1.default.resolve('/tmp', 'uploads')
+    : path_1.default.resolve(__dirname, '..', 'uploads');
 if (!fs_1.default.existsSync(UPLOADS_DIR))
     fs_1.default.mkdirSync(UPLOADS_DIR, { recursive: true });
 function safePath(bucket, filePath) {
@@ -357,11 +369,14 @@ function formatTimeValue(val) {
     return val;
 }
 // Column types cache to differentiate between JSON/JSONB columns and regular arrays/objects
+// Uses a TTL so new columns added via migration are picked up without server restart
 const tableColumnTypesCache = {};
+const CACHE_TTL_MS = 60000;
 async function getTableColumnTypes(schemaName, tableName) {
     const cacheKey = `${schemaName}.${tableName}`;
-    if (tableColumnTypesCache[cacheKey]) {
-        return tableColumnTypesCache[cacheKey];
+    const cached = tableColumnTypesCache[cacheKey];
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+        return cached.types;
     }
     try {
         const query = `
@@ -374,7 +389,17 @@ async function getTableColumnTypes(schemaName, tableName) {
         for (const row of res) {
             types[row.column_name] = row.data_type;
         }
-        tableColumnTypesCache[cacheKey] = types;
+        if (tableName === 'clubes') {
+            console.log(`=== Column types for clubes:`, Object.keys(types).join(', '));
+            console.log(`=== modulos_personalizados type:`, types['modulos_personalizados']);
+        }
+        if (cached) {
+            const added = Object.keys(types).filter(k => !(k in cached.types));
+            if (added.length > 0) {
+                console.log(`New columns detected for ${cacheKey}: ${added.join(', ')}`);
+            }
+        }
+        tableColumnTypesCache[cacheKey] = { types, ts: Date.now() };
         return types;
     }
     catch (err) {
@@ -405,11 +430,35 @@ async function executeQuery(table, method, args, filters) {
     let limitClause = '';
     let single = false;
     let countType = null;
+    let onConflict = ['id'];
+    let ignoreDuplicates = false;
+    const addRelationalWhere = (col, operator, val) => {
+        if (table === 'reserva_escenario' && col === 'equipos.club_id') {
+            if (operator === 'eq') {
+                whereClauses.push(`"equipo_id" IN (SELECT id FROM "public"."equipos" WHERE "club_id" = ${addParam(val)})`);
+                return true;
+            }
+            if (operator === 'in' && Array.isArray(val)) {
+                if (val.length === 0) {
+                    whereClauses.push('1 = 0');
+                }
+                else {
+                    const placeholders = val.map(v => addParam(v)).join(', ');
+                    whereClauses.push(`"equipo_id" IN (SELECT id FROM "public"."equipos" WHERE "club_id" IN (${placeholders}))`);
+                }
+                return true;
+            }
+        }
+        return false;
+    };
     for (const filter of filters) {
         const { type, args: filterArgs } = filter;
         if (type === 'eq') {
             const [col, val] = filterArgs;
-            if (val === null) {
+            if (addRelationalWhere(col, 'eq', val)) {
+                continue;
+            }
+            else if (val === null) {
                 whereClauses.push(`"${col}" IS NULL`);
             }
             else {
@@ -466,7 +515,10 @@ async function executeQuery(table, method, args, filters) {
         }
         else if (type === 'in') {
             const [col, vals] = filterArgs;
-            if (Array.isArray(vals) && vals.length > 0) {
+            if (addRelationalWhere(col, 'in', vals)) {
+                continue;
+            }
+            else if (Array.isArray(vals) && vals.length > 0) {
                 const placeholders = vals.map(v => addParam(v)).join(', ');
                 whereClauses.push(`"${col}" IN (${placeholders})`);
             }
@@ -557,6 +609,13 @@ async function executeQuery(table, method, args, filters) {
         else if (type === 'count') {
             countType = filterArgs[0] || 'exact';
         }
+        else if (type === 'onConflict') {
+            const [val] = filterArgs;
+            onConflict = String(val || 'id').split(',').map(col => col.trim()).filter(Boolean);
+        }
+        else if (type === 'ignoreDuplicates') {
+            ignoreDuplicates = true;
+        }
     }
     const whereString = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
     if (method === 'select') {
@@ -601,9 +660,62 @@ async function executeQuery(table, method, args, filters) {
         }
         queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')} RETURNING *`;
     }
+    else if (method === 'upsert') {
+        const data = args[0];
+        const dataRows = Array.isArray(data) ? data : [data];
+        if (dataRows.length === 0) {
+            return { data: [], count: 0 };
+        }
+        if (colTypes['id'] === 'uuid') {
+            const crypto = require('crypto');
+            for (const row of dataRows) {
+                if (row['id'] === undefined || row['id'] === null) {
+                    row['id'] = crypto.randomUUID();
+                }
+            }
+        }
+        const cols = Object.keys(dataRows[0]).filter(c => c in colTypes);
+        const conflictCols = onConflict.filter(c => cols.includes(c) && c in colTypes);
+        if (conflictCols.length === 0) {
+            throw new Error(`No valid conflict columns for upsert on ${table}`);
+        }
+        const colStrings = cols.map(c => `"${c}"`).join(', ');
+        const valueStrings = [];
+        for (const row of dataRows) {
+            const rowVals = [];
+            for (const col of cols) {
+                let val = row[col];
+                const isJsonCol = colTypes[col] === 'json' || colTypes[col] === 'jsonb';
+                if (isJsonCol) {
+                    rowVals.push(addParam(val === null ? null : JSON.stringify(val)));
+                }
+                else if (Array.isArray(val)) {
+                    rowVals.push(addParam(val));
+                }
+                else if (val && typeof val === 'object' && !(val instanceof Date)) {
+                    rowVals.push(addParam(JSON.stringify(val)));
+                }
+                else {
+                    rowVals.push(addParam(val));
+                }
+            }
+            valueStrings.push(`(${rowVals.join(', ')})`);
+        }
+        const conflictTarget = conflictCols.map(c => `"${c}"`).join(', ');
+        const updateCols = cols.filter(c => !conflictCols.includes(c));
+        const conflictAction = ignoreDuplicates || updateCols.length === 0
+            ? 'DO NOTHING'
+            : `DO UPDATE SET ${updateCols.map(c => `"${c}" = EXCLUDED."${c}"`).join(', ')}`;
+        queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')} ON CONFLICT (${conflictTarget}) ${conflictAction} RETURNING *`;
+    }
     else if (method === 'update') {
         const data = args[0];
         const updateClauses = [];
+        if (table === 'clubes') {
+            console.log('=== UPDATE clubes body:', JSON.stringify(data));
+            console.log('=== UPDATE clubes colTypes keys:', Object.keys(colTypes).join(', '));
+            console.log('=== modulos_personalizados in colTypes?', 'modulos_personalizados' in colTypes);
+        }
         for (const col of Object.keys(data).filter(c => c in colTypes)) {
             let val = data[col];
             const isJsonCol = colTypes[col] === 'json' || colTypes[col] === 'jsonb';
@@ -619,6 +731,14 @@ async function executeQuery(table, method, args, filters) {
             else {
                 updateClauses.push(`"${col}" = ${addParam(val)}`);
             }
+        }
+        if (table === 'clubes') {
+            console.log('=== UPDATE clubes updateClauses:', updateClauses.join(', '));
+        }
+        if (updateClauses.length === 0) {
+            if (table === 'clubes')
+                console.log('=== UPDATE clubes: NO CLAUSES TO UPDATE!');
+            return { data: null, count: 0 };
         }
         queryText = `UPDATE "${schemaName}"."${table}" SET ${updateClauses.join(', ')} ${whereString} RETURNING *`;
     }
@@ -676,6 +796,96 @@ app.get('/health', async (req, res) => {
         res.status(500).json({ status: 'error', database: 'disconnected' });
     }
 });
+app.get('/dashboard/superadmin-summary', async (req, res) => {
+    try {
+        const [counts] = await prisma.$queryRawUnsafe(`
+      SELECT
+        (SELECT COUNT(*)::int FROM public.clubes) AS clubes,
+        (SELECT COUNT(*)::int FROM public.perfiles) AS perfiles,
+        (SELECT COUNT(*)::int FROM public.equipos) AS equipos,
+        (SELECT COUNT(*)::int FROM public.deportistas) AS jugadores,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'entrenador') AS entrenadores,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'padre') AS padres,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'jefatura') AS jefatura,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol IN ('escenario_deportivo', 'admin_escenario')) AS "gestoresEscenario"
+    `);
+        const [finance] = await prisma.$queryRawUnsafe(`
+      SELECT
+        COALESCE(SUM(CASE WHEN estado = 'pagado' THEN monto ELSE 0 END), 0)::float AS "pagosTotal",
+        COALESCE(SUM(CASE WHEN estado IN ('pendiente', 'vencido') THEN monto ELSE 0 END), 0)::float AS "carteraTotal"
+      FROM public.cartera
+    `);
+        const clubFinancials = await prisma.$queryRawUnsafe(`
+      SELECT
+        c.id,
+        c.nombre,
+        COALESCE(SUM(CASE WHEN ca.estado = 'pagado' THEN ca.monto ELSE 0 END), 0)::float AS pagado,
+        COALESCE(SUM(CASE WHEN ca.estado IN ('pendiente', 'vencido') THEN ca.monto ELSE 0 END), 0)::float AS pendiente
+      FROM public.clubes c
+      LEFT JOIN public.cartera ca ON ca.club_id = c.id
+      GROUP BY c.id, c.nombre
+      ORDER BY pagado DESC
+    `);
+        const [commissionRow] = await prisma.$queryRawUnsafe(`
+      WITH club_base AS (
+        SELECT c.id, COALESCE(ps.precio, 0)::float AS precio, COALESCE(ps.comision, 0)::float AS comision
+        FROM public.clubes c
+        LEFT JOIN public.planes_suscripcion ps ON ps.id = c.plan_id
+      ),
+      paid_counts AS (
+        SELECT club_id, COUNT(*)::int AS total
+        FROM public.cartera
+        WHERE estado = 'pagado'
+        GROUP BY club_id
+      ),
+      reservation_counts AS (
+        SELECT COALESCE(e.club_id, d.club_id) AS club_id, COUNT(*)::int AS total
+        FROM public.reserva_escenario r
+        LEFT JOIN public.equipos e ON e.id = r.equipo_id
+        LEFT JOIN public.deportistas d ON d.id = r.deportista_id
+        WHERE r.estado = 'confirmada'
+        GROUP BY COALESCE(e.club_id, d.club_id)
+      )
+      SELECT COALESCE(SUM(
+        cb.precio + ((COALESCE(pc.total, 0) + COALESCE(rc.total, 0)) * cb.comision)
+      ), 0)::float AS "totalComisiones"
+      FROM club_base cb
+      LEFT JOIN paid_counts pc ON pc.club_id = cb.id
+      LEFT JOIN reservation_counts rc ON rc.club_id = cb.id
+    `);
+        const recentLogs = await prisma.$queryRawUnsafe(`
+      SELECT p.*, c.nombre AS club_nombre
+      FROM public.perfiles p
+      LEFT JOIN public.clubes c ON c.id = p.club_id
+      ORDER BY p.created_at DESC
+      LIMIT 10
+    `);
+        res.json({
+            stats: {
+                clubes: counts?.clubes || 0,
+                perfiles: counts?.perfiles || 0,
+                equipos: counts?.equipos || 0,
+                jugadores: counts?.jugadores || 0,
+                entrenadores: counts?.entrenadores || 0,
+                padres: counts?.padres || 0,
+                jefatura: counts?.jefatura || 0,
+                gestoresEscenario: counts?.gestoresEscenario || 0,
+                pagosTotal: finance?.pagosTotal || 0,
+                carteraTotal: finance?.carteraTotal || 0,
+                totalComisiones: commissionRow?.totalComisiones || 0,
+            },
+            clubFinancials,
+            recentLogs: recentLogs.map((row) => ({
+                ...row,
+                club: row.club_nombre ? { nombre: row.club_nombre } : null,
+            })),
+        });
+    }
+    catch (error) {
+        console.error('superadmin summary error:', error);
+        res.status(500).json({ error: error.message || 'No se pudo cargar el resumen superadmin' });
+    }
+});
 // AUTH SIGNUP
 app.post('/auth/v1/signup', async (req, res) => {
     const { email, password, options, data } = req.body;
@@ -703,9 +913,25 @@ app.post('/auth/v1/signup', async (req, res) => {
         if (existingProfile.length === 0) {
             await prisma.$executeRawUnsafe(`
         INSERT INTO public.perfiles (
-          id, email, nombre, rol, club_id, telefono, deportista_id, estado, created_at
-        ) VALUES ($1, $2, $3, $4::public.user_role, $5, $6, $7, $8, $9)
-      `, userId, email, userMetadata.nombre || userMetadata.nombre_completo || '', userMetadata.rol || 'entrenador', userMetadata.club_id || null, userMetadata.telefono || '', userMetadata.deportista_id || null, userMetadata.estado || 'activo', now);
+          id, email, nombre, apellido, documento, rol, club_id, telefono, deportista_id, estado, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6::public.user_role, $7, $8, $9, $10, $11)
+      `, userId, email, userMetadata.nombre || userMetadata.nombre_completo || '', userMetadata.apellido || '', userMetadata.documento || '', userMetadata.rol || 'entrenador', userMetadata.club_id || null, userMetadata.telefono || '', userMetadata.deportista_id || null, userMetadata.estado || 'activo', now);
+        }
+        // Update deportistas tutor info if provided
+        if (userMetadata.deportista_id) {
+            try {
+                await prisma.$executeRawUnsafe(`
+          UPDATE public.deportistas SET
+            tutor_nombre = COALESCE($1, tutor_nombre),
+            tutor_apellidos = COALESCE($2, tutor_apellidos),
+            tutor_numero_documento = COALESCE($3, tutor_numero_documento),
+            tutor_email = COALESCE($4, tutor_email)
+          WHERE id = $5
+        `, userMetadata.nombre || '', userMetadata.apellido || '', userMetadata.documento || '', email, userMetadata.deportista_id);
+            }
+            catch (e) {
+                console.error("Error updating deportistas tutor info during signup:", e);
+            }
         }
         const access_token = jsonwebtoken_1.default.sign({ sub: userId, email, role: 'authenticated', aud: 'authenticated' }, JWT_SECRET, { expiresIn: '7d' });
         const refresh_token = crypto_1.default.randomUUID();
@@ -989,10 +1215,11 @@ app.post('/rest/v1/rpc/:functionName', async (req, res) => {
 app.all('/rest/v1/:table', async (req, res) => {
     const { table } = req.params;
     const method = req.method.toLowerCase();
+    const preferHeader = req.headers['prefer'] || '';
     const actionMap = {
         get: 'select',
         head: 'select',
-        post: 'insert',
+        post: String(preferHeader).includes('resolution=') ? 'upsert' : 'insert',
         patch: 'update',
         delete: 'delete'
     };
@@ -1033,6 +1260,10 @@ app.all('/rest/v1/:table', async (req, res) => {
         }
         if (key === 'limit') {
             filters.push({ type: 'limit', args: [parseInt(valStr)] });
+            continue;
+        }
+        if (key === 'on_conflict') {
+            filters.push({ type: 'onConflict', args: [valStr] });
             continue;
         }
         if (key === 'or') {
@@ -1112,14 +1343,16 @@ app.all('/rest/v1/:table', async (req, res) => {
     if (String(acceptHeader).includes('vnd.pgrst.object+json')) {
         filters.push({ type: 'single', args: [] });
     }
-    const preferHeader = req.headers['prefer'] || '';
     if (String(preferHeader).includes('count=')) {
         const countType = String(preferHeader).includes('count=exact') ? 'exact' : 'planned';
         filters.push({ type: 'count', args: [countType] });
     }
+    if (String(preferHeader).includes('resolution=ignore-duplicates')) {
+        filters.push({ type: 'ignoreDuplicates', args: [] });
+    }
     try {
         let bodyArgs = [];
-        if (action === 'insert' || action === 'update') {
+        if (action === 'insert' || action === 'update' || action === 'upsert') {
             bodyArgs = [req.body];
         }
         else {
@@ -1263,6 +1496,9 @@ setInterval(() => {
         runMonthlyCarteraNotifications();
     }
 }, 60 * 60 * 1000); // 1 hour
-app.listen(port, () => {
-    console.log(`🚀 Fichaje Backend running on port ${port}`);
-});
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`🚀 Fichaje Backend running on port ${port}`);
+    });
+}
+exports.default = app;

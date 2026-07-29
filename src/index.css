@@ -61,6 +61,26 @@
   --club-button-text: #ffffff;
   --club-button-hover: #202f43;
   --club-login-bg: #000000;
+  --surface-page: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-elevated: #ffffff;
+  --border-soft: #e5e7eb;
+  --text-strong: #111827;
+  --text-muted: #64748b;
+  --focus-ring: rgba(218, 255, 1, 0.35);
+  --danger: #ef4444;
+}
+
+.dark {
+  --surface-page: #0f1014;
+  --surface-card: #16171b;
+  --surface-muted: rgba(255, 255, 255, 0.05);
+  --surface-elevated: #1b1d22;
+  --border-soft: rgba(255, 255, 255, 0.1);
+  --text-strong: #f8fafc;
+  --text-muted: #94a3b8;
+  --focus-ring: rgba(218, 255, 1, 0.25);
 }
 
 /* Clases de utilidad para el tema dinámico */

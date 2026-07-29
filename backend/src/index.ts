@@ -459,12 +459,35 @@ async function executeQuery(table: string, method: string, args: any[], filters:
   let onConflict: string[] = ['id'];
   let ignoreDuplicates = false;
 
+  const addRelationalWhere = (col: string, operator: string, val: any) => {
+    if (table === 'reserva_escenario' && col === 'equipos.club_id') {
+      if (operator === 'eq') {
+        whereClauses.push(`"equipo_id" IN (SELECT id FROM "public"."equipos" WHERE "club_id" = ${addParam(val)})`);
+        return true;
+      }
+
+      if (operator === 'in' && Array.isArray(val)) {
+        if (val.length === 0) {
+          whereClauses.push('1 = 0');
+        } else {
+          const placeholders = val.map(v => addParam(v)).join(', ');
+          whereClauses.push(`"equipo_id" IN (SELECT id FROM "public"."equipos" WHERE "club_id" IN (${placeholders}))`);
+        }
+        return true;
+      }
+    }
+
+    return false;
+  };
+
   for (const filter of filters) {
     const { type, args: filterArgs } = filter;
     
     if (type === 'eq') {
       const [col, val] = filterArgs;
-      if (val === null) {
+      if (addRelationalWhere(col, 'eq', val)) {
+        continue;
+      } else if (val === null) {
         whereClauses.push(`"${col}" IS NULL`);
       } else {
         whereClauses.push(`"${col}" = ${addParam(val)}`);
@@ -507,7 +530,9 @@ async function executeQuery(table: string, method: string, args: any[], filters:
       }
     } else if (type === 'in') {
       const [col, vals] = filterArgs;
-      if (Array.isArray(vals) && vals.length > 0) {
+      if (addRelationalWhere(col, 'in', vals)) {
+        continue;
+      } else if (Array.isArray(vals) && vals.length > 0) {
         const placeholders = vals.map(v => addParam(v)).join(', ');
         whereClauses.push(`"${col}" IN (${placeholders})`);
       } else {
@@ -772,6 +797,101 @@ app.get('/health', async (req, res) => {
   } catch (error) {
     console.error('Database connection failed', error);
     res.status(500).json({ status: 'error', database: 'disconnected' });
+  }
+});
+
+app.get('/dashboard/superadmin-summary', async (req, res) => {
+  try {
+    const [counts] = await prisma.$queryRawUnsafe<any[]>(`
+      SELECT
+        (SELECT COUNT(*)::int FROM public.clubes) AS clubes,
+        (SELECT COUNT(*)::int FROM public.perfiles) AS perfiles,
+        (SELECT COUNT(*)::int FROM public.equipos) AS equipos,
+        (SELECT COUNT(*)::int FROM public.deportistas) AS jugadores,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'entrenador') AS entrenadores,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'padre') AS padres,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol = 'jefatura') AS jefatura,
+        (SELECT COUNT(*)::int FROM public.perfiles WHERE rol IN ('escenario_deportivo', 'admin_escenario')) AS "gestoresEscenario"
+    `);
+
+    const [finance] = await prisma.$queryRawUnsafe<any[]>(`
+      SELECT
+        COALESCE(SUM(CASE WHEN estado = 'pagado' THEN monto ELSE 0 END), 0)::float AS "pagosTotal",
+        COALESCE(SUM(CASE WHEN estado IN ('pendiente', 'vencido') THEN monto ELSE 0 END), 0)::float AS "carteraTotal"
+      FROM public.cartera
+    `);
+
+    const clubFinancials = await prisma.$queryRawUnsafe<any[]>(`
+      SELECT
+        c.id,
+        c.nombre,
+        COALESCE(SUM(CASE WHEN ca.estado = 'pagado' THEN ca.monto ELSE 0 END), 0)::float AS pagado,
+        COALESCE(SUM(CASE WHEN ca.estado IN ('pendiente', 'vencido') THEN ca.monto ELSE 0 END), 0)::float AS pendiente
+      FROM public.clubes c
+      LEFT JOIN public.cartera ca ON ca.club_id = c.id
+      GROUP BY c.id, c.nombre
+      ORDER BY pagado DESC
+    `);
+
+    const [commissionRow] = await prisma.$queryRawUnsafe<any[]>(`
+      WITH club_base AS (
+        SELECT c.id, COALESCE(ps.precio, 0)::float AS precio, COALESCE(ps.comision, 0)::float AS comision
+        FROM public.clubes c
+        LEFT JOIN public.planes_suscripcion ps ON ps.id = c.plan_id
+      ),
+      paid_counts AS (
+        SELECT club_id, COUNT(*)::int AS total
+        FROM public.cartera
+        WHERE estado = 'pagado'
+        GROUP BY club_id
+      ),
+      reservation_counts AS (
+        SELECT COALESCE(e.club_id, d.club_id) AS club_id, COUNT(*)::int AS total
+        FROM public.reserva_escenario r
+        LEFT JOIN public.equipos e ON e.id = r.equipo_id
+        LEFT JOIN public.deportistas d ON d.id = r.deportista_id
+        WHERE r.estado = 'confirmada'
+        GROUP BY COALESCE(e.club_id, d.club_id)
+      )
+      SELECT COALESCE(SUM(
+        cb.precio + ((COALESCE(pc.total, 0) + COALESCE(rc.total, 0)) * cb.comision)
+      ), 0)::float AS "totalComisiones"
+      FROM club_base cb
+      LEFT JOIN paid_counts pc ON pc.club_id = cb.id
+      LEFT JOIN reservation_counts rc ON rc.club_id = cb.id
+    `);
+
+    const recentLogs = await prisma.$queryRawUnsafe<any[]>(`
+      SELECT p.*, c.nombre AS club_nombre
+      FROM public.perfiles p
+      LEFT JOIN public.clubes c ON c.id = p.club_id
+      ORDER BY p.created_at DESC
+      LIMIT 10
+    `);
+
+    res.json({
+      stats: {
+        clubes: counts?.clubes || 0,
+        perfiles: counts?.perfiles || 0,
+        equipos: counts?.equipos || 0,
+        jugadores: counts?.jugadores || 0,
+        entrenadores: counts?.entrenadores || 0,
+        padres: counts?.padres || 0,
+        jefatura: counts?.jefatura || 0,
+        gestoresEscenario: counts?.gestoresEscenario || 0,
+        pagosTotal: finance?.pagosTotal || 0,
+        carteraTotal: finance?.carteraTotal || 0,
+        totalComisiones: commissionRow?.totalComisiones || 0,
+      },
+      clubFinancials,
+      recentLogs: recentLogs.map((row) => ({
+        ...row,
+        club: row.club_nombre ? { nombre: row.club_nombre } : null,
+      })),
+    });
+  } catch (error: any) {
+    console.error('superadmin summary error:', error);
+    res.status(500).json({ error: error.message || 'No se pudo cargar el resumen superadmin' });
   }
 });
 

@@ -9,6 +9,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageState';
 
 interface Reservation {
   id: string;
@@ -45,6 +46,7 @@ interface Reservation {
 export default function EscenarioReservations({ scenarioId }: { scenarioId?: string }) {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'todo' | 'pendiente' | 'confirmada' | 'completada'>('pendiente');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [selectedReceipt, setSelectedReceipt] = useState<string | null>(null);
@@ -95,6 +97,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
   const fetchReservations = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       let query = backend
         .from('reserva_escenario')
         .select(`
@@ -130,8 +133,9 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
       const { data, error } = await query;
       if (error) throw error;
       setReservations(data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error:', error);
+      setLoadError(error?.message || 'No fue posible cargar las reservas.');
     } finally {
       setLoading(false);
     }
@@ -298,14 +302,11 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
       {/* LISTADO DE RESERVAS */}
       <div className="space-y-4">
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
-          </div>
+          <LoadingState title="Cargando reservas" description="Consultando filtros, horarios y clientes." />
+        ) : loadError ? (
+          <ErrorState title="No se pudieron cargar las reservas" description={loadError} onAction={fetchReservations} />
         ) : reservations.length === 0 ? (
-          <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl p-16 text-center">
-            <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">No hay registros para este filtro</p>
-          </div>
+          <EmptyState title="No hay reservas para este filtro" description="Cambia el estado o rango de fechas para ampliar la consulta." />
         ) : reservations.map((res) => (
           <div key={res.id} className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl overflow-hidden hover:shadow-md transition-all">
             <div className="flex flex-col lg:flex-row">

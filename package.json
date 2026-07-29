@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "npx prisma generate --schema=backend/prisma/schema.prisma && npx esbuild backend/src/index.ts --bundle --platform=node --target=node20 --outfile=api/index.js --external:express --external:cors --external:jsonwebtoken --external:bcryptjs --external:pg --external:@prisma/client --external:@prisma/adapter-pg && tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:backend": "node backend/smoke-tests.cjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",

@@ -6,6 +6,7 @@ import {
   Users, User, Building2, MapPin, LayoutGrid,
   ArrowUpDown, FileSpreadsheet
 } from 'lucide-react';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageState';
 
 interface Escenario {
   id: string;
@@ -39,6 +40,7 @@ export default function EscenarioReporteIngresos() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [escenarios, setEscenarios] = useState<Escenario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [escenarioId, setEscenarioId] = useState<string>('');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [statusFilter, setStatusFilter] = useState<string>('confirmada');
@@ -69,6 +71,7 @@ export default function EscenarioReporteIngresos() {
   const fetchReservations = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       let query = backend
         .from('reserva_escenario')
         .select(`
@@ -101,8 +104,9 @@ export default function EscenarioReporteIngresos() {
       const { data, error } = await query;
       if (error) throw error;
       setReservations(data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error:', error);
+      setLoadError(error?.message || 'No fue posible cargar el reporte.');
     } finally {
       setLoading(false);
     }
@@ -351,14 +355,11 @@ export default function EscenarioReporteIngresos() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
-          </div>
+          <LoadingState title="Cargando reporte" description="Calculando ingresos, reservas y promedios." />
+        ) : loadError ? (
+          <ErrorState title="No se pudo cargar el reporte" description={loadError} onAction={fetchReservations} />
         ) : reservations.length === 0 ? (
-          <div className="p-16 text-center">
-            <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">No hay registros para este filtro</p>
-          </div>
+          <EmptyState title="No hay registros para este filtro" description="Prueba con otro escenario, estado o rango de fechas." className="border-0" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">

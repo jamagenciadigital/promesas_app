@@ -79,7 +79,7 @@ function App() {
     <LanguageProvider>
       <AuthProvider>
         <ThemeProvider>
-        <Router>
+        <Router future={{ v7_startTransition: true }}>
         <MobileTableEnhancer />
         <Routes>
           {/* Public Route */}

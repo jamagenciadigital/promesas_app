@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { backend } from '../../lib/backendClient';
+import { apiUrl, backend } from '../../lib/backendClient';
 import { 
   Building2, Users, Trophy, DollarSign, Wallet, 
   UserCheck, UserPlus, Clock, Search, TrendingUp,
@@ -37,6 +37,18 @@ export default function SuperAdminDashboard() {
     async function loadStats() {
       try {
         setLoading(true);
+
+        try {
+          const response = await fetch(`${apiUrl}/dashboard/superadmin-summary`);
+          if (!response.ok) throw new Error(await response.text());
+          const summary = await response.json();
+          setStats(summary.stats);
+          setClubFinancials(summary.clubFinancials || []);
+          setRecentLogs(summary.recentLogs || []);
+          return;
+        } catch (summaryError) {
+          console.warn('Falling back to client-side dashboard aggregation:', summaryError);
+        }
         
         // Initialize values
         let clubesCount = 0;
@@ -144,11 +156,19 @@ export default function SuperAdminDashboard() {
               totalComisionesGlobal += planPrecio;
 
               // Deuda por transacciones (Escenarios)
-              const { count: resCount } = await backend
-                .from('reserva_escenario')
-                .select('id', { count: 'exact', head: true })
-                .eq('equipos.club_id', club.id)
-                .eq('estado', 'confirmada');
+              const { data: teamRows } = await backend
+                .from('equipos')
+                .select('id')
+                .eq('club_id', club.id);
+
+              const teamIds = (teamRows || []).map((team: any) => team.id);
+              const { count: resCount } = teamIds.length > 0
+                ? await backend
+                    .from('reserva_escenario')
+                    .select('id', { count: 'exact', head: true })
+                    .in('equipo_id', teamIds)
+                    .eq('estado', 'confirmada')
+                : { count: 0 };
               
               totalComisionesGlobal += (resCount || 0) * comisionFija;
 
