@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
@@ -60,7 +60,7 @@ export default function GeneralInfoTab() {
       }
       try {
         setLoadingConfig(true);
-        const { data, error } = await supabase.from('clubes').select('*').eq('id', profile.club_id).single();
+        const { data, error } = await backend.from('clubes').select('*').eq('id', profile.club_id).single();
         if (error) throw error;
         if (data) {
           setClub(data as Club);
@@ -99,7 +99,7 @@ export default function GeneralInfoTab() {
     setSyncing(true);
     try {
       // 1. Obtener todos los deportistas con sus planes
-      const { data: deportistas, error: dError } = await supabase
+      const { data: deportistas, error: dError } = await backend
         .from('deportistas')
         .select('id, plan_id')
         .eq('club_id', profile.club_id)
@@ -108,7 +108,7 @@ export default function GeneralInfoTab() {
       if (dError) throw dError;
 
       // 2. Obtener detalles de los planes para saber los periodos
-      const { data: planes, error: pError } = await supabase
+      const { data: planes, error: pError } = await backend
         .from('planes_club')
         .select('*')
         .eq('club_id', profile.club_id);
@@ -120,7 +120,7 @@ export default function GeneralInfoTab() {
         if (!plan || plan.periodo === 'Único') continue;
 
         // A. Eliminar cobros PENDIENTES fuera del nuevo rango para este plan
-        await supabase
+        await backend
           .from('cartera')
           .delete()
           .eq('deportista_id', dep.id)
@@ -138,7 +138,7 @@ export default function GeneralInfoTab() {
           const dateStr = current.toISOString().split('T')[0];
           
           // Verificar si ya existe un cobro para este mes/fecha
-          const { data: existing } = await supabase
+          const { data: existing } = await backend
             .from('cartera')
             .select('id')
             .eq('deportista_id', dep.id)
@@ -162,7 +162,7 @@ export default function GeneralInfoTab() {
         }
 
         if (newCharges.length > 0) {
-          await supabase.from('cartera').insert(newCharges);
+          await backend.from('cartera').insert(newCharges);
         }
       }
     } catch (err) {
@@ -185,7 +185,7 @@ export default function GeneralInfoTab() {
       const datesChanged = formData.temporada_inicio !== toDateInputValue(club?.temporada_inicio) || 
                            formData.temporada_fin !== toDateInputValue(club?.temporada_fin);
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('clubes')
         .update({
           nombre: formData.nombre,

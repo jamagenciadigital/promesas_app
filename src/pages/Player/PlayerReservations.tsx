@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Calendar, Clock, MapPin, 
@@ -28,7 +28,7 @@ export default function PlayerReservations() {
     try {
       setLoading(true);
       
-      let query = supabase
+      let query = backend
         .from('reserva_escenario')
         .select('*, escenarios(nombre, direccion, deporte)')
         .order('fecha', { ascending: true })

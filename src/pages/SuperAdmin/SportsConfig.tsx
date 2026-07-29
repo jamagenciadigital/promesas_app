@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -54,7 +54,7 @@ export default function SportsConfig() {
   const fetchDeportes = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase.from('deportes').select('*').order('nombre');
+      const { data, error } = await backend.from('deportes').select('*').order('nombre');
       if (error) throw error;
       setDeportes(data || []);
       if (data && data.length > 0 && !selectedDeporte) {
@@ -69,7 +69,7 @@ export default function SportsConfig() {
 
   const fetchConfigs = async (deporteId: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportes_config_campos')
         .select('*')
         .eq('deporte_id', deporteId)
@@ -86,7 +86,7 @@ export default function SportsConfig() {
     if (!newDeporteName.trim()) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportes')
         .insert([{ nombre: newDeporteName.trim() }])
         .select()
@@ -108,7 +108,7 @@ export default function SportsConfig() {
     if (!selectedDeporte || !newConfigValue.trim()) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportes_config_campos')
         .insert([{ 
           deporte_id: selectedDeporte.id, 
@@ -131,7 +131,7 @@ export default function SportsConfig() {
   const handleDeleteConfig = async (id: string) => {
     if (!confirm('¿Estás seguro de eliminar este valor?')) return;
     try {
-      const { error } = await supabase.from('deportes_config_campos').delete().eq('id', id);
+      const { error } = await backend.from('deportes_config_campos').delete().eq('id', id);
       if (error) throw error;
       setConfigs(configs.filter(c => c.id !== id));
     } catch (error) {

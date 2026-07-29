@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import {
   MessageSquare, Search, Building2, RefreshCw,
   AlertCircle, Clock, CheckCircle2, XCircle, Send,
@@ -61,13 +61,13 @@ export default function JefaturaPQRS() {
     try {
       setLoading(true);
 
-      const { data: escList } = await supabase.from('escenarios').select('id, nombre, deporte_id').order('nombre');
+      const { data: escList } = await backend.from('escenarios').select('id, nombre, deporte_id').order('nombre');
       setEscenarios(escList || []);
 
-      const { data: ligaList } = await supabase.from('ligas').select('id, nombre, deporte_id').order('nombre');
+      const { data: ligaList } = await backend.from('ligas').select('id, nombre, deporte_id').order('nombre');
       setLigas(ligaList || []);
 
-      const { data: pqrs } = await supabase
+      const { data: pqrs } = await backend
         .from('pqrs')
         .select('*, escenarios!left(nombre)')
         .eq('destino_tipo', 'escenario')
@@ -85,7 +85,7 @@ export default function JefaturaPQRS() {
     if (!selectedPqrs || !pqrsResponse.trim() || !user?.id) return;
     setResponding(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('pqrs')
         .update({
           respuesta: pqrsResponse,

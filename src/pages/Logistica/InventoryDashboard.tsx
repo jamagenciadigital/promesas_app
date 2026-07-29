@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, CheckCircle2, Layers, TrendingDown } from 'lucide-react';
 
@@ -13,7 +13,7 @@ export default function InventoryDashboard({ defaultScenarioId }: { defaultScena
 
   const fetchGlobalStats = async (escenarioIds?: string[]) => {
     if (escenarioIds && escenarioIds.length > 0) {
-      const { data } = await supabase
+      const { data } = await backend
         .from('inventario')
         .select('cantidad_disponible, estado')
         .eq('pertenece_a_tipo', 'escenario')
@@ -28,7 +28,7 @@ export default function InventoryDashboard({ defaultScenarioId }: { defaultScena
         });
       }
     } else if (isClub && profile?.club_id) {
-      const { data } = await supabase
+      const { data } = await backend
         .from('inventario')
         .select('cantidad_disponible, estado')
         .eq('pertenece_a_tipo', 'club')
@@ -50,7 +50,7 @@ export default function InventoryDashboard({ defaultScenarioId }: { defaultScena
     if (!profile) return;
 
     if (isEscenario) {
-      supabase
+      backend
         .from('escenarios')
         .select('id')
         .or(`administrador_id.eq.${profile.id},gestor_id.eq.${profile.id}`)

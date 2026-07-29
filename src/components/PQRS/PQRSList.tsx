@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { PQRS, TipoPQRS, EstadoPQRS } from '../../types';
 import { Badge } from '../ui/Badge';
@@ -51,7 +51,7 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
     if (!profile) return;
     try {
       setLoading(true);
-      let query = supabase.from('pqrs').select('*').order('created_at', { ascending: false });
+      let query = backend.from('pqrs').select('*').order('created_at', { ascending: false });
 
       if (view === 'sent') {
         query = query.eq('solicitante_id', profile.id);
@@ -59,7 +59,7 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
         if (profile.rol === 'admin_club' || profile.rol === 'superadmin') {
           query = query.eq('destino_tipo', 'club').eq('destino_id', profile.club_id);
         } else if (profile.rol === 'admin_escenario' || profile.rol === 'escenario_deportivo') {
-          const { data: escenarios } = await supabase.from('escenarios').select('id')
+          const { data: escenarios } = await backend.from('escenarios').select('id')
             .or(`administrador_id.eq.${profile.id},gestor_id.eq.${profile.id}`);
           const ids = escenarios?.map(e => e.id) || [];
           query = query.eq('destino_tipo', 'escenario').in('destino_id', ids);

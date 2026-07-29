@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { ClubTheme, Club } from '../../../types';
 import { Palette, RefreshCw, CheckCircle2, AlertCircle, Save, Undo2, Layout, Sparkles, LogIn, MousePointerClick } from 'lucide-react';
@@ -96,7 +96,7 @@ export default function PersonalizacionTab() {
       }
       try {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('clubes')
           .select('nombre, theme')
           .eq('id', profile.club_id)
@@ -160,7 +160,7 @@ export default function PersonalizacionTab() {
     setSuccessMsg(null);
 
     try {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('clubes')
         .update({ theme: theme })
         .eq('id', profile.club_id);

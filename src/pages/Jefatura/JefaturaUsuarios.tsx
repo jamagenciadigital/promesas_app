@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import {
   Users, Search, UserPlus, Mail, Building2, RefreshCw,
   Shield, ShieldAlert, Edit3, Trash2, Trophy, Palette, Check, X
@@ -118,19 +118,19 @@ export default function JefaturaUsuarios() {
     try {
       setLoading(true);
 
-      const { data: perfiles } = await supabase
+      const { data: perfiles } = await backend
         .from('perfiles')
         .select('*, clubes!left(nombre)')
         .order('created_at', { ascending: false });
       if (!perfiles) throw new Error('Error al cargar usuarios');
 
-      const { data: clubsList } = await supabase.from('clubes').select('id, nombre, deporte_id').order('nombre');
+      const { data: clubsList } = await backend.from('clubes').select('id, nombre, deporte_id').order('nombre');
       setClubes(clubsList || []);
 
-      const { data: ligasList } = await supabase.from('ligas').select('id, nombre, deporte_id').order('nombre');
+      const { data: ligasList } = await backend.from('ligas').select('id, nombre, deporte_id').order('nombre');
       setLigas(ligasList || []);
 
-      const { data: escList } = await supabase.from('escenarios').select('id, nombre, deporte, gestor_id');
+      const { data: escList } = await backend.from('escenarios').select('id, nombre, deporte, gestor_id');
       setAllEscenarios(escList || []);
 
       setUsers((perfiles || []).map((p: any) => ({
@@ -173,7 +173,7 @@ export default function JefaturaUsuarios() {
         } else {
           updateBody.theme = {};
         }
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/perfiles?id=eq.${editingUserId}`, {
+        const res = await fetch(`${apiUrl}/rest/v1/perfiles?id=eq.${editingUserId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
           body: JSON.stringify(updateBody),
@@ -183,16 +183,16 @@ export default function JefaturaUsuarios() {
           throw new Error(errBody || 'Error al actualizar usuario');
         }
 
-        await supabase.from('escenarios').update({ gestor_id: null }).eq('gestor_id', editingUserId);
+        await backend.from('escenarios').update({ gestor_id: null }).eq('gestor_id', editingUserId);
         if (newUser.rol === 'escenario_deportivo' && selectedEscenarios.length > 0) {
-          await supabase.from('escenarios').update({ gestor_id: editingUserId }).in('id', selectedEscenarios);
+          await backend.from('escenarios').update({ gestor_id: editingUserId }).in('id', selectedEscenarios);
         }
         setSuccessMsg('Usuario actualizado exitosamente');
       } else {
         const themeJson = selectedThemePreset && selectedThemePreset !== 'custom'
           ? THEME_PRESETS[parseInt(selectedThemePreset)].theme
           : newUser.theme;
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${apiUrl}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -208,7 +208,7 @@ export default function JefaturaUsuarios() {
         const uid = result.user?.id;
         if (!uid) throw new Error('No se pudo obtener el ID del nuevo usuario');
 
-        const themePatch = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/perfiles?id=eq.${uid}`, {
+        const themePatch = await fetch(`${apiUrl}/rest/v1/perfiles?id=eq.${uid}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ theme: Object.keys(themeJson).length > 0 ? themeJson : {} }),
@@ -216,7 +216,7 @@ export default function JefaturaUsuarios() {
         if (!themePatch.ok) console.error('Error guardando theme:', await themePatch.text());
 
         if (newUser.rol === 'escenario_deportivo' && selectedEscenarios.length > 0) {
-          await supabase.from('escenarios').update({ gestor_id: uid }).in('id', selectedEscenarios);
+          await backend.from('escenarios').update({ gestor_id: uid }).in('id', selectedEscenarios);
         }
         setSuccessMsg('Usuario creado exitosamente');
       }
@@ -235,9 +235,9 @@ export default function JefaturaUsuarios() {
   const handleDelete = async (user: UserProfile) => {
     if (!confirm(`¿Eliminar permanentemente a "${user.nombre}" (${user.email})?`)) return;
     try {
-      await supabase.from('escenarios').update({ gestor_id: null }).eq('gestor_id', user.id);
-      await supabase.from('perfiles').delete().eq('id', user.id);
-      await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${user.id}`, { method: 'DELETE' });
+      await backend.from('escenarios').update({ gestor_id: null }).eq('gestor_id', user.id);
+      await backend.from('perfiles').delete().eq('id', user.id);
+      await fetch(`${apiUrl}/rest/v1/users?id=eq.${user.id}`, { method: 'DELETE' });
       setSuccessMsg(`Usuario "${user.nombre}" eliminado`);
       await fetchData();
     } catch (err: any) {

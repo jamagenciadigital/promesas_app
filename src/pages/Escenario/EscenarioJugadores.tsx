@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -83,7 +83,7 @@ export default function EscenarioJugadores() {
 
   useEffect(() => {
     if (form.club_id) {
-      supabase.from('equipos').select('id, nombre').eq('club_id', form.club_id).order('nombre').then(({ data }) => setEquipos(data || []));
+      backend.from('equipos').select('id, nombre').eq('club_id', form.club_id).order('nombre').then(({ data }) => setEquipos(data || []));
     } else {
       setEquipos([]);
     }
@@ -92,13 +92,13 @@ export default function EscenarioJugadores() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const { data: d } = await supabase
+      const { data: d } = await backend
         .from('deportistas')
         .select('*, club:clubes!deportistas_club_id_fkey(nombre), equipo:equipos!deportistas_equipo_id_fkey(nombre)')
         .order('created_at', { ascending: false });
       setJugadores(d || []);
 
-      const { data: c } = await supabase.from('clubes').select('id, nombre').order('nombre');
+      const { data: c } = await backend.from('clubes').select('id, nombre').order('nombre');
       setClubes(c || []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
@@ -132,11 +132,11 @@ export default function EscenarioJugadores() {
       }
 
       if (editId) {
-        const { error } = await supabase.from('deportistas').update(payload).eq('id', editId);
+        const { error } = await backend.from('deportistas').update(payload).eq('id', editId);
         if (error) throw error;
         setSuccessMsg('Jugador actualizado correctamente');
       } else {
-        const { error } = await supabase.from('deportistas').insert(payload);
+        const { error } = await backend.from('deportistas').insert(payload);
         if (error) throw error;
         setSuccessMsg('Jugador creado correctamente');
       }
@@ -155,7 +155,7 @@ export default function EscenarioJugadores() {
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`¿Eliminar permanentemente a "${name}"?`)) return;
     try {
-      await supabase.from('deportistas').delete().eq('id', id);
+      await backend.from('deportistas').delete().eq('id', id);
       setSuccessMsg(`"${name}" eliminado`);
       fetchData();
     } catch (err: any) {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, CheckCircle2, Clock, AlertCircle, ShieldCheck, ChevronLeft, MapPin, Trophy, CalendarDays, ArrowLeft } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 
 type Reserva = {
@@ -59,7 +59,7 @@ export default function ConsultaReserva() {
     setLoading(true);
     setSearched(true);
     try {
-      let query = supabase
+      let query = backend
         .from('reserva_escenario')
         .select('*, escenarios!inner(nombre, direccion)')
         .eq('tipo_reserva', 'particular')

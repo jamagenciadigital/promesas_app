@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   User, Calendar as CalendarIcon, Wallet, 
@@ -34,7 +34,7 @@ export default function PlayerDashboard() {
       setLoading(true);
       
       // 1. Fetch Deportista Details & Club Config
-      const { data: pData, error: pError } = await supabase
+      const { data: pData, error: pError } = await backend
         .from('deportistas')
         .select('*')
         .eq('id', profile?.deportista_id)
@@ -44,7 +44,7 @@ export default function PlayerDashboard() {
 
       let config = { zona_horaria: 'Colombia (UTC-5)', moneda: 'COP' };
       if (profile?.club_id) {
-        const { data: cData } = await supabase
+        const { data: cData } = await backend
           .from('clubes')
           .select('zona_horaria, moneda')
           .eq('id', profile.club_id)
@@ -56,7 +56,7 @@ export default function PlayerDashboard() {
       // Fetch Team Name separately to avoid JOIN RLS issues
       let equipoNombre = 'Club';
       if (pData?.equipo_id) {
-        const { data: teamData } = await supabase
+        const { data: teamData } = await backend
           .from('equipos')
           .select('nombre')
           .eq('id', pData.equipo_id)
@@ -71,7 +71,7 @@ export default function PlayerDashboard() {
         // Usamos la fecha local del club para el filtro
         const clubDate = getClubLocalDate(config.zona_horaria);
 
-        const { data: eData } = await supabase
+        const { data: eData } = await backend
           .from('agenda_deportiva')
           .select('*')
           .eq('equipo_id', pData.equipo_id)
@@ -82,7 +82,7 @@ export default function PlayerDashboard() {
       }
 
       // 3. Fetch Pending Charges
-      const { data: cData } = await supabase
+      const { data: cData } = await backend
         .from('cartera')
         .select('*')
         .eq('deportista_id', profile?.deportista_id)
@@ -91,7 +91,7 @@ export default function PlayerDashboard() {
       setPendingCharges(cData || []);
 
       // 4. Fetch Attendance Stats (last 5)
-      const { data: aData } = await supabase
+      const { data: aData } = await backend
         .from('asistencia')
         .select(`
           *,
@@ -106,7 +106,7 @@ export default function PlayerDashboard() {
       setAttendance(aData || []);
 
       // 5. Fetch Game History
-      const { data: gData, error: gError } = await supabase
+      const { data: gData, error: gError } = await backend
         .from('juegos_jugadores')
         .select(`
           *,
@@ -118,7 +118,7 @@ export default function PlayerDashboard() {
 
       if (gData && gData.length > 0) {
         const gameIds = gData.map(g => g.juego_id);
-        const { data: eData } = await supabase
+        const { data: eData } = await backend
           .from('juegos_eventos')
           .select('*')
           .in('juego_id', gameIds)
@@ -126,7 +126,7 @@ export default function PlayerDashboard() {
         
         // Let's re-query eventos using the IDs from juegos_jugadores table
         const playerJuegoIds = gData.map(g => g.id);
-        const { data: actualEvents } = await supabase
+        const { data: actualEvents } = await backend
           .from('juegos_eventos')
           .select('*')
           .in('jugador_id', playerJuegoIds);

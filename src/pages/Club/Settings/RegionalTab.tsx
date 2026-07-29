@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
@@ -62,7 +62,7 @@ export default function RegionalTab() {
       if (!profile?.club_id) return;
       
       try {
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('clubes')
           .select('zona_horaria, moneda')
           .eq('id', profile.club_id)
@@ -103,7 +103,7 @@ export default function RegionalTab() {
     setSuccessMsg(null);
 
     try {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('clubes')
         .update({
           zona_horaria: formData.zona_horaria,

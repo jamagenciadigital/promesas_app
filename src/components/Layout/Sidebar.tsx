@@ -4,7 +4,7 @@ import { LogOut, Home, Users, Settings, Activity, ChevronLeft, ChevronRight, Cal
 import { NavLink, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { cn } from '../../lib/utils';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 
 const getNavItems = (role: string | undefined, t: (key: string) => string, activeModules: string[] | null) => {
   const hasModule = (mod: string) => {
@@ -165,7 +165,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
     async function loadPlanModules() {
       if (activeClubId) {
          try {
-            const { data: club } = await supabase
+            const { data: club } = await backend
               .from('clubes')
               .select('plan_id, modulos_personalizados')
               .eq('id', activeClubId)
@@ -174,7 +174,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
             if (club?.modulos_personalizados) {
               setActiveModules(club.modulos_personalizados);
             } else if (club?.plan_id) {
-               const { data: plan } = await supabase.from('planes_suscripcion').select('modulos_activos').eq('id', club.plan_id).single();
+               const { data: plan } = await backend.from('planes_suscripcion').select('modulos_activos').eq('id', club.plan_id).single();
                if (plan?.modulos_activos) {
                  setActiveModules(plan.modulos_activos);
                } else {

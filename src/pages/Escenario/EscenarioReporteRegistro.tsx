@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   BarChart3, Users, UserPlus, Building2, Calendar,
   AlertCircle, TrendingUp, FileSpreadsheet,
@@ -132,7 +132,7 @@ export default function EscenarioReporteRegistro() {
       const { start, end } = range;
 
       const buildQuery = (table: string, selectFields: string, dateField: string) => {
-        let q = supabase
+        let q = backend
           .from(table)
           .select(selectFields)
           .gte(dateField, start);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, MapPin, Phone, Trophy, Users, Calendar as CalendarIcon, X, Building2, Edit2, Link as LinkIcon, QrCode, ShieldCheck, Share2, User, LayoutGrid, ChevronLeft, Mail, Clock, DollarSign, MessageCircle, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
@@ -99,14 +99,14 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchDeportes = async () => {
     try {
-      const { data } = await supabase.from('deportes').select('nombre').order('nombre');
+      const { data } = await backend.from('deportes').select('nombre').order('nombre');
       setDeportes(data || []);
     } catch (e) { console.error(e); }
   };
 
   const fetchClubStats = async () => {
     try {
-      const { data, error } = await supabase.from('clubes').select('estado');
+      const { data, error } = await backend.from('clubes').select('estado');
       if (error) throw error;
       let active = 0;
       let inactive = 0;
@@ -125,7 +125,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchPlayerStats = async () => {
     try {
-      const { data, error } = await supabase.from('deportistas').select('estado');
+      const { data, error } = await backend.from('deportistas').select('estado');
       if (error) throw error;
       let active = 0;
       let inactive = 0;
@@ -144,7 +144,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchCoachStats = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('perfiles')
         .select('estado')
         .eq('rol', 'entrenador');
@@ -166,7 +166,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchLigaStats = async () => {
     try {
-      const { data, error } = await supabase.from('ligas').select('id');
+      const { data, error } = await backend.from('ligas').select('id');
       if (error) throw error;
       let active = data?.length || 0;
       let inactive = 0;
@@ -178,7 +178,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchPqrsStats = async () => {
     try {
-      let query = supabase.from('escenarios').select('id');
+      let query = backend.from('escenarios').select('id');
       if (profile?.rol === 'escenario_deportivo') {
         query = query.eq('gestor_id', user?.id);
       } else if (profile?.rol !== 'superadmin' && profile?.rol !== 'jefatura') {
@@ -192,7 +192,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
         return;
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('pqrs')
         .select('estado')
         .eq('destino_tipo', 'escenario')
@@ -224,16 +224,16 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchStats = async () => {
     try {
-      let query = supabase.from('reserva_escenario').select('estado, monto_total');
+      let query = backend.from('reserva_escenario').select('estado, monto_total');
       
       // Filtramos según el rol igual que los escenarios
       if (profile?.rol === 'escenario_deportivo') {
           // Buscamos los IDs de los escenarios que gestiona primero
-          const { data: ownEsc } = await supabase.from('escenarios').select('id').eq('gestor_id', user?.id);
+          const { data: ownEsc } = await backend.from('escenarios').select('id').eq('gestor_id', user?.id);
           const ids = ownEsc?.map(e => e.id) || [];
           query = query.in('escenario_id', ids);
       } else if (profile?.rol !== 'superadmin' && profile?.rol !== 'jefatura') {
-          const { data: adminEsc } = await supabase.from('escenarios').select('id').eq('administrador_id', user?.id);
+          const { data: adminEsc } = await backend.from('escenarios').select('id').eq('administrador_id', user?.id);
           const ids = adminEsc?.map(e => e.id) || [];
           query = query.in('escenario_id', ids);
       }
@@ -256,7 +256,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 
   const fetchGestores = async () => {
     try {
-      const { data } = await supabase.from('perfiles').select('id, nombre, email').eq('rol', 'escenario_deportivo');
+      const { data } = await backend.from('perfiles').select('id, nombre, email').eq('rol', 'escenario_deportivo');
       setGestores(data || []);
     } catch (e) { console.error(e); }
   };
@@ -264,7 +264,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
   const fetchEscenarios = async () => {
     if (!user?.id) return;
     try {
-      let query = supabase.from('escenarios').select('*, gestor:perfiles!escenarios_gestor_id_fkey(nombre, email)');
+      let query = backend.from('escenarios').select('*, gestor:perfiles!escenarios_gestor_id_fkey(nombre, email)');
       
       // Lógica de Visibilidad según Rol
       if (profile?.rol === 'escenario_deportivo') {
@@ -333,7 +333,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
   };
 
   const fetchCanchas = async (escenarioId: string) => {
-    const { data } = await supabase.from('escenario_canchas').select('*').eq('escenario_id', escenarioId);
+    const { data } = await backend.from('escenario_canchas').select('*').eq('escenario_id', escenarioId);
     setCanchas(data || []);
   };
 
@@ -344,7 +344,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
     try {
       if (editingId) {
         // Si estamos editando, guardar en DB inmediatamente
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('escenario_canchas')
           .insert([{ escenario_id: editingId, nombre: newCanchaName }])
           .select();
@@ -358,13 +358,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
       setNewCanchaName('');
     } catch (error: any) {
       console.error("Error al agregar cancha:", error);
-      alert("No se pudo agregar la cancha. Verifica que hayas ejecutado el SQL en Supabase. Error: " + error.message);
+      alert("No se pudo agregar la cancha. Verifica que hayas ejecutado el SQL en backend. Error: " + error.message);
     }
   };
 
   const handleRemoveCancha = async (cancha: any) => {
     if (cancha.id) {
-      await supabase.from('escenario_canchas').delete().eq('id', cancha.id);
+      await backend.from('escenario_canchas').delete().eq('id', cancha.id);
       setCanchas(canchas.filter(c => c.id !== cancha.id));
     } else {
       setCanchas(canchas.filter(c => c.tempId !== cancha.tempId));
@@ -388,16 +388,16 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
         supervisor_area: formData.supervisor_area
       };
       if (editingId) {
-        const { error } = await supabase.from('escenarios').update(payload).eq('id', editingId);
+        const { error } = await backend.from('escenarios').update(payload).eq('id', editingId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('escenarios').insert([payload]).select();
+        const { data, error } = await backend.from('escenarios').insert([payload]).select();
         if (error) throw error;
         
         // Guardar canchas temporales si es nueva sede
         if (data && canchas.length > 0) {
           const canchasPayload = canchas.map(c => ({ escenario_id: data[0].id, nombre: c.nombre }));
-          await supabase.from('escenario_canchas').insert(canchasPayload);
+          await backend.from('escenario_canchas').insert(canchasPayload);
         }
       }
       setIsModalOpen(false);

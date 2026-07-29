@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { apiUrl, backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Users, Plus, Mail, Shield, ShieldCheck, UserPlus, Search, Trash2, Power, PowerOff, CheckCircle2, Edit3, KeyRound } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
@@ -63,9 +63,9 @@ export default function UsersTab() {
   async function loadPlanModules() {
     if (!profile?.club_id) return;
     try {
-      const { data: club } = await supabase.from('clubes').select('plan_id').eq('id', profile.club_id).single();
+      const { data: club } = await backend.from('clubes').select('plan_id').eq('id', profile.club_id).single();
       if (club?.plan_id) {
-        const { data: plan } = await supabase.from('planes_suscripcion').select('modulos_activos, limite_usuarios').eq('id', club.plan_id).single();
+        const { data: plan } = await backend.from('planes_suscripcion').select('modulos_activos, limite_usuarios').eq('id', club.plan_id).single();
         if (plan) {
           const actives = plan.modulos_activos || [];
           setActiveModules(actives);
@@ -88,7 +88,7 @@ export default function UsersTab() {
   async function fetchDeportistas() {
     if (!profile?.club_id) return;
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos')
         .eq('club_id', profile.club_id)
@@ -104,7 +104,7 @@ export default function UsersTab() {
     if (!profile?.club_id) return;
     try {
       setLoading(true);
-      const { data, error: fetchError } = await supabase
+      const { data, error: fetchError } = await backend
         .from('perfiles')
         .select('*')
         .eq('club_id', profile.club_id)
@@ -182,7 +182,7 @@ export default function UsersTab() {
     try {
       if (isEditMode && editingUserId) {
         // Actualizar perfil existente
-        const { error: profileError } = await supabase
+        const { error: profileError } = await backend
           .from('perfiles')
           .update({
             nombre: userForm.nombre,
@@ -199,14 +199,7 @@ export default function UsersTab() {
         setTimeout(() => setSuccessMsg(null), 5000);
       } else {
         // Crear nuevo usuario
-        const { createClient } = await import('@supabase/supabase-js');
-        const tempClient = createClient(
-          import.meta.env.VITE_SUPABASE_URL,
-          import.meta.env.VITE_SUPABASE_ANON_KEY,
-          { auth: { persistSession: false } }
-        );
-
-        const { data: authData, error: authError } = await tempClient.auth.signUp({
+        const { data: authData, error: authError } = await backend.auth.signUp({
           email: userForm.email.toLowerCase().trim(),
           password: userForm.password,
           options: {
@@ -223,7 +216,7 @@ export default function UsersTab() {
         if (authError) throw authError;
 
         if (authData.user) {
-          fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/welcome`, {
+          fetch(`${apiUrl}/api/notifications/welcome`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -250,7 +243,7 @@ export default function UsersTab() {
   const toggleUserStatus = async (user: UserMember) => {
     const nuevoEstado = user.estado === 'activo' ? 'suspendido' : 'activo';
     try {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('perfiles')
         .update({ estado: nuevoEstado })
         .eq('id', user.id);
@@ -268,7 +261,7 @@ export default function UsersTab() {
   const deleteUser = async (id: string) => {
     if (!confirm('¿Estás seguro de eliminar este usuario?')) return;
     try {
-      const { error: deleteError } = await supabase
+      const { error: deleteError } = await backend
         .from('perfiles')
         .delete()
         .eq('id', id);
@@ -285,7 +278,7 @@ export default function UsersTab() {
 
   const handleSendRecovery = async (user: UserMember) => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/recover`, {
+      const res = await fetch(`${apiUrl}/auth/v1/recover`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user.email })

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { 
   Trophy, Users, Calendar, TrendingUp, AlertTriangle, 
@@ -36,12 +36,12 @@ export default function DireccionDeportiva() {
       
       // 1. Fetch counts
       const [teamsCount, playersCount, eventsCount, attendanceData] = await Promise.all([
-        supabase.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', profile?.club_id),
-        supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', profile?.club_id),
-        supabase.from('eventos').select('*', { count: 'exact', head: true })
+        backend.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', profile?.club_id),
+        backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', profile?.club_id),
+        backend.from('eventos').select('*', { count: 'exact', head: true })
           .eq('club_id', profile?.club_id)
           .gte('fecha', new Date().toISOString()),
-        supabase.from('asistencia').select('estado').eq('club_id', profile?.club_id)
+        backend.from('asistencia').select('estado').eq('club_id', profile?.club_id)
       ]);
 
       // 2. Calculate average attendance
@@ -57,7 +57,7 @@ export default function DireccionDeportiva() {
       });
 
       // 3. Fetch top players (mock talent radar based on existance)
-      const { data: talent } = await supabase
+      const { data: talent } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, foto_url, equipo:equipos(nombre)')
         .eq('club_id', profile?.club_id)
@@ -66,7 +66,7 @@ export default function DireccionDeportiva() {
       setTopPlayers(talent || []);
 
       // 4. Fetch teams with their status
-      const { data: teams } = await supabase
+      const { data: teams } = await backend
         .from('equipos')
         .select('id, nombre, categoria:deportes_config_campos(valor)')
         .eq('club_id', profile?.club_id);

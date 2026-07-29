@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Calendar, Clock, MapPin, CheckCircle2, CalendarDays,
@@ -88,7 +88,7 @@ export default function ClubReservations() {
       let deporteId: string | null = null;
       let deporteNombre: string | null = null;
       if (clubId) {
-        const { data: club } = await supabase
+        const { data: club } = await backend
           .from('clubes')
           .select('deporte_id')
           .eq('id', clubId)
@@ -96,14 +96,14 @@ export default function ClubReservations() {
         deporteId = club?.deporte_id || null;
       }
       if (deporteId) {
-        const { data: dep } = await supabase
+        const { data: dep } = await backend
           .from('deportes')
           .select('nombre')
           .eq('id', deporteId)
           .single();
         deporteNombre = dep?.nombre || null;
       }
-      let query = supabase.from('escenarios').select('*');
+      let query = backend.from('escenarios').select('*');
       if (deporteId && deporteNombre) {
         query = query.or(`deporte_id.eq.${deporteId},deporte.ilike.%${deporteNombre}%`);
       } else if (deporteId) {
@@ -122,7 +122,7 @@ export default function ClubReservations() {
   const fetchTeams = async () => {
     if (!clubId) return;
     try {
-      const { data } = await supabase.from('equipos').select('id, nombre').eq('club_id', clubId).order('nombre');
+      const { data } = await backend.from('equipos').select('id, nombre').eq('club_id', clubId).order('nombre');
       setTeams(data || []);
       if (data && data.length > 0) setSelectedTeamId(data[0].id);
     } catch (err) {
@@ -132,7 +132,7 @@ export default function ClubReservations() {
 
   const fetchHorarios = async () => {
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('escenario_horarios')
         .select('*')
         .eq('escenario_id', selectedEscenarioId)
@@ -145,7 +145,7 @@ export default function ClubReservations() {
 
   const fetchCanchas = async () => {
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('escenario_canchas')
         .select('*')
         .eq('escenario_id', selectedEscenarioId)
@@ -163,7 +163,7 @@ export default function ClubReservations() {
       const month = currentMonth.getMonth();
       const firstDay = new Date(year, month, 1);
       const lastDay = new Date(year, month + 1, 0);
-      const { data } = await supabase
+      const { data } = await backend
         .from('reserva_escenario')
         .select('*')
         .eq('escenario_id', selectedEscenarioId)
@@ -181,7 +181,7 @@ export default function ClubReservations() {
     if (!clubId || !selectedEscenarioId) return;
     setLoadingReservas(true);
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('reserva_escenario')
         .select('*, equipos(id, nombre)')
         .eq('escenario_id', selectedEscenarioId)
@@ -271,7 +271,7 @@ export default function ClubReservations() {
       const team = teams.find(t => t.id === selectedTeamId);
       const coachName = profile.nombre || 'Club';
 
-      const { error } = await supabase.from('reserva_escenario').insert([{
+      const { error } = await backend.from('reserva_escenario').insert([{
         escenario_id: selectedEscenarioId,
         tipo_reserva: 'equipo',
         equipo_id: selectedTeamId,

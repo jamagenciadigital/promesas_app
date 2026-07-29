@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Bell, Check, Trash2, Calendar, Wallet, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +19,7 @@ export default function NotificationPopover() {
       fetchNotifications();
       const channel = subscribeToNotifications();
       return () => {
-        if (channel) supabase.removeChannel(channel);
+        if (channel) backend.removeChannel(channel);
       }
     }
 
@@ -34,7 +34,7 @@ export default function NotificationPopover() {
 
   async function fetchNotifications() {
     if (!user) return;
-    const { data, error } = await supabase
+    const { data, error } = await backend
       .from('notificaciones')
       .select('*')
       .eq('user_id', user.id)
@@ -49,7 +49,7 @@ export default function NotificationPopover() {
 
   function subscribeToNotifications() {
     if (!user) return null;
-    const channel = supabase
+    const channel = backend
       .channel('notificaciones-cambios')
       .on('postgres_changes', { 
         event: '*', 
@@ -65,7 +65,7 @@ export default function NotificationPopover() {
   }
 
   async function markAsRead(id: string) {
-    const { error } = await supabase
+    const { error } = await backend
       .from('notificaciones')
       .update({ leida: true })
       .eq('id', id);
@@ -75,7 +75,7 @@ export default function NotificationPopover() {
 
   async function markAllAsRead() {
     if (!user) return;
-    const { error } = await supabase
+    const { error } = await backend
       .from('notificaciones')
       .update({ leida: true })
       .eq('user_id', user.id)
@@ -85,7 +85,7 @@ export default function NotificationPopover() {
   }
 
   async function deleteNotification(id: string) {
-    const { error } = await supabase
+    const { error } = await backend
       .from('notificaciones')
       .delete()
       .eq('id', id);

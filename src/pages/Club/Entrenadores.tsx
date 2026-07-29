@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Shield, Search, Edit2, Trash2, Power, PowerOff, 
@@ -68,7 +68,7 @@ export default function Entrenadores() {
     }
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('perfiles')
         .select('*')
         .eq('club_id', activeClubId)
@@ -106,9 +106,9 @@ export default function Entrenadores() {
 
     setSaving(true);
     try {
-      // 1. Ejecutar el UPDATE y pedir a Supabase que devuelva la fila (select: true)
+      // 1. Ejecutar el UPDATE y pedir a backend que devuelva la fila (select: true)
       // esto nos permite verificar si el cambio se guardó de verdad
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('perfiles')
         .update({
           nombre: selectedCoach.nombre,
@@ -154,7 +154,7 @@ export default function Entrenadores() {
   const toggleStatus = async (coach: Coach) => {
     const nuevoEstado = coach.estado === 'activo' ? 'suspendido' : 'activo';
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('perfiles')
         .update({ estado: nuevoEstado })
         .eq('id', coach.id);

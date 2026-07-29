@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -124,12 +124,12 @@ export default function EscenarioClubes() {
       setError(null);
 
       const [clubResult, statsResult, plansResult] = await Promise.all([
-        supabase
+        backend
           .from('clubes')
           .select('id, nombre, pais, ciudad, direccion, email_corporativo, telefono, website, estado, deporte_id, reconocimiento_deportivo_url, documento_representante_url, deportes(nombre), plan_id, modulos_personalizados, planes_suscripcion(nombre, modulos_activos)')
           .order('nombre'),
         fetchGlobalStats(),
-        supabase.from('planes_suscripcion').select('id, nombre, modulos_activos').order('nombre'),
+        backend.from('planes_suscripcion').select('id, nombre, modulos_activos').order('nombre'),
       ]);
 
       if (clubResult.error) throw clubResult.error;
@@ -152,11 +152,11 @@ export default function EscenarioClubes() {
       { count: equipos },
       { count: entrenadores },
     ] = await Promise.all([
-      supabase.from('clubes').select('*', { count: 'exact', head: true }).eq('estado', 'activo'),
-      supabase.from('clubes').select('*', { count: 'exact', head: true }).eq('estado', 'inactivo'),
-      supabase.from('deportistas').select('*', { count: 'exact', head: true }),
-      supabase.from('equipos').select('*', { count: 'exact', head: true }),
-      supabase.from('perfiles').select('*', { count: 'exact', head: true }).eq('rol', 'entrenador'),
+      backend.from('clubes').select('*', { count: 'exact', head: true }).eq('estado', 'activo'),
+      backend.from('clubes').select('*', { count: 'exact', head: true }).eq('estado', 'inactivo'),
+      backend.from('deportistas').select('*', { count: 'exact', head: true }),
+      backend.from('equipos').select('*', { count: 'exact', head: true }),
+      backend.from('perfiles').select('*', { count: 'exact', head: true }).eq('rol', 'entrenador'),
     ]);
 
     return {
@@ -172,7 +172,7 @@ export default function EscenarioClubes() {
     try {
       setLoading(true);
       setError(null);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('clubes')
         .select('id, nombre, pais, ciudad, direccion, email_corporativo, telefono, website, estado, deporte_id, reconocimiento_deportivo_url, documento_representante_url, deportes(nombre), plan_id, modulos_personalizados, planes_suscripcion(nombre, modulos_activos)')
         .order('nombre');
@@ -187,7 +187,7 @@ export default function EscenarioClubes() {
   };
 
   const fetchDeportes = async () => {
-    const { data } = await supabase.from('deportes').select('id, nombre').order('nombre');
+    const { data } = await backend.from('deportes').select('id, nombre').order('nombre');
     setDeportes(data || []);
   };
 
@@ -196,7 +196,7 @@ export default function EscenarioClubes() {
     if (!form.nombre.trim() || !form.deporte_id) return;
 
     try {
-      const { error } = await supabase.from('clubes').insert([{
+      const { error } = await backend.from('clubes').insert([{
         nombre: form.nombre.trim(),
         deporte_id: form.deporte_id,
         pais: form.pais.trim() || null,
@@ -242,7 +242,7 @@ export default function EscenarioClubes() {
     setSelectedPlanId(club.plan_id || '');
     setIsPermisosModalOpen(true);
     if (allPlans.length === 0) {
-      supabase.from('planes_suscripcion').select('id, nombre, modulos_activos').order('nombre').then(({ data }) => {
+      backend.from('planes_suscripcion').select('id, nombre, modulos_activos').order('nombre').then(({ data }) => {
         if (data) setAllPlans(data);
       });
     }
@@ -261,7 +261,7 @@ export default function EscenarioClubes() {
     if (!permisosClub) return;
     setSavingPermisos(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('clubes')
         .update({
           plan_id: selectedPlanId || null,
@@ -278,7 +278,7 @@ export default function EscenarioClubes() {
       console.error('Error updating club permisos:', err);
       const msg = err.message || '';
       if (msg.includes('modulos_personalizados')) {
-        setError('La columna modulos_personalizados no existe. Ejecuta add_club_modulos_personalizados.sql en Supabase.');
+        setError('La columna modulos_personalizados no existe. Ejecuta add_club_modulos_personalizados.sql en backend.');
       } else {
         setError(msg || 'Error al actualizar permisos.');
       }
@@ -293,7 +293,7 @@ export default function EscenarioClubes() {
     if (!editForm.nombre.trim() || !editingClubId) return;
 
     try {
-      const { error } = await supabase.from('clubes').update({
+      const { error } = await backend.from('clubes').update({
         nombre: editForm.nombre.trim(),
         deporte_id: editForm.deporte_id || null,
         pais: editForm.pais.trim() || null,
@@ -326,15 +326,15 @@ export default function EscenarioClubes() {
         : undefined;
 
       const [{ count: jugadores }, { count: equipos }, { count: entrenadores }, { data: clubProfiles }] = await Promise.all([
-        supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
-        supabase.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
-        supabase.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', club.id).eq('rol', 'entrenador'),
-        supabase.from('perfiles').select('id').eq('club_id', club.id),
+        backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
+        backend.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
+        backend.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', club.id).eq('rol', 'entrenador'),
+        backend.from('perfiles').select('id').eq('club_id', club.id),
       ]);
 
       const profileIds = (clubProfiles || []).map(p => p.id);
       const { count: reservas } = profileIds.length > 0
-        ? await supabase.from('reserva_escenario').select('*', { count: 'exact', head: true }).in('cliente_id', profileIds).eq('estado', 'confirmada')
+        ? await backend.from('reserva_escenario').select('*', { count: 'exact', head: true }).in('cliente_id', profileIds).eq('estado', 'confirmada')
         : { count: 0 };
 
       setDetailClub({

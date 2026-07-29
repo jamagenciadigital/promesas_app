@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Wallet, CheckCircle2, Clock, 
@@ -67,7 +67,7 @@ export default function PlayerCartera() {
 
   async function fetchClubInfo() {
     if (!profile?.club_id) return;
-    const { data } = await supabase
+    const { data } = await backend
       .from('clubes')
       .select('moneda, qr_url, pago_instrucciones')
       .eq('id', profile.club_id)
@@ -85,7 +85,7 @@ export default function PlayerCartera() {
   async function fetchCharges() {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('cartera')
         .select('*, productos_eventos(*)')
         .eq('deportista_id', profile?.deportista_id)
@@ -118,17 +118,17 @@ export default function PlayerCartera() {
       const fileName = `pago_${approvingCharge.id}_${Date.now()}.${fileExt}`;
       const filePath = `${profile?.club_id}/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await backend.storage
         .from('comprobantes-pagos')
         .upload(filePath, comprobanteFile);
 
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
+      const { data: { publicUrl } } = backend.storage
         .from('comprobantes-pagos')
         .getPublicUrl(filePath);
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('cartera')
         .update({ 
           estado: 'por validar',
@@ -143,7 +143,7 @@ export default function PlayerCartera() {
       try {
         let deportistaName = 'el deportista';
         if (profile?.deportista_id) {
-          const { data: depData, error: depError } = await supabase
+          const { data: depData, error: depError } = await backend
             .from('deportistas')
             .select('nombre_completo, apellidos')
             .eq('id', profile.deportista_id)
@@ -156,7 +156,7 @@ export default function PlayerCartera() {
           }
         }
 
-        const { data: financeAdmins } = await supabase
+        const { data: financeAdmins } = await backend
           .from('perfiles')
           .select('id')
           .eq('club_id', profile?.club_id)
@@ -170,7 +170,7 @@ export default function PlayerCartera() {
             mensaje: `Comprobante de ${deportistaName} para: ${approvingCharge.titulo}`,
             leida: false
           }));
-          await supabase.from('notificaciones').insert(notifications);
+          await backend.from('notificaciones').insert(notifications);
         }
       } catch (notifyErr) {
         console.error("Error al notificar pago:", notifyErr);

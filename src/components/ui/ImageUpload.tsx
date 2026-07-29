@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from './Button';
 import { ImageCropper } from './ImageCropper';
 import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
@@ -51,7 +51,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       const fileName = `${path}-${Date.now()}.${ext}`;
       const fullPath = `${path}/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await backend.storage
         .from(bucket)
         .upload(fullPath, blob, {
           contentType: fileType,
@@ -60,7 +60,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
       if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
+      const { data } = backend.storage
         .from(bucket)
         .getPublicUrl(fullPath);
 

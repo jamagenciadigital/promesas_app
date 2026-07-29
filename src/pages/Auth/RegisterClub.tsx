@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { FileUpload } from '../../components/ui/FileUpload';
 import { Check, Shield, Zap, Star, Trophy, Users, Layout, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -39,11 +39,11 @@ export default function RegisterClub() {
 
   useEffect(() => {
     const loadDeportes = async () => {
-      const { data } = await supabase.from('deportes').select('*').order('nombre');
+      const { data } = await backend.from('deportes').select('*').order('nombre');
       if (data) setDeportes(data);
     };
     const loadPlanes = async () => {
-      const { data } = await supabase.from('planes_suscripcion').select('*').eq('estado', true).order('precio');
+      const { data } = await backend.from('planes_suscripcion').select('*').eq('estado', true).order('precio');
       if (data) setPlanes(data);
     };
     loadDeportes();
@@ -87,7 +87,7 @@ export default function RegisterClub() {
 
     try {
       // 0. Verificar si el usuario ya tiene un perfil (evita duplicados antes de crear el club)
-      const { data: existingProfile } = await supabase
+      const { data: existingProfile } = await backend
         .from('perfiles')
         .select('id')
         .eq('email', adminData.email)
@@ -99,7 +99,7 @@ export default function RegisterClub() {
 
       // 1. Call our secure RPC to create the club first
       // This bypasses RLS issues, creates the club, and returns its ID
-      const { data: rpcData, error: rpcError } = await supabase.rpc('register_club_and_admin', {
+      const { data: rpcData, error: rpcError } = await backend.rpc('register_club_and_admin', {
         p_club_nombre: clubData.nombre,
         p_pais: clubData.pais,
         p_ciudad: clubData.ciudad,
@@ -128,7 +128,7 @@ export default function RegisterClub() {
 
       // 1b. Update club with document URLs (RPC may not support these fields)
       if (clubData.reconocimiento_deportivo_url || clubData.documento_representante_url) {
-        await supabase.from('clubes').update({
+        await backend.from('clubes').update({
           reconocimiento_deportivo_url: clubData.reconocimiento_deportivo_url || null,
           documento_representante_url: clubData.documento_representante_url || null,
         }).eq('id', newClubId);
@@ -136,7 +136,7 @@ export default function RegisterClub() {
 
       // 2. Now sign up the user, passing the new club_id in metadata
       // We pass redundant keys (nombre, full_name) to ensure compatibility with different triggers
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      const { data: authData, error: authError } = await backend.auth.signUp({
         email: adminData.email,
         password: adminData.password,
         options: {
@@ -161,7 +161,7 @@ export default function RegisterClub() {
       if (authData.user) {
         // Garantizar que el perfil se cree en la tabla perfiles
         // Si el trigger falla, el upsert manual lo asegura
-        const { error: profileError } = await supabase
+        const { error: profileError } = await backend
           .from('perfiles')
           .upsert({
             id: authData.user.id,
@@ -182,7 +182,7 @@ export default function RegisterClub() {
       }
 
       // 3. Sign out immediately — the user should log in manually after registration
-      await supabase.auth.signOut();
+      await backend.auth.signOut();
 
       // Everything succeeded! 
       // Show success modal instead of JS alert

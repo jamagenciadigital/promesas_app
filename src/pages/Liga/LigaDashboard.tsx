@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import {
   Building2, Users, UserPlus, MapPin, Trophy, Search, RefreshCw, TrendingUp
@@ -52,7 +52,7 @@ export default function LigaDashboard() {
     try {
       setLoading(true);
 
-      const { data: ligaData } = await supabase
+      const { data: ligaData } = await backend
         .from('ligas')
         .select('*, deportes(nombre)')
         .eq('id', profile!.liga_id)
@@ -63,7 +63,7 @@ export default function LigaDashboard() {
 
       const deporteId = ligaData.deporte_id;
 
-      const { data: clubesData } = await supabase
+      const { data: clubesData } = await backend
         .from('clubes')
         .select('id, nombre, pais, ciudad, estado, logo_url')
         .eq('deporte_id', deporteId)
@@ -75,15 +75,15 @@ export default function LigaDashboard() {
 
       const [{ count: eCount }, { count: jCount }, { count: enCount }, { count: escCount }] = await Promise.all([
         clubIds.length > 0
-          ? supabase.from('equipos').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
+          ? backend.from('equipos').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
           : { count: 0 },
         clubIds.length > 0
-          ? supabase.from('deportistas').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
+          ? backend.from('deportistas').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
           : { count: 0 },
         clubIds.length > 0
-          ? supabase.from('perfiles').select('*', { count: 'exact', head: true }).in('club_id', clubIds).eq('rol', 'entrenador')
+          ? backend.from('perfiles').select('*', { count: 'exact', head: true }).in('club_id', clubIds).eq('rol', 'entrenador')
           : { count: 0 },
-        supabase.from('escenarios').select('*', { count: 'exact', head: true }).eq('deporte_id', deporteId),
+        backend.from('escenarios').select('*', { count: 'exact', head: true }).eq('deporte_id', deporteId),
       ]);
 
       setStats({

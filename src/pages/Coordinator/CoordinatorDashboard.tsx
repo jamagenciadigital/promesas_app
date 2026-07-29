@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Users, Trophy, MapPin, Hash, ArrowRight
@@ -26,7 +26,7 @@ export default function CoordinatorDashboard() {
       // Wait, admin_equipo is usually a coordinator. Let's see if they are in equipo_entrenadores
       // or if they have a direct link. Usually coordinators manage multiple teams.
       
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('equipos')
         .select(`
           *,

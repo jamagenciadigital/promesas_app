@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { InventarioItem, EstadoInventario } from '../../types';
 import { Button } from '../../components/ui/Button';
@@ -49,7 +49,7 @@ export default function EscenarioInventory({ scenarioId }: { scenarioId: string 
 
   const fetchItems = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data, error } = await backend
       .from('inventario')
       .select('*')
       .eq('pertenece_a_tipo', 'escenario')
@@ -94,14 +94,14 @@ export default function EscenarioInventory({ scenarioId }: { scenarioId: string 
     setSaving(true);
     try {
       if (editingItem) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('inventario')
           .update({ ...formData, updated_at: new Date().toISOString() })
           .eq('id', editingItem.id);
         if (error) throw error;
         setSuccessMsg('Elemento actualizado');
       } else {
-        const { error } = await supabase.from('inventario').insert([{
+        const { error } = await backend.from('inventario').insert([{
           ...formData,
           pertenece_a_tipo: 'escenario',
           pertenece_a_id: scenarioId,
@@ -121,7 +121,7 @@ export default function EscenarioInventory({ scenarioId }: { scenarioId: string 
   const handleDelete = async (id: string) => {
     if (!window.confirm('¿Estás seguro de eliminar este elemento?')) return;
     try {
-      const { error } = await supabase.from('inventario').delete().eq('id', id);
+      const { error } = await backend.from('inventario').delete().eq('id', id);
       if (error) throw error;
       setSuccessMsg('Elemento eliminado');
       fetchItems();

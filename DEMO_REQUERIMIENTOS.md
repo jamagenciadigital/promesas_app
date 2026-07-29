@@ -179,3 +179,15 @@ Este archivo resume los requerimientos que el usuario vaya pidiendo para poder r
 - Requerimiento: Revisar y mejorar la lentitud percibida de la API/carga de datos, especialmente en la vista /superadmin/clubes.
 - Estado: Implementado.
 - Nota demo: En /superadmin/clubes, validar que la carga de clubes y metricas sea mas rapida y evite llamadas innecesarias.
+
+### Backend propio sin Supabase directo
+- Fecha: 2026-07-29
+- Requerimiento: Eliminar el uso directo de Supabase en la app y dejar el acceso a datos únicamente a través del backend propio.
+- Estado: Implementado.
+- Nota demo: Validar que frontend consuma `VITE_API_URL` y `backendClient`, sin SDK ni variables de Supabase, usando auth/rest/storage del backend propio.
+
+### Logo login dark theme
+- Fecha: 2026-07-29
+- Requerimiento: Usar la imagen logo-login-dark.png cuando el login este en modo dark.
+- Estado: Implementado.
+- Nota demo: En /login, alternar theme dark/light y validar que el logo por defecto cambie entre logo-login-dark.png y logo-login.png.

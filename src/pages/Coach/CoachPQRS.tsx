@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { PQRS } from '../../types';
 import PQRSList from '../../components/PQRS/PQRSList';
@@ -28,7 +28,7 @@ export default function CoachPQRS() {
       let sportName = null;
       
       if (profile?.club_id) {
-        const { data: club } = await supabase
+        const { data: club } = await backend
           .from('clubes')
           .select('*, deporte:deporte_id(nombre)')
           .eq('id', profile.club_id)
@@ -36,7 +36,7 @@ export default function CoachPQRS() {
         sportName = (club as any)?.deporte?.nombre;
       }
 
-      let query = supabase.from('escenarios').select('*');
+      let query = backend.from('escenarios').select('*');
       if (sportName) {
         query = query.ilike('deporte', `%${sportName}%`);
       }

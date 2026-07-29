@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -34,13 +34,13 @@ export default function EscenarioUsuarios() {
 
   const fetchUsers = async () => {
     setLoading(true);
-    const { data } = await supabase.from('perfiles').select('*').order('created_at', { ascending: false });
+    const { data } = await backend.from('perfiles').select('*').order('created_at', { ascending: false });
     setUsers(data || []);
     setLoading(false);
   };
 
   const fetchLigas = async () => {
-    const { data } = await supabase.from('ligas').select('id, nombre').order('nombre');
+    const { data } = await backend.from('ligas').select('id, nombre').order('nombre');
     setLigas(data || []);
   };
 
@@ -65,13 +65,13 @@ export default function EscenarioUsuarios() {
         const payload: any = { nombre: formData.nombre, rol: formData.rol };
         if (formData.rol === 'liga') payload.liga_id = formData.liga_id || null;
         else payload.liga_id = null;
-        const { error } = await supabase.from('perfiles').update(payload).eq('id', editingUser.id);
+        const { error } = await backend.from('perfiles').update(payload).eq('id', editingUser.id);
         if (error) throw error;
         setSuccessMsg('Usuario actualizado');
       } else {
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${apiUrl}/auth/v1/signup`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: formData.email.toLowerCase().trim(),
             password: formData.password,
@@ -94,10 +94,10 @@ export default function EscenarioUsuarios() {
   const handleDelete = async (user: any) => {
     if (!window.confirm(`¿Eliminar a ${user.nombre || user.email}?`)) return;
     try {
-      await supabase.from('perfiles').delete().eq('id', user.id);
-      await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${user.id}`, {
+      await backend.from('perfiles').delete().eq('id', user.id);
+      await fetch(`${apiUrl}/rest/v1/users?id=eq.${user.id}`, {
         method: 'DELETE',
-        headers: { 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
+        headers: {  },
       });
       setSuccessMsg('Usuario eliminado');
       fetchUsers();

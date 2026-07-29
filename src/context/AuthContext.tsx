@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { backend } from '../lib/backendClient';
 import { UserProfile, Role } from '../types';
-import { User, Session } from '@supabase/supabase-js';
+import { User, Session } from '../lib/backendClient';
 
 interface AuthContextType {
   user: User | null;
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     // Escuchar cambios de autenticación
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    backend.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = backend.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -78,7 +78,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const fetchProfile = async (userId: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('perfiles')
         .select('*')
         .eq('id', userId)
@@ -114,7 +114,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     localStorage.removeItem('fichaje_active_club');
     localStorage.removeItem('fichaje_view_only');
-    await supabase.auth.signOut();
+    await backend.auth.signOut();
   };
 
   return (

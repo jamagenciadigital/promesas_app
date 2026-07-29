@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { PQRS, TipoPQRS, EstadoPQRS, FeedbackPQRS } from '../../types';
 import { Button } from '../ui/Button';
@@ -58,7 +58,7 @@ export default function PQRSDetail({ pqrs, onBack, onUpdate }: PQRSDetailProps) 
     if (!respuesta.trim()) return;
     setLoading(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('pqrs')
         .update({
           respuesta,
@@ -81,7 +81,7 @@ export default function PQRSDetail({ pqrs, onBack, onUpdate }: PQRSDetailProps) 
     setIsConfirmModalOpen(false);
     setLoading(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('pqrs')
         .update({
           estado: 'cerrada'
@@ -105,7 +105,7 @@ export default function PQRSDetail({ pqrs, onBack, onUpdate }: PQRSDetailProps) 
 
     setLoading(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('pqrs')
         .update({
           feedback_usuario: feedback,

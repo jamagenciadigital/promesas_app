@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   BarChart3, DollarSign, TrendingUp, Calendar, Clock, 
   Filter, AlertCircle, XCircle, CheckCircle2, 
@@ -55,7 +55,7 @@ export default function EscenarioReporteIngresos() {
 
   const fetchEscenarios = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('escenarios')
         .select('id, nombre')
         .order('nombre');
@@ -69,7 +69,7 @@ export default function EscenarioReporteIngresos() {
   const fetchReservations = async () => {
     try {
       setLoading(true);
-      let query = supabase
+      let query = backend
         .from('reserva_escenario')
         .select(`
           *,

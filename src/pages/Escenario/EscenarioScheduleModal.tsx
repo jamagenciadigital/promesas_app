@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Clock, DollarSign, Trash2, Calendar, CheckCircle2, Copy, ArrowRight, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -93,7 +93,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const { data } = await supabase
+        const { data } = await backend
           .from('equipos')
           .select('id, nombre, clubes(nombre)')
           .order('nombre');
@@ -116,7 +116,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
       const firstDayStr = formatLocalDate(firstDay);
       const lastDayStr = formatLocalDate(lastDay);
 
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('reserva_escenario')
         .select('*')
         .eq('escenario_id', escenario.id)
@@ -129,7 +129,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
       // Fetch club/profile names for reservations with cliente_id
       const clientIds = [...new Set(blocks.filter(b => b.cliente_id).map(b => b.cliente_id as string))];
       if (clientIds.length > 0) {
-        const { data: profiles } = await supabase
+        const { data: profiles } = await backend
           .from('perfiles')
           .select('id, nombre')
           .in('id', clientIds);
@@ -144,7 +144,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
       // Fetch equipo names + club names via equipos.club_id
       const equipoIds = [...new Set(blocks.filter(b => b.equipo_id).map(b => b.equipo_id as string))];
       if (equipoIds.length > 0) {
-        const { data: equipos } = await supabase
+        const { data: equipos } = await backend
           .from('equipos')
           .select('id, nombre, club_id')
           .in('id', equipoIds);
@@ -152,7 +152,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
         const clubIdsFromEquipos = [...new Set((equipos || []).filter(e => e.club_id).map(e => e.club_id as string))];
         let clubMap = new Map<string, string>();
         if (clubIdsFromEquipos.length > 0) {
-          const { data: clubes } = await supabase
+          const { data: clubes } = await backend
             .from('clubes')
             .select('id, nombre')
             .in('id', clubIdsFromEquipos);
@@ -172,7 +172,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
       // Fetch deportista names
       const deportistaIds = [...new Set(blocks.filter(b => b.deportista_id).map(b => b.deportista_id as string))];
       if (deportistaIds.length > 0) {
-        const { data: deportistas } = await supabase
+        const { data: deportistas } = await backend
           .from('deportistas')
           .select('id, nombre_completo')
           .in('id', deportistaIds);
@@ -200,7 +200,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
 
   const fetchHorarios = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('escenario_horarios')
         .select('*')
         .eq('escenario_id', escenario.id)
@@ -223,7 +223,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
   };
 
   const fetchCanchas = async () => {
-    const { data } = await supabase
+    const { data } = await backend
       .from('escenario_canchas')
       .select('*')
       .eq('escenario_id', escenario.id);
@@ -353,7 +353,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
     if (!canEdit) return;
     if (slot.id) {
       try {
-        const { error } = await supabase.from('escenario_horarios').delete().eq('id', slot.id);
+        const { error } = await backend.from('escenario_horarios').delete().eq('id', slot.id);
         if (error) throw error;
       } catch (error) {
         alert('Error al eliminar');
@@ -457,13 +457,13 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
 
       if (toUpdate.length > 0) {
         for (const h of toUpdate) {
-            const { error: updErr } = await supabase.from('escenario_horarios').update(h).eq('id', (h as any).id);
+            const { error: updErr } = await backend.from('escenario_horarios').update(h).eq('id', (h as any).id);
             if (updErr) throw updErr;
         }
       }
 
       if (toInsert.length > 0) {
-        const { error } = await supabase.from('escenario_horarios').insert(toInsert);
+        const { error } = await backend.from('escenario_horarios').insert(toInsert);
         if (error) throw error;
       }
 
@@ -511,12 +511,12 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
         equipo_id: teamId,
       };
 
-      const { error: insertError } = await supabase.from('reserva_escenario').insert([body]);
+      const { error: insertError } = await backend.from('reserva_escenario').insert([body]);
       if (insertError) throw new Error('Error al insertar bloqueo: ' + insertError.message);
 
       // 2. Si es semanal, actualizar escenario_horarios
       if (blockFrequency === 'weekly') {
-        const { error: updateError } = await supabase
+        const { error: updateError } = await backend
           .from('escenario_horarios')
           .update({ es_bloqueado: true, bloqueado_por: entityName, bloqueado_por_tipo: blockType })
           .eq('id', slot.id);
@@ -544,7 +544,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
   const handleUnblockDateSlot = async (blockRecordId: string) => {
     if (!canEdit) return;
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('reserva_escenario')
         .delete()
         .eq('id', blockRecordId);
@@ -559,7 +559,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
   const handleUnblockWeeklySlot = async (slot: any) => {
     if (!canEdit) return;
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('escenario_horarios')
         .update({ es_bloqueado: false, bloqueado_por: null, bloqueado_por_tipo: null })
         .eq('id', slot.id);

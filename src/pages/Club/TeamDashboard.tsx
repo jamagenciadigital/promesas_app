@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Trophy, MapPin, Clock, Share2, Copy, 
@@ -129,7 +129,7 @@ export default function TeamDashboard() {
       setError(null);
       const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
       
-      let query = supabase
+      let query = backend
         .from('equipos')
         .select(`
           *,
@@ -144,9 +144,9 @@ export default function TeamDashboard() {
         query = query.ilike('codigo', id || '');
       }
 
-      const { data, error: supabaseError } = await query.single();
+      const { data, error: backendError } = await query.single();
 
-      if (supabaseError) throw new Error(supabaseError.message);
+      if (backendError) throw new Error(backendError.message);
       setTeam(data);
     } catch (err: any) {
       setError(err.message);
@@ -158,7 +158,7 @@ export default function TeamDashboard() {
   const fetchAllTeams = async () => {
     if (!team?.club_id) return;
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('equipos')
         .select('id, nombre')
         .eq('club_id', team.club_id)
@@ -173,7 +173,7 @@ export default function TeamDashboard() {
   const fetchClubPlans = async () => {
     if (!team?.club_id) return;
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('planes_club')
         .select('*')
         .eq('club_id', team.club_id);
@@ -186,7 +186,7 @@ export default function TeamDashboard() {
 
   const fetchPositions = async (deporteId: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportes_config_campos')
         .select('id, valor')
         .eq('deporte_id', deporteId)
@@ -205,7 +205,7 @@ export default function TeamDashboard() {
     
     try {
       setLoadingPlayers(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select(`
           *,
@@ -290,7 +290,7 @@ export default function TeamDashboard() {
       const endOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).toISOString().split('T')[0];
 
       // Fetch Agenda
-      const { data: agendaData, error: agendaError } = await supabase
+      const { data: agendaData, error: agendaError } = await backend
         .from('agenda_deportiva')
         .select('*')
         .eq('equipo_id', team.id)
@@ -303,7 +303,7 @@ export default function TeamDashboard() {
 
       // Fetch Reservas
       try {
-        const { data: resData } = await supabase
+        const { data: resData } = await backend
           .from('reserva_escenario')
           .select('*, escenario:escenarios(nombre)')
           .eq('equipo_id', team.id)
@@ -415,13 +415,13 @@ export default function TeamDashboard() {
         updatePayload.estado = 'pendiente_validacion';
       }
 
-      const { data: updatedData, error, status } = await supabase
+      const { data: updatedData, error, status } = await backend
         .from('deportistas')
         .update(updatePayload)
         .eq('id', editingPlayer.id)
         .select();
 
-      console.log("Respuesta Supabase:", updatedData);
+      console.log("Respuesta backend:", updatedData);
 
       if (error) throw error;
 
@@ -440,7 +440,7 @@ export default function TeamDashboard() {
     } catch (err: any) {
       console.error("Update error:", err);
       if (err.message?.includes('column') || err.message?.includes('equipo_id_2')) {
-        showToast('Error de esquema: Es necesario ejecutar el script SQL en Supabase para habilitar los nuevos campos.', 'error');
+        showToast('Error de esquema: Es necesario ejecutar el script SQL en backend para habilitar los nuevos campos.', 'error');
       } else {
         showToast(err.message, 'error');
       }
@@ -453,7 +453,7 @@ export default function TeamDashboard() {
     if (!deletingPlayer) return;
     try {
       setSavingPlayer(true);
-      const { error } = await supabase
+      const { error } = await backend
         .from('deportistas')
         .delete()
         .eq('id', deletingPlayer.id);
@@ -1310,7 +1310,7 @@ export default function TeamDashboard() {
                         type="button"
                         onClick={async () => {
                           if (!confirm('¿Eliminar esta trayectoria?')) return;
-                          const { error } = await supabase.from('trayectorias_deportivas').delete().eq('id', tray.id);
+                          const { error } = await backend.from('trayectorias_deportivas').delete().eq('id', tray.id);
                           if (!error) {
                             setEditingPlayer({
                               ...editingPlayer,
@@ -1551,7 +1551,7 @@ export default function TeamDashboard() {
               disabled={!newTrayectoria.equipo_nombre || !newTrayectoria.temporada_inicio}
               onClick={async () => {
                 try {
-                  const { data, error } = await supabase
+                  const { data, error } = await backend
                     .from('trayectorias_deportivas')
                     .insert({
                       deportista_id: editingPlayer.id,

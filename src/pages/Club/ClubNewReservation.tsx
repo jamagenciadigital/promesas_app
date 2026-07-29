@@ -8,7 +8,7 @@ import {
   ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon,
   ArrowLeft, Shield, X, Lock
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { FileUpload } from '../../components/ui/FileUpload';
@@ -68,7 +68,7 @@ export default function ClubNewReservation() {
     try {
       setLoading(true);
       // 1. Obtener Equipos del Club
-      const { data: teamsData, error: teamsError } = await supabase
+      const { data: teamsData, error: teamsError } = await backend
         .from('equipos')
         .select('*, club:club_id(deporte_id, deportes(nombre))')
         .eq('club_id', profile?.club_id);
@@ -94,7 +94,7 @@ export default function ClubNewReservation() {
       try {
         setLoading(true);
         // Buscar el primer entrenador del equipo
-        const { data: coachRelations, error: coachError } = await supabase
+        const { data: coachRelations, error: coachError } = await backend
           .from('equipo_entrenadores')
           .select('entrenador_id, perfil:perfiles(*)')
           .eq('equipo_id', team.id)
@@ -112,14 +112,14 @@ export default function ClubNewReservation() {
         
         // Obtener Escenarios basados en el deporte del club
         if (sportName) {
-            const { data: escData } = await supabase
+            const { data: escData } = await backend
               .from('escenarios')
               .select('*')
               .eq('permite_deportistas', true) // Asumiendo que es mismo permiso u otro
               .ilike('deporte', `%${sportName}%`);
             setEscenarios(escData || []);
         } else {
-            const { data: escData } = await supabase
+            const { data: escData } = await backend
               .from('escenarios')
               .select('*')
               .eq('permite_deportistas', true);
@@ -136,7 +136,7 @@ export default function ClubNewReservation() {
 
   const fetchHorariosEscenario = async (escenario_id: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('escenario_horarios')
         .select('*')
         .eq('escenario_id', escenario_id);
@@ -163,7 +163,7 @@ export default function ClubNewReservation() {
     end.setDate(end.getDate() + 7);
 
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('reserva_escenario')
         .select('*')
         .eq('escenario_id', selectedEscenario.id)
@@ -241,7 +241,7 @@ export default function ClubNewReservation() {
         };
       });
 
-      const { error } = await supabase.from('reserva_escenario').insert(reservationsToInsert);
+      const { error } = await backend.from('reserva_escenario').insert(reservationsToInsert);
       if (error) throw error;
       
       setStep(4);

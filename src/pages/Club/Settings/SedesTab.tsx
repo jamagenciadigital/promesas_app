@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { MapPin, Plus, Trash2, Edit2, Map as MapIcon, ExternalLink } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
@@ -38,7 +38,7 @@ export default function SedesTab() {
   const fetchSedes = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('club_sedes')
         .select('*')
         .eq('club_id', profile?.club_id)
@@ -47,7 +47,7 @@ export default function SedesTab() {
       if (error) {
         if (error.code === '42P01') {
           // Table doesn't exist, we'll handle this gracefully for now
-          console.warn('La tabla club_sedes no existe en Supabase.');
+          console.warn('La tabla club_sedes no existe en backend.');
           setSedes([]);
         } else {
           throw error;
@@ -70,7 +70,7 @@ export default function SedesTab() {
 
     try {
       if (editingSede) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('club_sedes')
           .update({
             nombre: formData.nombre,
@@ -79,7 +79,7 @@ export default function SedesTab() {
           .eq('id', editingSede.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { error } = await backend
           .from('club_sedes')
           .insert([{
             club_id: profile.club_id,
@@ -103,7 +103,7 @@ export default function SedesTab() {
   const handleDelete = async (id: string) => {
     if (!confirm('¿Estás seguro de quitar esta sede?')) return;
     try {
-      const { error } = await supabase.from('club_sedes').delete().eq('id', id);
+      const { error } = await backend.from('club_sedes').delete().eq('id', id);
       if (error) throw error;
       fetchSedes();
       showToast('Sede eliminada', 'info');

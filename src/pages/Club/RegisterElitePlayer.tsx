@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   ArrowLeft, User, Mail, Phone, Shield, TrendingUp, 
@@ -59,7 +59,7 @@ export default function RegisterElitePlayer() {
       setLoading(true);
       const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
       
-      let query = supabase
+      let query = backend
         .from('equipos')
         .select(`
           *,
@@ -92,7 +92,7 @@ export default function RegisterElitePlayer() {
 
       // Fallback: If join didn't work, fetch club directly
       if (!deporteId && teamData?.club_id) {
-        const { data: directClub } = await supabase
+        const { data: directClub } = await backend
           .from('clubes')
           .select('deporte_id')
           .eq('id', teamData.club_id)
@@ -101,7 +101,7 @@ export default function RegisterElitePlayer() {
       }
 
       if (deporteId) {
-        const { data: posData, error: posError } = await supabase
+        const { data: posData, error: posError } = await backend
           .from('deportes_config_campos')
           .select('id, valor')
           .eq('deporte_id', deporteId)
@@ -142,7 +142,7 @@ export default function RegisterElitePlayer() {
       };
 
       // 1. Insert Deportista
-      const { data: player, error: playerError } = await supabase
+      const { data: player, error: playerError } = await backend
         .from('deportistas')
         .insert(playerToSave)
         .select()
@@ -156,7 +156,7 @@ export default function RegisterElitePlayer() {
           ...t,
           deportista_id: newDeportistaId
         }));
-        const { error: trayError } = await supabase
+        const { error: trayError } = await backend
           .from('trayectorias_deportivas')
           .insert(trayData);
         if (trayError) console.error("Error saving trayectorias:", trayError);

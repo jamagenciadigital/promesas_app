@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link, useParams, useSearchParams } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { getAuthErrorMessage } from '../../utils/authErrors';
 import type { ClubTheme } from '../../types';
+import { useTheme } from '../../context/ThemeContext';
 
 function applyClubTheme(theme: ClubTheme) {
   const root = document.documentElement;
@@ -44,10 +45,12 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { profile, signOut } = useAuth();
+  const { resolvedTheme } = useTheme();
+  const defaultLogo = resolvedTheme === 'dark' ? '/assets/logo-login-dark.png' : '/assets/logo-login.png';
 
   useEffect(() => {
     if (!clubId || profile) return;
-    supabase
+    backend
       .from('clubes')
       .select('nombre, logo_url, theme')
       .eq('id', clubId)
@@ -63,7 +66,7 @@ export default function Login() {
   }, [clubId, profile]);
   
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = backend.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setViewMode('update');
     });
 
@@ -112,18 +115,18 @@ export default function Login() {
     setIsVerifyingStatus(true);
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: authData, error: authError } = await backend.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
 
       if (authData.user) {
         if (!authData.user.email_confirmed_at) {
           setError('Tu correo electrónico aún no ha sido confirmado.');
           setShowResendAction(true);
-          await supabase.auth.signOut();
+          await backend.auth.signOut();
           return;
         }
 
-        const { data: profileData, error: profileError } = await supabase
+        const { data: profileData, error: profileError } = await backend
           .from('perfiles')
           .select('rol, id, estado')
           .eq('id', authData.user.id)
@@ -133,7 +136,7 @@ export default function Login() {
 
         if (profileData.estado === 'suspendido') {
             setShowSuspendedModal(true);
-            await supabase.auth.signOut();
+            await backend.auth.signOut();
             return;
         }
 
@@ -161,7 +164,7 @@ export default function Login() {
             {clubData?.logo_url ? (
               <img src={clubData.logo_url} alt={clubData.nombre} className="w-28 h-auto object-contain rounded-xl" />
             ) : (
-              <img src="/assets/logo-login.png" alt="Fichaje" className="w-28 h-auto object-contain" />
+              <img src={defaultLogo} alt="Fichaje" className="w-28 h-auto object-contain" />
             )}
             {clubData ? (
               <p className="text-[9px] font-black uppercase text-gray-400 tracking-[0.4em] mt-5 italic text-center">{clubData.nombre}</p>

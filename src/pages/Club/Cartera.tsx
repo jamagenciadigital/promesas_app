@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
@@ -88,7 +88,7 @@ export default function Cartera() {
     if (!searchTermDoc) return;
     try {
       setLoadingPending(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select('*, equipo:equipos!equipo_id(nombre)')
         .eq('numero_documento', searchTermDoc.trim())
@@ -115,7 +115,7 @@ export default function Cartera() {
   }, [activeClubId, profile?.club_id]);
 
   async function fetchClubCurrency() {
-    const { data } = await supabase.from('clubes').select('moneda').eq('id', activeClubId || profile?.club_id).single();
+    const { data } = await backend.from('clubes').select('moneda').eq('id', activeClubId || profile?.club_id).single();
     if (data?.moneda) setClubCurrency(data.moneda.split(' ')[0]);
   }
 
@@ -125,9 +125,9 @@ export default function Cartera() {
       
       // 1. Fetch Players, Teams and Plans first for robust naming
       const [{ data: playersData, error: pError }, { data: teamsData, error: tError }, { data: plansData, error: plError }] = await Promise.all([
-        supabase.from('deportistas').select('id, nombre_completo, apellidos, equipo_id, plan_id, plan_inscripcion_id').eq('club_id', activeClubId || profile?.club_id),
-        supabase.from('equipos').select('id, nombre').eq('club_id', activeClubId || profile?.club_id),
-        supabase.from('planes_club').select('*').eq('club_id', activeClubId || profile?.club_id)
+        backend.from('deportistas').select('id, nombre_completo, apellidos, equipo_id, plan_id, plan_inscripcion_id').eq('club_id', activeClubId || profile?.club_id),
+        backend.from('equipos').select('id, nombre').eq('club_id', activeClubId || profile?.club_id),
+        backend.from('planes_club').select('*').eq('club_id', activeClubId || profile?.club_id)
       ]);
       
       if (pError) console.error("Error cargando deportistas (posible RLS):", pError);
@@ -153,7 +153,7 @@ export default function Cartera() {
       setPlayersMap(pMap);
 
       // 2. Fetch Charges
-      const { data: chargesData, error: cError } = await supabase
+      const { data: chargesData, error: cError } = await backend
         .from('cartera')
         .select('*')
         .eq('club_id', activeClubId || profile?.club_id)
@@ -163,7 +163,7 @@ export default function Cartera() {
       setCharges(chargesData || []);
 
       // 3. Fetch Productos
-      const { data: qProductos, error: prError } = await supabase
+      const { data: qProductos, error: prError } = await backend
         .from('productos_eventos')
         .select('*')
         .eq('club_id', activeClubId || profile?.club_id)
@@ -183,7 +183,7 @@ export default function Cartera() {
     if (!activeClubId && !profile?.club_id) return;
     try {
       setLoadingPending(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select(`
           *,
@@ -215,7 +215,7 @@ export default function Cartera() {
     }
     try {
       setLoadingPlayers(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, equipo_id')
         .eq('club_id', activeClubId || profile?.club_id)
@@ -355,13 +355,13 @@ export default function Cartera() {
         const fileName = `banner_${Date.now()}.${fileExt}`;
         const filePath = `${profile.club_id}/productos/${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await backend.storage
           .from('eventos-productos')
           .upload(filePath, eventImage);
 
-        if (uploadError) throw new Error("Error al subir banner. ¿Existe el bucket 'eventos-productos' en Supabase Storage?");
+        if (uploadError) throw new Error("Error al subir banner. ¿Existe el bucket 'eventos-productos' en backend Storage?");
 
-        const { data: { publicUrl } } = supabase.storage
+        const { data: { publicUrl } } = backend.storage
           .from('eventos-productos')
           .getPublicUrl(filePath);
 
@@ -372,7 +372,7 @@ export default function Cartera() {
 
       if (editingEventId) {
         // UPDATE Existing
-        const { error: updError } = await supabase
+        const { error: updError } = await backend
           .from('productos_eventos')
           .update({
             nombre: eventForm.nombre,
@@ -386,7 +386,7 @@ export default function Cartera() {
         if (updError) throw updError;
 
         // Update active cartera records gracefully (do not touch paid ones)
-        const { error: cUpdError } = await supabase
+        const { error: cUpdError } = await backend
           .from('cartera')
           .update({ titulo: eventForm.nombre, monto: eventForm.precio })
           .eq('producto_evento_id', editingEventId)
@@ -396,7 +396,7 @@ export default function Cartera() {
 
       } else {
         // INSERT New
-        const { data: newEvent, error: evError } = await supabase
+        const { data: newEvent, error: evError } = await backend
           .from('productos_eventos')
           .insert({
             club_id: profile.club_id,
@@ -423,7 +423,7 @@ export default function Cartera() {
         }
         athletesToCharge = selectedAthletes.map(id => ({ id }));
       } else {
-        const { data, error: pError } = await supabase
+        const { data, error: pError } = await backend
           .from('deportistas')
           .select('id')
           .eq('club_id', profile.club_id)
@@ -435,7 +435,7 @@ export default function Cartera() {
 
       if (athletesToCharge.length > 0) {
          // Prevent redundant assigning
-         const { data: existingCharges } = await supabase
+         const { data: existingCharges } = await backend
            .from('cartera')
            .select('deportista_id')
            .eq('producto_evento_id', eventId);
@@ -457,7 +457,7 @@ export default function Cartera() {
                fecha_vencimiento: nextMonth.toISOString().split('T')[0]
             }));
 
-           const { error: cError } = await supabase.from('cartera').insert(chargesToInsert);
+           const { error: cError } = await backend.from('cartera').insert(chargesToInsert);
            if (cError) throw cError;
          }
 
@@ -466,7 +466,7 @@ export default function Cartera() {
 
          // En edición, también notificar a padres de cobros existentes modificados
          if (editingEventId) {
-           const { data: existingChargeAthletes } = await supabase
+           const { data: existingChargeAthletes } = await backend
              .from('cartera')
              .select('deportista_id')
              .eq('producto_evento_id', editingEventId);
@@ -474,7 +474,7 @@ export default function Cartera() {
            affectedAthleteIds = [...new Set([...affectedAthleteIds, ...existingIds])];
          }
 
-         const { data: padres } = await supabase
+         const { data: padres } = await backend
            .from('perfiles')
            .select('id')
            .in('deportista_id', affectedAthleteIds)
@@ -490,18 +490,18 @@ export default function Cartera() {
               tipo: 'sistema',
               leida: false
             }));
-            await supabase.from('notificaciones').insert(notifs);
+            await backend.from('notificaciones').insert(notifs);
          }
 
          // 3. Send Email notifications for new charges (cartera template → Template Notificaciones en Resend)
          if (newAthletes.length > 0) {
-           const { data: padresMail } = await supabase
+           const { data: padresMail } = await backend
              .from('perfiles')
              .select('email, nombre, deportista_id')
              .in('deportista_id', newAthletes.map(a => a.id))
              .eq('rol', 'padre');
 
-           const { data: athletesMail } = await supabase
+           const { data: athletesMail } = await backend
              .from('deportistas')
              .select('id, nombre_completo, apellidos, email_deportista')
              .in('id', newAthletes.map(a => a.id));
@@ -512,7 +512,7 @@ export default function Cartera() {
            for (const p of padresMail || []) {
              if (p.email) {
                try {
-                 await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+                 await fetch(`${apiUrl}/api/notifications/send`, {
                    method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({
@@ -531,7 +531,7 @@ export default function Cartera() {
            for (const a of athletesMail || []) {
              if (a.email_deportista) {
                try {
-                 await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+                 await fetch(`${apiUrl}/api/notifications/send`, {
                    method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({
@@ -585,18 +585,18 @@ export default function Cartera() {
       const fileName = `pago_${approvingCharge.id}_${Date.now()}.${fileExt}`;
       const filePath = `${profile?.club_id}/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('comprobantes-pagos') // Asegúrate de crear este bucket en Supabase
+      const { error: uploadError } = await backend.storage
+        .from('comprobantes-pagos') // Asegúrate de crear este bucket en backend
         .upload(filePath, comprobanteFile);
 
       if (uploadError) throw new Error("Error al subir comprobante. ¿Existe el bucket 'comprobantes-pagos'?");
 
-      const { data: { publicUrl } } = supabase.storage
+      const { data: { publicUrl } } = backend.storage
         .from('comprobantes-pagos')
         .getPublicUrl(filePath);
 
       // 2. Actualizar Cartera
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('cartera')
         .update({ 
           estado: 'pagado',
@@ -628,7 +628,7 @@ export default function Cartera() {
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     if (newStatus === 'pagado') return; // Bloqueado, requiere modal
     try {
-      const { error } = await supabase.from('cartera').update({ estado: newStatus }).eq('id', id);
+      const { error } = await backend.from('cartera').update({ estado: newStatus }).eq('id', id);
       if (error) throw error;
       setCharges(charges.map(c => c.id === id ? { ...c, estado: newStatus as any } : c));
     } catch (err) {

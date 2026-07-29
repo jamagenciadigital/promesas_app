@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
@@ -118,7 +118,7 @@ export default function Planning() {
   }, [form.equipo_id]);
 
   async function fetchTeams() {
-    const { data } = await supabase
+    const { data } = await backend
       .from('equipos')
       .select('id, nombre')
       .eq('club_id', profile?.club_id);
@@ -128,7 +128,7 @@ export default function Planning() {
   async function fetchAvailableDates(equipoId: string) {
     try {
       // 1. Obtener fechas de agenda
-      const { data: agenda, error: agendaError } = await supabase
+      const { data: agenda, error: agendaError } = await backend
         .from('agenda_deportiva')
         .select('fecha, hora_inicio, titulo')
         .eq('equipo_id', equipoId)
@@ -138,7 +138,7 @@ export default function Planning() {
       if (agendaError) throw agendaError;
 
       // 2. Obtener fechas ya planificadas para este equipo
-      const { data: planned, error: plannedError } = await supabase
+      const { data: planned, error: plannedError } = await backend
         .from('planificaciones')
         .select('fecha')
         .eq('equipo_id', equipoId);
@@ -164,7 +164,7 @@ export default function Planning() {
   async function fetchSessions() {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('planificaciones')
         .select('*, equipo:equipos(nombre)')
         .eq('club_id', profile?.club_id)
@@ -257,7 +257,7 @@ export default function Planning() {
         club_id: profile.club_id
       };
 
-      const { error } = await supabase
+      const { error } = await backend
         .from('planificaciones')
         .upsert(payload);
 
@@ -465,7 +465,7 @@ export default function Planning() {
                         const cleanTime = selected.hora_inicio ? selected.hora_inicio.substring(0, 5) : '';
                         
                         // Calcular sesión sugerida
-                        const { data: weekPlans } = await supabase
+                        const { data: weekPlans } = await backend
                           .from('planificaciones')
                           .select('id')
                           .eq('equipo_id', form.equipo_id)

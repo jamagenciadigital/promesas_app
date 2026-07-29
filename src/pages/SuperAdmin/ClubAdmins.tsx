@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import {
   Users, ShieldAlert, Search, UserPlus,
   Trash2, Edit3, Mail, ArrowLeft,
@@ -74,16 +74,16 @@ export default function ClubAdmins() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const { data: profiles, error: pError } = await supabase
+      const { data: profiles, error: pError } = await backend
         .from('perfiles')
         .select('*, clubes(nombre)')
         .order('created_at', { ascending: false });
       if (pError) throw pError;
 
-      const { data: clubsList } = await supabase.from('clubes').select('id, nombre').order('nombre');
+      const { data: clubsList } = await backend.from('clubes').select('id, nombre').order('nombre');
       setClubs(clubsList || []);
 
-      const { data: escList } = await supabase.from('escenarios').select('id, nombre, deporte, gestor_id');
+      const { data: escList } = await backend.from('escenarios').select('id, nombre, deporte, gestor_id');
       setAllEscenarios(escList || []);
 
       setAdmins(profiles?.map((p: any) => ({
@@ -111,19 +111,19 @@ export default function ClubAdmins() {
 
     try {
       if (isEditMode && editingAdminId) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('perfiles')
           .update({ nombre: newUser.nombre, rol: newUser.rol, club_id: newUser.club_id || null })
           .eq('id', editingAdminId);
         if (error) throw error;
 
-        await supabase.from('escenarios').update({ gestor_id: null }).eq('gestor_id', editingAdminId);
+        await backend.from('escenarios').update({ gestor_id: null }).eq('gestor_id', editingAdminId);
         if (newUser.rol === 'escenario_deportivo' && selectedEscenarios.length > 0) {
-          await supabase.from('escenarios').update({ gestor_id: editingAdminId }).in('id', selectedEscenarios);
+          await backend.from('escenarios').update({ gestor_id: editingAdminId }).in('id', selectedEscenarios);
         }
         showToast('Usuario actualizado exitosamente', 'success');
       } else {
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${apiUrl}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -144,7 +144,7 @@ export default function ClubAdmins() {
         if (!uid) throw new Error('No se pudo obtener el ID del nuevo usuario');
 
         if (newUser.rol === 'escenario_deportivo' && selectedEscenarios.length > 0) {
-          const { error: escError } = await supabase
+          const { error: escError } = await backend
             .from('escenarios')
             .update({ gestor_id: uid })
             .in('id', selectedEscenarios);
@@ -174,10 +174,10 @@ export default function ClubAdmins() {
         try {
           setActionLoading(true);
 
-          await supabase.from('escenarios').update({ gestor_id: null }).eq('gestor_id', admin.id);
-          await supabase.from('perfiles').delete().eq('id', admin.id);
+          await backend.from('escenarios').update({ gestor_id: null }).eq('gestor_id', admin.id);
+          await backend.from('perfiles').delete().eq('id', admin.id);
 
-          const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${admin.id}`, {
+          const res = await fetch(`${apiUrl}/rest/v1/users?id=eq.${admin.id}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' }
           });
@@ -199,7 +199,7 @@ export default function ClubAdmins() {
 
   const handleSendRecovery = async (admin: AdminClubProfile) => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/recover`, {
+      const res = await fetch(`${apiUrl}/auth/v1/recover`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: admin.email })

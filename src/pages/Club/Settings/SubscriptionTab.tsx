@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { ShieldCheck, Plus, Trash2, Edit2, CheckCircle2, Package, Calendar, DollarSign, Wallet } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
@@ -51,7 +51,7 @@ export default function SubscriptionTab() {
   async function fetchB2BSubscription() {
     if (!profile?.club_id) return;
     try {
-      const { data: clubData, error: clubError } = await supabase
+      const { data: clubData, error: clubError } = await backend
         .from('clubes')
         .select('plan_id')
         .eq('id', profile.club_id)
@@ -60,7 +60,7 @@ export default function SubscriptionTab() {
       if (clubError) throw clubError;
       
       if (clubData?.plan_id) {
-        const { data: planData, error: planError } = await supabase
+        const { data: planData, error: planError } = await backend
           .from('planes_suscripcion')
           .select('*')
           .eq('id', clubData.plan_id)
@@ -76,7 +76,7 @@ export default function SubscriptionTab() {
 
   async function fetchClubCurrency() {
     if (!profile?.club_id) return;
-    const { data } = await supabase
+    const { data } = await backend
       .from('clubes')
       .select('moneda')
       .eq('id', profile.club_id)
@@ -91,7 +91,7 @@ export default function SubscriptionTab() {
     if (!profile?.club_id) return;
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('planes_club')
         .select('*')
         .eq('club_id', profile.club_id)
@@ -134,7 +134,7 @@ export default function SubscriptionTab() {
 
     try {
       if (editingPlan) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('planes_club')
           .update({
             nombre: planForm.nombre,
@@ -144,7 +144,7 @@ export default function SubscriptionTab() {
           .eq('id', editingPlan.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { error } = await backend
           .from('planes_club')
           .insert([{
             club_id: profile.club_id,
@@ -170,7 +170,7 @@ export default function SubscriptionTab() {
   const handleDeletePlan = async (id: string) => {
     if (!confirm('¿Estás seguro de que deseas eliminar este plan?')) return;
     try {
-      const { error } = await supabase.from('planes_club').delete().eq('id', id);
+      const { error } = await backend.from('planes_club').delete().eq('id', id);
       if (error) throw error;
       setPlans(plans.filter(p => p.id !== id));
       setSuccessMsg('Plan eliminado correctamente.');

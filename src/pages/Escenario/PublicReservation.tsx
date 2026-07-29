@@ -8,7 +8,7 @@ import {
   CalendarDays, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon,
   ArrowLeft, X, User, FileText, Lock, Info, Users as UsersIcon
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { FileUpload } from '../../components/ui/FileUpload';
@@ -68,7 +68,7 @@ export default function PublicReservation() {
 
   const fetchEscenario = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('escenarios')
         .select('*')
         .eq('id', id)
@@ -93,7 +93,7 @@ export default function PublicReservation() {
       parsed.forEach(c => { initial[c.id] = ''; });
       setFormData(initial);
 
-      const { data: slots, error: slotsError } = await supabase
+      const { data: slots, error: slotsError } = await backend
         .from('escenario_horarios')
         .select('*')
         .eq('escenario_id', id);
@@ -101,7 +101,7 @@ export default function PublicReservation() {
       if (slotsError) throw slotsError;
       setHorarios(slots || []);
 
-      const { data: courtData } = await supabase
+      const { data: courtData } = await backend
         .from('escenario_canchas')
         .select('*')
         .eq('escenario_id', id);
@@ -123,7 +123,7 @@ export default function PublicReservation() {
     end.setDate(end.getDate() + 7);
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('reserva_escenario')
         .select('*')
         .eq('escenario_id', id)
@@ -222,7 +222,7 @@ export default function PublicReservation() {
         };
       });
 
-      const { error } = await supabase
+      const { error } = await backend
         .from('reserva_escenario')
         .insert(reservationsToInsert);
 

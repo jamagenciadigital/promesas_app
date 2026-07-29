@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   ArrowLeft, CheckCircle2, XCircle, FileText, 
@@ -48,7 +48,7 @@ export default function CarteraDetails() {
   }, [profile?.club_id, id]);
 
   async function fetchClubCurrency() {
-    const { data } = await supabase.from('clubes').select('moneda').eq('id', profile?.club_id).single();
+    const { data } = await backend.from('clubes').select('moneda').eq('id', profile?.club_id).single();
     if (data?.moneda) setClubCurrency(data.moneda.split(' ')[0]);
   }
 
@@ -57,26 +57,26 @@ export default function CarteraDetails() {
       setLoading(true);
 
       // 1. Cargar datos del deportista (SIN JOIN AMBIGUO)
-      const { data: deportistaData, error: dError } = await supabase
+      const { data: deportistaData, error: dError } = await backend
         .from('deportistas')
         .select('*')
         .eq('id', id)
         .maybeSingle();
         
       if (dError) {
-         alert("Error Supabase: " + dError.message);
+         alert("Error backend: " + dError.message);
          console.warn("Error cargando deportista:", dError.message);
       } else if (!deportistaData) {
          alert("El deportista NO fue encontrado en la base de datos.");
       } else {
          // Si tiene equipo_id, buscar el nombre del equipo aparte
          if (deportistaData.equipo_id) {
-           const { data: equipoData } = await supabase.from('equipos').select('nombre').eq('id', deportistaData.equipo_id).maybeSingle();
+           const { data: equipoData } = await backend.from('equipos').select('nombre').eq('id', deportistaData.equipo_id).maybeSingle();
            deportistaData.equipos = equipoData || null;
          }
          
          // Buscar perfil del padre para sobrescribir con su documento más reciente
-         const { data: padrePerfil } = await supabase
+         const { data: padrePerfil } = await backend
            .from('perfiles')
            .select('nombre, apellido, documento, email')
            .eq('deportista_id', deportistaData.id)
@@ -94,7 +94,7 @@ export default function CarteraDetails() {
       }
 
       // 2. Cargar sus cobros
-      const { data: chargesData, error: cError } = await supabase
+      const { data: chargesData, error: cError } = await backend
         .from('cartera')
         .select('*')
         .eq('deportista_id', id)
@@ -138,20 +138,20 @@ export default function CarteraDetails() {
         const fileName = `admin_pago_${approvingCharge.id}_${Date.now()}.${fileExt}`;
         const filePath = `${profile?.club_id}/${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await backend.storage
           .from('comprobantes-pagos')
           .upload(filePath, comprobanteFile);
 
-        if (uploadError) throw new Error("Error al subir comprobante a Supabase.");
+        if (uploadError) throw new Error("Error al subir comprobante a backend.");
 
-        const { data: { publicUrl } } = supabase.storage
+        const { data: { publicUrl } } = backend.storage
           .from('comprobantes-pagos')
           .getPublicUrl(filePath);
           
         finalUrl = publicUrl;
       }
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('cartera')
         .update({ 
           estado: 'pagado',
@@ -163,7 +163,7 @@ export default function CarteraDetails() {
       if (updateError) throw updateError;
       
       // Notificar al padre sobre la validación exitosa
-      const { data: padrePerfil } = await supabase
+      const { data: padrePerfil } = await backend
         .from('perfiles')
         .select('id')
         .eq('deportista_id', athlete.id)
@@ -171,7 +171,7 @@ export default function CarteraDetails() {
         .maybeSingle();
 
       if (padrePerfil) {
-        await supabase.from('notificaciones').insert({
+        await backend.from('notificaciones').insert({
           user_id: padrePerfil.id,
           titulo: 'Pago Aprobado ✅',
           mensaje: `Hemos verificado y aprobado tu pago de ${formatCurrency(approvingCharge.monto)} por el concepto de "${approvingCharge.titulo}".`,
@@ -203,7 +203,7 @@ export default function CarteraDetails() {
     try {
       setUploading(true);
       
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('cartera')
         .update({ 
           estado: 'pendiente'
@@ -213,7 +213,7 @@ export default function CarteraDetails() {
       if (updateError) throw updateError;
       
       // Notificar al padre sobre el rechazo
-      const { data: padres } = await supabase
+      const { data: padres } = await backend
         .from('perfiles')
         .select('id')
         .eq('deportista_id', athlete.id)
@@ -227,7 +227,7 @@ export default function CarteraDetails() {
           tipo: 'pago',
           leida: false
         }));
-        await supabase.from('notificaciones').insert(notifs);
+        await backend.from('notificaciones').insert(notifs);
       } else if (athlete?.tutor_celular) {
         if (confirm("El acudiente no tiene cuenta en la app. ¿Deseas notificarle del pago rechazado por WhatsApp?")) {
            const text = `Hola ${athlete.tutor_nombre}, tu comprobante de pago para "${approvingCharge.titulo}" ha sido rechazado. Por favor revisa y sube uno válido.`;
@@ -253,7 +253,7 @@ export default function CarteraDetails() {
   const handleUpdateStatus = async (chargeId: string, newStatus: string) => {
     if (newStatus === 'pagado') return; // Bloqueado, requiere modal
     try {
-      const { error } = await supabase.from('cartera').update({ estado: newStatus }).eq('id', chargeId);
+      const { error } = await backend.from('cartera').update({ estado: newStatus }).eq('id', chargeId);
       if (error) throw error;
       setCharges(charges.map(c => c.id === chargeId ? { ...c, estado: newStatus as any } : c));
     } catch (err) {
@@ -264,7 +264,7 @@ export default function CarteraDetails() {
   const handleSendReminder = async (charge: Charge) => {
     if (!athlete?.id) return;
     try {
-      const { data: padres } = await supabase
+      const { data: padres } = await backend
         .from('perfiles')
         .select('id, email, nombre')
         .eq('deportista_id', athlete.id)
@@ -283,7 +283,7 @@ export default function CarteraDetails() {
           tipo: 'pago',
           leida: false
         }));
-        await supabase.from('notificaciones').insert(notifs);
+        await backend.from('notificaciones').insert(notifs);
       }
 
       // 2. Send email notifications using /api/notifications/send
@@ -294,7 +294,7 @@ export default function CarteraDetails() {
         for (const p of padres) {
           if (p.email) {
             try {
-              await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+              await fetch(`${apiUrl}/api/notifications/send`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -318,7 +318,7 @@ export default function CarteraDetails() {
       // B. Send to athlete
       if (athlete.email_deportista) {
         try {
-          await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+          await fetch(`${apiUrl}/api/notifications/send`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

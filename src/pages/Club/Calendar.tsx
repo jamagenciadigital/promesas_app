@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Calendar as CalendarIcon, Clock, MapPin, Plus, 
@@ -128,7 +128,7 @@ export default function Calendar() {
         
         // Cargar planificación para tener el título correcto en el Modal
         const dateOnly = selectedEvent.fecha.includes('T') ? selectedEvent.fecha.split('T')[0] : selectedEvent.fecha.split(' ')[0];
-        supabase
+        backend
           .from('planificaciones')
           .select('*')
           .eq('equipo_id', selectedEvent.equipo_id)
@@ -146,7 +146,7 @@ export default function Calendar() {
       }
 
       if (selectedEvent.isJuego) {
-         supabase
+         backend
            .from('juegos_jugadores')
            .select('*')
            .eq('juego_id', selectedEvent.id)
@@ -166,7 +166,7 @@ export default function Calendar() {
 
   async function fetchTeamPlayersCount(teamId: string) {
     try {
-      const { count, error } = await supabase
+      const { count, error } = await backend
         .from('deportistas')
         .select('*', { count: 'exact', head: true })
         .or(`equipo_id.eq.${teamId},equipo_id_2.eq.${teamId},equipo_id_3.eq.${teamId}`);
@@ -180,7 +180,7 @@ export default function Calendar() {
 
   const fetchEventStats = async (eventId: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('asistencia')
         .select(`
           estado, 
@@ -239,14 +239,14 @@ export default function Calendar() {
         console.log("DEBUG: clubId obtenido del equipo:", clubId);
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos')
         .or(`equipo_id.eq.${teamId},equipo_id_2.eq.${teamId},equipo_id_3.eq.${teamId}`);
       
       if (error) {
         console.error("DEBUG: Falló búsqueda .or, intentando fallback simple:", error);
-        const { data: simpleData, error: simpleError } = await supabase
+        const { data: simpleData, error: simpleError } = await backend
           .from('deportistas')
           .select('id, nombre_completo, apellidos')
           .eq('equipo_id', teamId);
@@ -294,7 +294,7 @@ export default function Calendar() {
   async function fetchTeams() {
     if (profile?.rol === 'entrenador') {
       // For coaches, fetch only their assigned teams
-      const { data: assignments } = await supabase
+      const { data: assignments } = await backend
         .from('equipo_entrenadores')
         .select(`
           equipo_id,
@@ -308,7 +308,7 @@ export default function Calendar() {
       }
     }
 
-    const { data } = await supabase
+    const { data } = await backend
       .from('equipos')
       .select('*')
       .eq('club_id', profile?.club_id);
@@ -321,7 +321,7 @@ export default function Calendar() {
       const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).toISOString().split('T')[0];
       const endOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).toISOString().split('T')[0];
 
-      let query = supabase
+      let query = backend
         .from('agenda_deportiva')
         .select('*, equipo:equipos(nombre)')
         .eq('club_id', profile?.club_id)
@@ -343,7 +343,7 @@ export default function Calendar() {
 
       // Fetch Reservas
       try {
-        let resQuery = supabase
+        let resQuery = backend
           .from('reserva_escenario')
           .select('*, escenario:escenarios(nombre), equipo:equipos(nombre)')
           .eq('tipo_reserva', 'equipo')
@@ -381,7 +381,7 @@ export default function Calendar() {
 
       // Fetch Juegos Amistosos
       try {
-        let juegosQuery = supabase
+        let juegosQuery = backend
           .from('juegos_amistosos')
           .select('*, equipo_local:equipos!equipo_local_id(nombre)')
           .eq('club_id', profile?.club_id)
@@ -493,7 +493,7 @@ export default function Calendar() {
       }
 
       console.log('Inserting sessions:', sessions);
-      const { data: insertData, error } = await supabase.from('agenda_deportiva').insert(sessions).select();
+      const { data: insertData, error } = await backend.from('agenda_deportiva').insert(sessions).select();
       console.log('Insert result:', { insertData, error });
       if (error) throw error;
 
@@ -526,7 +526,7 @@ export default function Calendar() {
           dateOnly = new Date(rawDate).toISOString().split('T')[0];
         }
 
-        const { data: planning, error: pError } = await supabase
+        const { data: planning, error: pError } = await backend
           .from('planificaciones')
           .select('*')
           .eq('equipo_id', eventToUse.equipo_id)
@@ -539,7 +539,7 @@ export default function Calendar() {
         setPlanningForEvent(null);
       }
 
-      const { data: existingAttendance } = await supabase
+      const { data: existingAttendance } = await backend
         .from('asistencia')
         .select('*')
         .eq('evento_id', eventId);
@@ -574,13 +574,13 @@ export default function Calendar() {
     
     let playersToLoad: any[] = [];
     if (selectedEvent.tipo === 'entrenamiento' && selectedEvent.equipo_id) {
-      const { data } = await supabase
+      const { data } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, estado_pago')
         .or(`equipo_id.eq.${selectedEvent.equipo_id},equipo_id_2.eq.${selectedEvent.equipo_id},equipo_id_3.eq.${selectedEvent.equipo_id}`);
       playersToLoad = data || [];
     } else if (selectedEvent.tipo === 'evento' && selectedEvent.invitados) {
-      const { data } = await supabase
+      const { data } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, estado_pago')
         .in('id', selectedEvent.invitados);
@@ -613,7 +613,7 @@ export default function Calendar() {
         puntaje_total: a.puntaje_total || 0
       }));
 
-      const { error } = await supabase
+      const { error } = await backend
         .from('asistencia')
         .upsert(upserts, { onConflict: 'evento_id,deportista_id' });
 
@@ -621,7 +621,7 @@ export default function Calendar() {
 
       // Actualizar también las notas generales en la planificación si existe
       if (planningForEvent) {
-        await supabase
+        await backend
           .from('planificaciones')
           .update({ notas_generales: planningForEvent.notas_generales })
           .eq('id', planningForEvent.id);
@@ -785,7 +785,7 @@ export default function Calendar() {
 
     setSaving(true);
     try {
-      const { error } = await supabase.from('agenda_deportiva').insert([{
+      const { error } = await backend.from('agenda_deportiva').insert([{
         club_id: profile.club_id,
         equipo_id: eventForm.teamId || null,
         titulo: eventForm.name,
@@ -1554,7 +1554,7 @@ export default function Calendar() {
                             className="flex-1 rounded-2xl border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white"
                             onClick={async () => {
                                 if (confirm(t('calendar.confirm_delete'))) {
-                                    await supabase.from('agenda_deportiva').delete().eq('id', selectedEvent.id);
+                                    await backend.from('agenda_deportiva').delete().eq('id', selectedEvent.id);
                                     setSelectedEvent(null);
                                     fetchEvents();
                                 }

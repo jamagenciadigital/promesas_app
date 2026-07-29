@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { 
@@ -175,7 +175,7 @@ export default function RegisterPlayer() {
     try {
       setValidatingCode(true);
       setError(null);
-      const { data, error: teamError } = await supabase
+      const { data, error: teamError } = await backend
         .from('equipos')
         .select(`
           *, 
@@ -193,9 +193,9 @@ export default function RegisterPlayer() {
       
       // Validar límite de jugadores del plan B2B
       if (data.club?.plan_id) {
-        const { data: planData } = await supabase.from('planes_suscripcion').select('limite_jugadores').eq('id', data.club.plan_id).single();
+        const { data: planData } = await backend.from('planes_suscripcion').select('limite_jugadores').eq('id', data.club.plan_id).single();
         if (planData && planData.limite_jugadores !== -1) {
-           const { count, error: countError } = await supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', data.club_id);
+           const { count, error: countError } = await backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', data.club_id);
            if (count !== null && count >= planData.limite_jugadores) {
                throw new Error("El club ha alcanzado el límite de jugadores permitidos por su plan suscrito. No es posible aceptar más registros.");
            }
@@ -208,7 +208,7 @@ export default function RegisterPlayer() {
         setFormData(prev => ({ ...prev, pais: data.club.pais }));
       }
       
-      const { data: plansData } = await supabase.from('planes_club').select('*').eq('club_id', data.club_id);
+      const { data: plansData } = await backend.from('planes_club').select('*').eq('club_id', data.club_id);
       setPlans(plansData || []);
       
       const inscPlans = (plansData || []).filter(p => p.periodo === 'Único');
@@ -240,7 +240,7 @@ export default function RegisterPlayer() {
     try {
       const newDeportistaId = crypto.randomUUID();
 
-      const { error: insertError } = await supabase
+      const { error: insertError } = await backend
         .from('deportistas')
         .insert([{
           id: newDeportistaId,

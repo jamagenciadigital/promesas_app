@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { apiUrl, backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import {
@@ -44,14 +44,14 @@ export default function JefaturaEntrenadores() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('perfiles')
         .select('*, clubes!left(nombre)')
         .eq('rol', 'entrenador')
         .order('created_at', { ascending: false });
       setEntrenadores(data || []);
 
-      const { data: c } = await supabase.from('clubes').select('id, nombre').order('nombre');
+      const { data: c } = await backend.from('clubes').select('id, nombre').order('nombre');
       setClubes(c || []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
@@ -67,7 +67,7 @@ export default function JefaturaEntrenadores() {
     setFormError(null);
     try {
       if (editId) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('perfiles')
           .update({ nombre: form.nombre, telefono: form.telefono || null, club_id: form.club_id || null })
           .eq('id', editId);
@@ -79,9 +79,9 @@ export default function JefaturaEntrenadores() {
           setSaving(false);
           return;
         }
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${apiUrl}/auth/v1/signup`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: form.email,
             password: form.password,
@@ -107,11 +107,11 @@ export default function JefaturaEntrenadores() {
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`¿Eliminar permanentemente a "${name}"?`)) return;
     try {
-      await supabase.from('perfiles').delete().eq('id', id);
+      await backend.from('perfiles').delete().eq('id', id);
       try {
-        await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${id}`, {
+        await fetch(`${apiUrl}/rest/v1/users?id=eq.${id}`, {
           method: 'DELETE',
-          headers: { 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY }
+          headers: {  }
         });
       } catch { /* user may not exist in auth */ }
       setSuccessMsg(`"${name}" eliminado`);

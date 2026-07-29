@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -42,7 +42,7 @@ export default function LigaDeportes() {
       setLoading(true);
       setError(null);
 
-      const { data: ligaData } = await supabase
+      const { data: ligaData } = await backend
         .from('ligas')
         .select('deporte_id')
         .eq('id', profile!.liga_id)
@@ -54,7 +54,7 @@ export default function LigaDeportes() {
         return;
       }
 
-      const { data: dep } = await supabase
+      const { data: dep } = await backend
         .from('deportes')
         .select('id, nombre')
         .eq('id', ligaData.deporte_id)
@@ -63,7 +63,7 @@ export default function LigaDeportes() {
       setDeporte(dep);
 
       if (dep) {
-        const { data: configData } = await supabase
+        const { data: configData } = await backend
           .from('deportes_config_campos')
           .select('*')
           .eq('deporte_id', dep.id)
@@ -84,7 +84,7 @@ export default function LigaDeportes() {
     if (!deporte || !newConfigValue.trim()) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportes_config_campos')
         .insert([{
           deporte_id: deporte.id,
@@ -111,7 +111,7 @@ export default function LigaDeportes() {
   const handleDeleteConfig = async (id: string) => {
     if (!confirm('¿Estás seguro de eliminar este valor?')) return;
     try {
-      const { error } = await supabase.from('deportes_config_campos').delete().eq('id', id);
+      const { error } = await backend.from('deportes_config_campos').delete().eq('id', id);
       if (error) throw error;
       setConfigs(configs.filter(c => c.id !== id));
     } catch (err: any) {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -46,7 +46,7 @@ export default function PQRSForm({ destinoTipo, destinoId, onSuccess, onCancel }
       const random = Math.random().toString(36).substring(2, 7).toUpperCase();
       const codigo = `PQRS-${year}-${random}`;
 
-      const { error: insertError } = await supabase
+      const { error: insertError } = await backend
         .from('pqrs')
         .insert([{
           codigo,

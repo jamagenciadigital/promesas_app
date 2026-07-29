@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Users, Plus, Search, Trash2, Edit2, Shield, Calendar, Clock, 
@@ -90,9 +90,9 @@ export default function Equipos() {
   const fetchPlanLimits = async () => {
     if (!activeClubId) return;
     try {
-      const { data: club } = await supabase.from('clubes').select('plan_id').eq('id', activeClubId).single();
+      const { data: club } = await backend.from('clubes').select('plan_id').eq('id', activeClubId).single();
       if (club?.plan_id) {
-        const { data: plan } = await supabase.from('planes_suscripcion').select('limite_equipos').eq('id', club.plan_id).single();
+        const { data: plan } = await backend.from('planes_suscripcion').select('limite_equipos').eq('id', club.plan_id).single();
         if (plan) {
           setPlanLimits({ equipos: plan.limite_equipos });
         }
@@ -105,7 +105,7 @@ export default function Equipos() {
   const fetchEquipos = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('equipos')
         .select(`
           *,
@@ -132,7 +132,7 @@ export default function Equipos() {
     if (!activeClubId) return;
     try {
       // 1. Coaches
-      const { data: coachData } = await supabase
+      const { data: coachData } = await backend
         .from('perfiles')
         .select('id, nombre')
         .eq('club_id', activeClubId)
@@ -140,7 +140,7 @@ export default function Equipos() {
       setCoaches(coachData || []);
 
       // 1.5 Coordinadores (admin_equipo)
-      const { data: coordData } = await supabase
+      const { data: coordData } = await backend
         .from('perfiles')
         .select('id, nombre')
         .eq('club_id', activeClubId)
@@ -148,21 +148,21 @@ export default function Equipos() {
       setCoordinadores(coordData || []);
 
       // 2. Venues
-      const { data: venueData } = await supabase
+      const { data: venueData } = await backend
         .from('club_sedes')
         .select('id, nombre')
         .eq('club_id', activeClubId);
       setVenues(venueData || []);
 
       // 3. Categories
-      const { data: clubData } = await supabase
+      const { data: clubData } = await backend
         .from('clubes')
         .select('deporte_id')
         .eq('id', activeClubId)
         .single();
       
       if (clubData?.deporte_id) {
-        const { data: catData } = await supabase
+        const { data: catData } = await backend
           .from('deportes_config_campos')
           .select('id, valor')
           .eq('deporte_id', clubData.deporte_id)
@@ -257,7 +257,7 @@ export default function Equipos() {
     try {
       let teamId: string;
       if (editingEquipo) {
-        const { error: updateError } = await supabase
+        const { error: updateError } = await backend
           .from('equipos')
           .update(teamPayload)
           .eq('id', editingEquipo.id);
@@ -268,7 +268,7 @@ export default function Equipos() {
         }
         teamId = editingEquipo.id;
       } else {
-        const { data, error: insertError } = await supabase
+        const { data, error: insertError } = await backend
           .from('equipos')
           .insert([teamPayload])
           .select()
@@ -282,13 +282,13 @@ export default function Equipos() {
       }
 
       // Sync Coaches
-      await supabase.from('equipo_entrenadores').delete().eq('equipo_id', teamId);
+      await backend.from('equipo_entrenadores').delete().eq('equipo_id', teamId);
       if (formData.entrenadores_ids.length > 0) {
         const coachRelations = formData.entrenadores_ids.map(coachId => ({
           equipo_id: teamId,
           entrenador_id: coachId
         }));
-        await supabase.from('equipo_entrenadores').insert(coachRelations);
+        await backend.from('equipo_entrenadores').insert(coachRelations);
       }
 
       setIsModalOpen(false);
@@ -302,7 +302,7 @@ export default function Equipos() {
   
   const handleStatusChange = async (equipoId: string, nuevoEstado: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('equipos')
         .update({ estado: nuevoEstado })
         .eq('id', equipoId);

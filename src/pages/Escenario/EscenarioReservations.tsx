@@ -1,5 +1,5 @@
 import React, {   useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   CheckCircle2, XCircle, Eye, Calendar, Clock, 
   DollarSign, User, Users, AlertCircle, Search, 
@@ -95,7 +95,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
   const fetchReservations = async () => {
     try {
       setLoading(true);
-      let query = supabase
+      let query = backend
         .from('reserva_escenario')
         .select(`
           *,
@@ -140,7 +140,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
   const updateStatus = async (id: string, newStatus: 'confirmada' | 'rechazada') => {
     setProcessingId(id);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('reserva_escenario')
         .update({ estado: newStatus })
         .eq('id', id);
@@ -156,7 +156,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
 
   const fetchClubInfo = async (clubId: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('clubes')
         .select('*')
         .eq('id', clubId)
@@ -174,7 +174,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
      
      setScanLoading(true);
      try {
-       const { data, error } = await supabase
+       const { data, error } = await backend
          .from('reserva_escenario')
          .select('*, equipo:equipo_id(nombre), deportista:deportista_id(nombre_completo)')
          .eq('id', searchId.trim())
@@ -207,7 +207,7 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
             ? { ingreso_fecha: timestamp, ingreso_observacion: obsVal }
             : { salida_fecha: timestamp, salida_observacion: obsVal };
 
-          const { error } = await supabase
+          const { error } = await backend
               .from('reserva_escenario')
               .update(updateData)
               .eq('id', scanResult.id);

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   User, Calendar, Shield, MapPin, Phone, Mail, 
   ArrowLeft, QrCode, Printer, ShieldCheck, Star, Award,
@@ -40,7 +40,7 @@ export default function CoachProfile() {
     async function fetchCoach() {
       try {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('perfiles')
           .select('*')
           .eq('id', id)

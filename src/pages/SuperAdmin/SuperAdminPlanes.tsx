@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Plus, Edit2, CheckCircle2, XCircle, CreditCard, Users, ShieldAlert, Award, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
@@ -85,7 +85,7 @@ export default function SuperAdminPlanes() {
   async function fetchPlanes(silent = false) {
     try {
       if (!silent) setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('planes_suscripcion')
         .select('*')
         .order('precio', { ascending: true });
@@ -156,7 +156,7 @@ export default function SuperAdminPlanes() {
       isDanger: !nuevoEstado,
       onConfirm: async () => {
         try {
-          const { error } = await supabase
+          const { error } = await backend
             .from('planes_suscripcion')
             .update({ estado: nuevoEstado })
             .eq('id', plan.id);
@@ -184,7 +184,7 @@ export default function SuperAdminPlanes() {
       onConfirm: async () => {
         try {
           // 1. Desvincular los clubes que tengan asignado este plan
-          const { error: updateClubsError } = await supabase
+          const { error: updateClubsError } = await backend
             .from('clubes')
             .update({ plan_id: null })
             .eq('plan_id', plan.id);
@@ -195,7 +195,7 @@ export default function SuperAdminPlanes() {
           }
 
           // 2. Eliminar el plan
-          const { error } = await supabase
+          const { error } = await backend
             .from('planes_suscripcion')
             .delete()
             .eq('id', plan.id);
@@ -237,10 +237,10 @@ export default function SuperAdminPlanes() {
          comision: parseFloat(formData.comision) || 0
       };
 
-      console.log('Enviando payload a Supabase:', payload);
+      console.log('Enviando payload a backend:', payload);
 
       if (editingPlan) {
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('planes_suscripcion')
           .update(payload)
           .eq('id', editingPlan.id)
@@ -249,7 +249,7 @@ export default function SuperAdminPlanes() {
         if (error) throw error;
         console.log('Respuesta de actualización:', data);
       } else {
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('planes_suscripcion')
           .insert(payload)
           .select();

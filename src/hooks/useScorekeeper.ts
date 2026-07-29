@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import { backend } from '../lib/backendClient';
 
 export function useScorekeeper(matchId: string) {
   const [match, setMatch] = useState<any>(null);
@@ -24,7 +24,7 @@ export function useScorekeeper(matchId: string) {
     if (isInitial) setLoading(true);
     try {
       // Fetch match details
-      let { data: matchData, error: matchError } = await supabase
+      let { data: matchData, error: matchError } = await backend
         .from('juegos_amistosos')
         .select('*')
         .eq('id', matchId)
@@ -35,7 +35,7 @@ export function useScorekeeper(matchId: string) {
 
       // Fetch players for both teams
       if (isInitial || teamAPlayers.length === 0) {
-        const { data: players, error: errPlayers } = await supabase
+        const { data: players, error: errPlayers } = await backend
           .from('juegos_jugadores')
           .select('*')
           .eq('juego_id', matchId)
@@ -48,7 +48,7 @@ export function useScorekeeper(matchId: string) {
       }
 
       // Fetch events for this match
-      const { data: eventData, error: eventError } = await supabase
+      const { data: eventData, error: eventError } = await backend
         .from('juegos_eventos')
         .select('*')
         .eq('juego_id', matchId)
@@ -127,7 +127,7 @@ export function useScorekeeper(matchId: string) {
   useEffect(() => {
     if (!matchId) return;
 
-    const channel = supabase
+    const channel = backend
       .channel(`live_match_${matchId}`)
       .on(
         'postgres_changes',
@@ -169,14 +169,14 @@ export function useScorekeeper(matchId: string) {
     }, 10000);
 
     return () => {
-      supabase.removeChannel(channel);
+      backend.removeChannel(channel);
       clearInterval(pollInterval);
     };
   }, [matchId, fetchMatchData]);
 
   const addEvent = async (eventData: any) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('juegos_eventos')
         .insert([{
           juego_id: matchId,
@@ -195,7 +195,7 @@ export function useScorekeeper(matchId: string) {
         const newScoreA = eventData.equipo === 'LOCAL' ? scoreA + eventData.puntos : scoreA;
         const newScoreB = eventData.equipo === 'VISITANTE' ? scoreB + eventData.puntos : scoreB;
         
-        await supabase
+        await backend
           .from('juegos_amistosos')
           .update({ score_local: newScoreA, score_visitante: newScoreB })
           .eq('id', matchId);
@@ -210,7 +210,7 @@ export function useScorekeeper(matchId: string) {
 
   const deleteEvent = async (eventId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('juegos_eventos')
         .delete()
         .eq('id', eventId);
@@ -230,7 +230,7 @@ export function useScorekeeper(matchId: string) {
         }
       });
       
-      await supabase
+      await backend
         .from('juegos_amistosos')
         .update({ score_local: sa, score_visitante: sb })
         .eq('id', matchId);

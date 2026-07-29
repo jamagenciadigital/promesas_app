@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { backend } from './backendClient';
 
 export const generateCarteraForAthlete = async (athlete: {
   id: string;
@@ -10,8 +10,8 @@ export const generateCarteraForAthlete = async (athlete: {
 }) => {
   try {
     // 1. Obtener datos del club y planes
-    const { data: club } = await supabase.from('clubes').select('*').eq('id', athlete.club_id).single();
-    const { data: planes } = await supabase.from('planes_club').select('*').eq('club_id', athlete.club_id);
+    const { data: club } = await backend.from('clubes').select('*').eq('id', athlete.club_id).single();
+    const { data: planes } = await backend.from('planes_club').select('*').eq('club_id', athlete.club_id);
 
     if (!club || !planes) return;
 
@@ -74,7 +74,7 @@ export const generateCarteraForAthlete = async (athlete: {
     }
 
     if (cobros.length > 0) {
-      const { error } = await supabase.from('cartera').insert(cobros);
+      const { error } = await backend.from('cartera').insert(cobros);
       if (error) throw error;
     }
   } catch (err) {
@@ -95,7 +95,7 @@ export const approveAthleteDocuments = async (athlete: {
     // GENERAR CARTERA PRIMERO antes de activar (para evitar quedar activo sin cobros si falla)
     await generateCarteraForAthlete(athlete);
 
-    const { error } = await supabase
+    const { error } = await backend
       .from('deportistas')
       .update({ 
         estado: 'activo',
@@ -108,7 +108,7 @@ export const approveAthleteDocuments = async (athlete: {
 
     // Notificar al padre/tutor
     try {
-      const { data: padre } = await supabase
+      const { data: padre } = await backend
         .from('perfiles')
         .select('id')
         .eq('deportista_id', athlete.id)
@@ -117,7 +117,7 @@ export const approveAthleteDocuments = async (athlete: {
 
       if (padre) {
         const nombreMostrar = athlete.nombre_completo || 'deportista';
-        await supabase.from('notificaciones').insert({
+        await backend.from('notificaciones').insert({
           user_id: padre.id,
           titulo: 'Documentación Aprobada ✅',
           mensaje: `Los documentos de ${nombreMostrar} han sido validados. El deportista ya se encuentra activo.`,
@@ -139,7 +139,7 @@ export const rejectAthleteDocuments = async (
   reason: string
 ) => {
   try {
-    const { error } = await supabase
+    const { error } = await backend
       .from('deportistas')
       .update({ 
         estado: 'rechazado',
@@ -151,7 +151,7 @@ export const rejectAthleteDocuments = async (
 
     // Notificar al padre/tutor
     try {
-      const { data: padre } = await supabase
+      const { data: padre } = await backend
         .from('perfiles')
         .select('id')
         .eq('deportista_id', athleteId)
@@ -159,7 +159,7 @@ export const rejectAthleteDocuments = async (
         .maybeSingle();
 
       if (padre) {
-        await supabase.from('notificaciones').insert({
+        await backend.from('notificaciones').insert({
           user_id: padre.id,
           titulo: 'Documentación Rechazada ❌',
           mensaje: `Los documentos de ${athleteName} han sido rechazados. Motivo: ${reason}. Por favor sube los documentos corregidos.`,

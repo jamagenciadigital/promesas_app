@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   User, Calendar, Shield, MapPin, Phone, Mail, 
   Heart, Baby, FileText, Download, Printer, ArrowLeft,
@@ -49,7 +49,7 @@ export default function PlayerProfile() {
       const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id || '');
       const looksLikeUUID = (id || '').length > 20 && (id || '').includes('-');
       
-      let query = supabase
+      let query = backend
         .from('deportistas')
         .select(`
           *,

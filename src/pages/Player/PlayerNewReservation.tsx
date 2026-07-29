@@ -8,7 +8,7 @@ import {
   CalendarDays, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon,
   ArrowLeft, X, User, Lock
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { FileUpload } from '../../components/ui/FileUpload';
@@ -79,7 +79,7 @@ export default function PlayerNewReservation() {
     try {
       setLoading(true);
       // 1. Obtener Deportista
-      const { data: pData, error: pError } = await supabase
+      const { data: pData, error: pError } = await backend
         .from('deportistas')
         .select('*')
         .eq('id', profile?.deportista_id)
@@ -99,7 +99,7 @@ export default function PlayerNewReservation() {
 
       // 2. Obtener Equipo y Club
       if (pData.equipo_id) {
-        const { data: tData, error: tError } = await supabase
+        const { data: tData, error: tError } = await backend
           .from('equipos')
           .select('*, club:club_id(*, deporte:deporte_id(nombre))')
           .eq('id', pData.equipo_id)
@@ -112,7 +112,7 @@ export default function PlayerNewReservation() {
         
         // 3. Obtener Escenarios del Deporte
         if (sportName) {
-            const { data: escData, error: escError } = await supabase
+            const { data: escData, error: escError } = await backend
               .from('escenarios')
               .select('*')
               .eq('permite_deportistas', true)
@@ -123,7 +123,7 @@ export default function PlayerNewReservation() {
             }
         } else {
             // Si no tiene deporte configurado el club o equipo, traer todos o configurar fallback
-            const { data: escData } = await supabase
+            const { data: escData } = await backend
               .from('escenarios')
               .select('*')
               .eq('permite_deportistas', true);
@@ -131,7 +131,7 @@ export default function PlayerNewReservation() {
         }
       } else {
           // Sin equipo vinculado temporalmente, permitimos ver todos los escenarios
-          const { data: escData } = await supabase
+          const { data: escData } = await backend
             .from('escenarios')
             .select('*')
             .eq('permite_deportistas', true);
@@ -147,7 +147,7 @@ export default function PlayerNewReservation() {
 
   const fetchHorariosEscenario = async (escenario_id: string) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('escenario_horarios')
         .select('*')
         .eq('escenario_id', escenario_id);
@@ -174,7 +174,7 @@ export default function PlayerNewReservation() {
     end.setDate(end.getDate() + 7);
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('reserva_escenario')
         .select('*')
         .eq('escenario_id', selectedEscenario.id)
@@ -247,7 +247,7 @@ export default function PlayerNewReservation() {
         };
       });
 
-      const { error } = await supabase.from('reserva_escenario').insert(reservationsToInsert);
+      const { error } = await backend.from('reserva_escenario').insert(reservationsToInsert);
       if (error) throw error;
       
       setStep(4);

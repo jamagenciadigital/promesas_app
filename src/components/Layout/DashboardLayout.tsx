@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Building2, ChevronLeft, X, Shield } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { ClubTheme } from '../../types';
 
 const DEFAULT_THEME_COLORS = {
@@ -55,7 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         let base: ClubTheme = {};
 
         if (clubId) {
-          const { data } = await supabase
+          const { data } = await backend
             .from('clubes')
             .select('theme')
             .eq('id', clubId)
@@ -64,7 +64,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             base = data.theme as ClubTheme;
           }
         } else {
-          const { data } = await supabase
+          const { data } = await backend
             .from('configuracion_sistema')
             .select('theme')
             .limit(1)
@@ -76,7 +76,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         // Per-user theme overrides everything
         if (profile?.id) {
-          const { data: per } = await supabase
+          const { data: per } = await backend
             .from('perfiles')
             .select('theme')
             .eq('id', profile.id)

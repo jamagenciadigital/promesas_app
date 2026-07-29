@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { PQRS, TipoPQRS, EstadoPQRS } from '../../types';
 import PQRSList from '../../components/PQRS/PQRSList';
 import PQRSDetail from '../../components/PQRS/PQRSDetail';
@@ -37,7 +37,7 @@ export default function EscenarioPQRS() {
 
   const getEscenarioIds = async () => {
     if (!profile || (profile.rol !== 'admin_escenario' && profile.rol !== 'escenario_deportivo')) return [];
-    const { data } = await supabase.from('escenarios').select('id')
+    const { data } = await backend.from('escenarios').select('id')
       .or(`administrador_id.eq.${profile.id},gestor_id.eq.${profile.id}`);
     return (data || []).map(e => e.id);
   };
@@ -46,7 +46,7 @@ export default function EscenarioPQRS() {
     const ids = await getEscenarioIds();
     if (ids.length === 0) return;
 
-    const { data } = await supabase
+    const { data } = await backend
       .from('pqrs')
       .select('tipo, estado')
       .eq('destino_tipo', 'escenario')

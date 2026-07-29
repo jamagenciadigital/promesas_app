@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { ClubTheme } from '../../types';
 import { Palette, RefreshCw, Save, Undo2, Layout, Sparkles, LogIn, MousePointerClick } from 'lucide-react';
 
@@ -81,7 +81,7 @@ export default function SystemThemeTab() {
   useEffect(() => {
     async function fetchTheme() {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('configuracion_sistema')
           .select('theme')
           .limit(1)
@@ -134,7 +134,7 @@ export default function SystemThemeTab() {
     setError(null);
     setSuccessMsg(null);
     try {
-      const { data: existing } = await supabase
+      const { data: existing } = await backend
         .from('configuracion_sistema')
         .select('id')
         .limit(1)
@@ -144,7 +144,7 @@ export default function SystemThemeTab() {
         throw new Error('No se encontró la configuración del sistema.');
       }
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('configuracion_sistema')
         .update({ theme })
         .eq('id', existing.id);

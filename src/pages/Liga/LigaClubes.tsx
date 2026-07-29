@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -97,15 +97,15 @@ export default function LigaClubes() {
   const fetchGlobalStats = async (deporteId: string, clubIds: string[]): Promise<GlobalStats> => {
     const [{ count: jugadores }, { count: equipos }, { count: entrenadores }, { count: escenarios }] = await Promise.all([
       clubIds.length > 0
-        ? supabase.from('deportistas').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
+        ? backend.from('deportistas').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
         : { count: 0 },
       clubIds.length > 0
-        ? supabase.from('equipos').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
+        ? backend.from('equipos').select('*', { count: 'exact', head: true }).in('club_id', clubIds)
         : { count: 0 },
       clubIds.length > 0
-        ? supabase.from('perfiles').select('*', { count: 'exact', head: true }).in('club_id', clubIds).eq('rol', 'entrenador')
+        ? backend.from('perfiles').select('*', { count: 'exact', head: true }).in('club_id', clubIds).eq('rol', 'entrenador')
         : { count: 0 },
-      supabase.from('escenarios').select('*', { count: 'exact', head: true }).eq('deporte_id', deporteId),
+      backend.from('escenarios').select('*', { count: 'exact', head: true }).eq('deporte_id', deporteId),
     ]);
 
     return {
@@ -122,7 +122,7 @@ export default function LigaClubes() {
       setLoading(true);
       setError(null);
 
-      const { data: ligaData } = await supabase
+      const { data: ligaData } = await backend
         .from('ligas')
         .select('nombre, deporte_id, deportes(nombre)')
         .eq('id', profile!.liga_id)
@@ -132,7 +132,7 @@ export default function LigaClubes() {
       const deporteNombre = (ligaData as any).deportes?.nombre;
       setLiga({ nombre: ligaData.nombre, deporte_id: ligaData.deporte_id, deportes: { nombre: deporteNombre } });
 
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('clubes')
         .select('id, nombre, pais, ciudad, direccion, email_corporativo, telefono, website, estado, deporte_id, reconocimiento_deportivo_url, documento_representante_url, deportes(nombre)')
         .eq('deporte_id', ligaData.deporte_id)
@@ -158,7 +158,7 @@ export default function LigaClubes() {
     if (!form.nombre.trim() || !liga?.deporte_id) return;
 
     try {
-      const { error } = await supabase.from('clubes').insert([{
+      const { error } = await backend.from('clubes').insert([{
         nombre: form.nombre.trim(),
         deporte_id: liga.deporte_id,
         pais: form.pais.trim() || null,
@@ -203,7 +203,7 @@ export default function LigaClubes() {
     if (!editForm.nombre.trim() || !editingClubId) return;
 
     try {
-      const { error } = await supabase.from('clubes').update({
+      const { error } = await backend.from('clubes').update({
         nombre: editForm.nombre.trim(),
         pais: editForm.pais.trim() || null,
         ciudad: editForm.ciudad.trim() || null,
@@ -235,15 +235,15 @@ export default function LigaClubes() {
         : undefined;
 
       const [{ count: jugadores }, { count: equipos }, { count: entrenadores }, { data: clubProfiles }] = await Promise.all([
-        supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
-        supabase.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
-        supabase.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', club.id).eq('rol', 'entrenador'),
-        supabase.from('perfiles').select('id').eq('club_id', club.id),
+        backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
+        backend.from('equipos').select('*', { count: 'exact', head: true }).eq('club_id', club.id),
+        backend.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', club.id).eq('rol', 'entrenador'),
+        backend.from('perfiles').select('id').eq('club_id', club.id),
       ]);
 
       const profileIds = (clubProfiles || []).map(p => p.id);
       const { count: reservas } = profileIds.length > 0
-        ? await supabase.from('reserva_escenario').select('*', { count: 'exact', head: true }).in('cliente_id', profileIds).eq('estado', 'confirmada')
+        ? await backend.from('reserva_escenario').select('*', { count: 'exact', head: true }).in('cliente_id', profileIds).eq('estado', 'confirmada')
         : { count: 0 };
 
       setDetailClub({

@@ -5,7 +5,7 @@ import {
   Plus, Edit2, Trash2, UserPlus, MapPin, Clock, BarChart3,
   DollarSign, Wallet, Trophy, Activity
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
@@ -68,17 +68,17 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
   }, [user, activeClubId]);
 
   const fetchProfiles = async () => {
-    const { data } = await supabase.from('perfiles').select('id, nombre, email, rol').order('nombre');
+    const { data } = await backend.from('perfiles').select('id, nombre, email, rol').order('nombre');
     setProfiles(data || []);
   };
 
   const fetchVenues = async () => {
-    const { data } = await supabase.from('escenarios').select('*');
+    const { data } = await backend.from('escenarios').select('*');
     setVenues(data || []);
   };
 
   const fetchAssignments = async () => {
-    const { data } = await supabase
+    const { data } = await backend
       .from('escenario_usuarios')
       .select('*, perfiles(nombre, email), escenarios(nombre)');
     setAssignments(data || []);
@@ -86,7 +86,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
 
   const handleAssign = async () => {
     if (!assignData.scenarioId || !assignData.userId) return;
-    const { error } = await supabase.from('escenario_usuarios').insert([{
+    const { error } = await backend.from('escenario_usuarios').insert([{
       escenario_id: assignData.scenarioId,
       usuario_id: assignData.userId,
       rol_asignado: assignData.role
@@ -105,7 +105,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
     setLoading(true);
     try {
       // 1. Usuarios Únicos (Histórico completo para validar datos)
-      const { data: resData } = await supabase
+      const { data: resData } = await backend
         .from('reserva_escenario')
         .select('tipo_reserva, deportista_id, equipo_id, estado, escenario_id, monto_total')
         .eq('estado', 'confirmada');
@@ -118,7 +118,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
         const teamIds = [...new Set(resData.filter(r => r.tipo_reserva === 'equipo' && r.equipo_id).map(r => r.equipo_id))];
         
         if (teamIds.length > 0) {
-          const { data: teamPlayers } = await supabase
+          const { data: teamPlayers } = await backend
             .from('deportistas')
             .select('id')
             .in('equipo_id', teamIds);
@@ -133,40 +133,40 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
       }
 
       // 2. Clase (planificaciones), Entrenamiento & Evento (agenda_deportiva)
-      const { count: claseCount } = await supabase
+      const { count: claseCount } = await backend
         .from('planificaciones')
         .select('*', { count: 'exact', head: true });
 
-      const { count: entrenamientoCount } = await supabase
+      const { count: entrenamientoCount } = await backend
         .from('agenda_deportiva')
         .select('*', { count: 'exact', head: true })
         .eq('tipo', 'entrenamiento');
 
-      const { count: eventoCount } = await supabase
+      const { count: eventoCount } = await backend
         .from('agenda_deportiva')
         .select('*', { count: 'exact', head: true })
         .eq('tipo', 'evento');
 
       // 3. Ligas, Clubes, Deportistas
-      const { count: ligasCount } = await supabase
+      const { count: ligasCount } = await backend
         .from('ligas')
         .select('*', { count: 'exact', head: true });
 
-      const { count: clubesCount } = await supabase
+      const { count: clubesCount } = await backend
         .from('clubes')
         .select('*', { count: 'exact', head: true });
 
-      const { count: deportistasCount } = await supabase
+      const { count: deportistasCount } = await backend
         .from('deportistas')
         .select('*', { count: 'exact', head: true });
 
       // 4. Entrenadores y Padres (perfiles por rol)
-      const { count: entrenadoresCount } = await supabase
+      const { count: entrenadoresCount } = await backend
         .from('perfiles')
         .select('*', { count: 'exact', head: true })
         .eq('rol', 'entrenador');
 
-      const { count: padresCount } = await supabase
+      const { count: padresCount } = await backend
         .from('perfiles')
         .select('*', { count: 'exact', head: true })
         .eq('rol', 'padre');
@@ -184,7 +184,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
       }));
 
       // 2. PQRS Metrics
-      const { data: pqrsData } = await supabase
+      const { data: pqrsData } = await backend
         .from('pqrs')
         .select('*')
         .eq('destino_tipo', 'escenario');
@@ -194,7 +194,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
       }
 
       // 3. Maintenance & Restrictions
-      const { data: escData } = await supabase
+      const { data: escData } = await backend
         .from('escenarios')
         .select('id, nombre, estado');
       
@@ -205,7 +205,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
         // 4. Per-Venue Stats (Basado en las sedes encontradas)
         const venueStatsList = await Promise.all(escData.map(async (v: any) => {
           const venueRes = resData?.filter(r => r.escenario_id === v.id) || [];
-          const { data: venuePqrs } = await supabase.from('pqrs').select('id, estado').eq('escenario_id', v.id);
+          const { data: venuePqrs } = await backend.from('pqrs').select('id, estado').eq('escenario_id', v.id);
           
           return {
             id: v.id,
@@ -232,7 +232,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
   };
 
   const fetchPqrs = async () => {
-    const { data } = await supabase
+    const { data } = await backend
       .from('pqrs')
       .select('*, escenarios(nombre)')
       .eq('destino_tipo', 'escenario')
@@ -246,7 +246,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
 
   const handleRespondPqrs = async (id: string, response: string) => {
     if (!user?.id) return;
-    const { error } = await supabase
+    const { error } = await backend
       .from('pqrs')
       .update({ 
         respuesta: response, 
@@ -547,7 +547,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
                       <button 
                         onClick={async () => {
                           if (window.confirm('¿Eliminar asignación?')) {
-                            await supabase.from('escenario_usuarios').delete().eq('id', as.id);
+                            await backend.from('escenario_usuarios').delete().eq('id', as.id);
                             fetchAssignments();
                           }
                         }}

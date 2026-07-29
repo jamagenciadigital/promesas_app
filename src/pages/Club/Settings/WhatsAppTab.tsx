@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
@@ -24,7 +24,7 @@ export default function WhatsAppTab() {
       if (!profile?.club_id) return;
       
       try {
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('clubes')
           .select('whatsapp_notif_bienvenida, whatsapp_notif_cargos, whatsapp_notif_recordatorios')
           .eq('id', profile.club_id)
@@ -66,7 +66,7 @@ export default function WhatsAppTab() {
     setSuccessMsg(null);
 
     try {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('clubes')
         .update({
           whatsapp_notif_bienvenida: formData.whatsapp_notif_bienvenida,

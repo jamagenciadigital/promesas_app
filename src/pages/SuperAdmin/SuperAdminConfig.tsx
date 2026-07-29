@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Save, Mail, AlertCircle, Key, FileText } from 'lucide-react';
 
 export default function SuperAdminConfig() {
@@ -25,7 +25,7 @@ export default function SuperAdminConfig() {
   const loadConfig = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('configuracion_sistema')
         .select('*')
         .limit(1)
@@ -56,7 +56,7 @@ export default function SuperAdminConfig() {
       setSaving(true);
       if (configId) {
         // Update existing
-        const { error } = await supabase
+        const { error } = await backend
           .from('configuracion_sistema')
           .update({
             resend_api_key: config.resend_api_key,
@@ -74,7 +74,7 @@ export default function SuperAdminConfig() {
         setTimeout(() => setSuccessMsg(null), 3000);
       } else {
         // Insert new
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('configuracion_sistema')
           .insert([{
             resend_api_key: config.resend_api_key,

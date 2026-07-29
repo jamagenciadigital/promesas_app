@@ -456,6 +456,8 @@ async function executeQuery(table: string, method: string, args: any[], filters:
   let limitClause = '';
   let single = false;
   let countType: string | null = null;
+  let onConflict: string[] = ['id'];
+  let ignoreDuplicates = false;
 
   for (const filter of filters) {
     const { type, args: filterArgs } = filter;
@@ -574,6 +576,11 @@ async function executeQuery(table: string, method: string, args: any[], filters:
       single = true;
     } else if (type === 'count') {
       countType = filterArgs[0] || 'exact';
+    } else if (type === 'onConflict') {
+      const [val] = filterArgs;
+      onConflict = String(val || 'id').split(',').map(col => col.trim()).filter(Boolean);
+    } else if (type === 'ignoreDuplicates') {
+      ignoreDuplicates = true;
     }
   }
 
@@ -621,6 +628,56 @@ async function executeQuery(table: string, method: string, args: any[], filters:
     }
     
     queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')} RETURNING *`;
+  }
+  else if (method === 'upsert') {
+    const data = args[0];
+    const dataRows = Array.isArray(data) ? data : [data];
+    if (dataRows.length === 0) {
+      return { data: [], count: 0 };
+    }
+
+    if (colTypes['id'] === 'uuid') {
+      const crypto = require('crypto');
+      for (const row of dataRows) {
+        if (row['id'] === undefined || row['id'] === null) {
+          row['id'] = crypto.randomUUID();
+        }
+      }
+    }
+
+    const cols = Object.keys(dataRows[0]).filter(c => c in colTypes);
+    const conflictCols = onConflict.filter(c => cols.includes(c) && c in colTypes);
+    if (conflictCols.length === 0) {
+      throw new Error(`No valid conflict columns for upsert on ${table}`);
+    }
+
+    const colStrings = cols.map(c => `"${c}"`).join(', ');
+    const valueStrings: string[] = [];
+    for (const row of dataRows) {
+      const rowVals: string[] = [];
+      for (const col of cols) {
+        let val = row[col];
+        const isJsonCol = colTypes[col] === 'json' || colTypes[col] === 'jsonb';
+        if (isJsonCol) {
+          rowVals.push(addParam(val === null ? null : JSON.stringify(val)));
+        } else if (Array.isArray(val)) {
+          rowVals.push(addParam(val));
+        } else if (val && typeof val === 'object' && !(val instanceof Date)) {
+          rowVals.push(addParam(JSON.stringify(val)));
+        } else {
+          rowVals.push(addParam(val));
+        }
+      }
+      valueStrings.push(`(${rowVals.join(', ')})`);
+    }
+
+    const conflictTarget = conflictCols.map(c => `"${c}"`).join(', ');
+    const updateCols = cols.filter(c => !conflictCols.includes(c));
+    const conflictAction = ignoreDuplicates || updateCols.length === 0
+      ? 'DO NOTHING'
+      : `DO UPDATE SET ${updateCols.map(c => `"${c}" = EXCLUDED."${c}"`).join(', ')}`;
+
+    queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')} ON CONFLICT (${conflictTarget}) ${conflictAction} RETURNING *`;
   }
    else if (method === 'update') {
     const data = args[0];
@@ -1146,11 +1203,12 @@ app.post('/rest/v1/rpc/:functionName', async (req, res) => {
 app.all('/rest/v1/:table', async (req, res) => {
   const { table } = req.params;
   const method = req.method.toLowerCase();
+  const preferHeader = req.headers['prefer'] || '';
   
   const actionMap: Record<string, string> = {
     get: 'select',
     head: 'select',
-    post: 'insert',
+    post: String(preferHeader).includes('resolution=') ? 'upsert' : 'insert',
     patch: 'update',
     delete: 'delete'
   };
@@ -1196,6 +1254,11 @@ app.all('/rest/v1/:table', async (req, res) => {
     
     if (key === 'limit') {
       filters.push({ type: 'limit', args: [parseInt(valStr)] });
+      continue;
+    }
+
+    if (key === 'on_conflict') {
+      filters.push({ type: 'onConflict', args: [valStr] });
       continue;
     }
 
@@ -1268,15 +1331,18 @@ app.all('/rest/v1/:table', async (req, res) => {
     filters.push({ type: 'single', args: [] });
   }
 
-  const preferHeader = req.headers['prefer'] || '';
   if (String(preferHeader).includes('count=')) {
     const countType = String(preferHeader).includes('count=exact') ? 'exact' : 'planned';
     filters.push({ type: 'count', args: [countType] });
   }
 
+  if (String(preferHeader).includes('resolution=ignore-duplicates')) {
+    filters.push({ type: 'ignoreDuplicates', args: [] });
+  }
+
   try {
     let bodyArgs: any[] = [];
-    if (action === 'insert' || action === 'update') {
+    if (action === 'insert' || action === 'update' || action === 'upsert') {
       bodyArgs = [req.body];
     } else {
       bodyArgs = selectArgs;

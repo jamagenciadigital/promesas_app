@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { apiUrl, backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../../components/ui/Button';
 import { Mail, CheckCircle2, Edit3, Eye, Key, ToggleLeft, Server, Bold, Italic, Underline, List, ListOrdered, Link2, Code } from 'lucide-react';
@@ -138,7 +138,7 @@ export default function NotificacionesTab() {
     if (!profile?.club_id) return;
     try {
       setLoadingConfig(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('clubes')
         .select('resend_api_key, resend_from_email, template_id_registro, template_id_recuperacion, template_id_notificaciones, activar_correos')
         .eq('id', profile.club_id)
@@ -171,7 +171,7 @@ export default function NotificacionesTab() {
     setSuccessMsg(null);
 
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('clubes')
         .update({
           resend_api_key: emailConfig.resend_api_key || null,
@@ -197,7 +197,7 @@ export default function NotificacionesTab() {
     if (!profile?.club_id) return;
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('plantillas_correo')
         .select('*')
         .eq('club_id', profile.club_id);
@@ -245,14 +245,14 @@ export default function NotificacionesTab() {
       };
 
       if (existing) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('plantillas_correo')
           .update({ asunto: editForm.asunto, cuerpo: editForm.cuerpo, updated_at: new Date().toISOString() })
           .eq('id', existing.id);
 
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { error } = await backend
           .from('plantillas_correo')
           .insert(payload);
 
@@ -272,7 +272,7 @@ export default function NotificacionesTab() {
   const toggleActivo = async (tipo: TipoNotificacionCorreo, plantilla?: PlantillaCorreo) => {
     try {
       if (plantilla) {
-        const { error } = await supabase
+        const { error } = await backend
           .from('plantillas_correo')
           .update({ activo: !plantilla.activo, updated_at: new Date().toISOString() })
           .eq('id', plantilla.id);
@@ -287,7 +287,7 @@ export default function NotificacionesTab() {
           cuerpo: def.cuerpo,
           activo: false
         };
-        const { error } = await supabase
+        const { error } = await backend
           .from('plantillas_correo')
           .insert(payload);
 
@@ -306,7 +306,7 @@ export default function NotificacionesTab() {
     setSuccessMsg(null);
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+      const res = await fetch(`${apiUrl}/api/notifications/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

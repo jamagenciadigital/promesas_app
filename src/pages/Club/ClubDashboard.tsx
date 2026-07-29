@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
@@ -70,12 +70,12 @@ export default function ClubDashboard() {
       setLoading(true);
       
       const [teamsData, playersData, coachesData, walletData, clubInfo, clubPlansData] = await Promise.all([
-        supabase.from('equipos').select('id', { count: 'exact' }).eq('club_id', activeClubId),
-        supabase.from('deportistas').select('id', { count: 'exact' }).eq('club_id', activeClubId),
-        supabase.from('perfiles').select('id', { count: 'exact' }).eq('club_id', activeClubId).eq('rol', 'entrenador'),
-        supabase.from('cartera').select('monto, estado').eq('club_id', activeClubId),
-        supabase.from('clubes').select('*, plan:planes_suscripcion(*)').eq('id', activeClubId).single(),
-        supabase.from('planes_club').select('id', { count: 'exact' }).eq('club_id', activeClubId)
+        backend.from('equipos').select('id', { count: 'exact' }).eq('club_id', activeClubId),
+        backend.from('deportistas').select('id', { count: 'exact' }).eq('club_id', activeClubId),
+        backend.from('perfiles').select('id', { count: 'exact' }).eq('club_id', activeClubId).eq('rol', 'entrenador'),
+        backend.from('cartera').select('monto, estado').eq('club_id', activeClubId),
+        backend.from('clubes').select('*, plan:planes_suscripcion(*)').eq('id', activeClubId).single(),
+        backend.from('planes_club').select('id', { count: 'exact' }).eq('club_id', activeClubId)
       ]);
 
       if (clubInfo.data?.plan) {
@@ -101,7 +101,7 @@ export default function ClubDashboard() {
         memberPlans: clubPlansData.count || 0
       });
 
-      let { data, error } = await supabase
+      let { data, error } = await backend
         .from('equipos')
         .select(`
           *,
@@ -114,7 +114,7 @@ export default function ClubDashboard() {
 
       if (error) {
         console.warn("Error with full joins, retrying simple query:", error);
-        const { data: simpleData, error: simpleError } = await supabase
+        const { data: simpleData, error: simpleError } = await backend
           .from('equipos')
           .select('*')
           .eq('club_id', activeClubId)

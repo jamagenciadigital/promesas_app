@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useScorekeeper } from '../../../../hooks/useScorekeeper';
-import { supabase } from '../../../../lib/supabase';
+import { backend } from '../../../../lib/backendClient';
 import { Play, Pause, RotateCcw, Shield, Activity, Monitor, Users, Clock, AlertCircle, X, Trash2, Target, FileText } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
 
@@ -125,7 +125,7 @@ export default function BasketballScorekeeper() {
 
   const syncMatchState = async () => {
     if (!matchId || !match) return;
-    await supabase.from('juegos_amistosos').update({ 
+    await backend.from('juegos_amistosos').update({ 
       score_local: scoreA, score_visitante: scoreB,
       tiempo_restante: formatTime(timeLeftRef.current),
       timer_running: isRunning,
@@ -164,7 +164,7 @@ export default function BasketballScorekeeper() {
       if (period >= 4 && scoreA !== scoreB) {
           const winner = scoreA > scoreB ? match.nombre_local : match.nombre_visitante;
           if (window.confirm(`Finalizar partido? Ganador: ${winner}`)) {
-            await supabase.from('juegos_amistosos').update({ estado: 'Played' }).eq('id', matchId);
+            await backend.from('juegos_amistosos').update({ estado: 'Played' }).eq('id', matchId);
             navigate(profile?.rol === 'entrenador' ? '/coach/games' : '/club/games');
             return;
           }

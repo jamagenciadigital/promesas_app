@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { 
@@ -56,7 +56,7 @@ export default function RegisterParent() {
       setError(null);
       
       // 1. Validar equipo
-      const { data: team, error: teamError } = await supabase
+      const { data: team, error: teamError } = await backend
         .from('equipos')
         .select(`
           *, 
@@ -70,7 +70,7 @@ export default function RegisterParent() {
       setTeamInfo(team);
 
       // 2. Cargar deportistas del equipo
-      const { data: playersData, error: playersError } = await supabase
+      const { data: playersData, error: playersError } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, numero_documento')
         .eq('equipo_id', teamInfo.id);
@@ -102,7 +102,7 @@ export default function RegisterParent() {
 
     try {
       // 1. Crear usuario en Auth (el backend crea el perfil y actualiza tutor del deportista)
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      const { data: authData, error: authError } = await backend.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
@@ -125,9 +125,9 @@ export default function RegisterParent() {
       console.error('Full registration error:', err);
       let errorMessage = err.message || "Error al crear la cuenta.";
       
-      // Manejo amigable del límite de correos de Supabase
+      // Manejo amigable del límite de correos de backend
       if (err.code === 'over_email_send_rate_limit') {
-        errorMessage = "Has excedido el límite de envíos de correo de prueba (Supabase limita a 3 por hora). Por favor, intenta en 1 hora o desactiva 'Confirm Email' en tu consola de Supabase.";
+        errorMessage = "Has excedido el límite de envíos de correo de prueba (backend limita a 3 por hora). Por favor, intenta en 1 hora o desactiva 'Confirm Email' en tu consola de backend.";
       }
 
       const errorDetails = err.details ? ` (${err.details})` : "";

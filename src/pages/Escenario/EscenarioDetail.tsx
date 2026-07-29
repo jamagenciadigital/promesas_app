@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import {
   ChevronLeft, MapPin, Building2, Settings, Calendar, Clock,
   Box, AlertTriangle, Mail, Phone,
@@ -61,7 +61,7 @@ export default function EscenarioDetail() {
     if (!id) return;
     try {
       setLoading(true);
-      const { data } = await supabase
+      const { data } = await backend
         .from('escenarios')
         .select('*, gestor:perfiles!escenarios_gestor_id_fkey(nombre, email)')
         .eq('id', id)
@@ -80,7 +80,7 @@ export default function EscenarioDetail() {
     if (!id) return;
     setIncidenciasLoading(true);
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('incidencias')
         .select('*')
         .eq('escenario_id', id)
@@ -109,7 +109,7 @@ export default function EscenarioDetail() {
     if (!id) return;
     setIncidenciaSaving(true);
     try {
-      const { error } = await supabase.from('incidencias').insert([{
+      const { error } = await backend.from('incidencias').insert([{
         escenario_id: id,
         tipo: incidenciaData.tipo,
         observaciones: incidenciaData.observaciones,

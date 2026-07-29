@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   Building2, Users, Trophy, DollarSign, Wallet, 
   UserCheck, UserPlus, Clock, Search, TrendingUp,
@@ -53,24 +53,24 @@ export default function SuperAdminDashboard() {
 
         // 1. Basic counts
         try {
-          const { count: cCount } = await supabase.from('clubes').select('id', { count: 'exact', head: true });
+          const { count: cCount } = await backend.from('clubes').select('id', { count: 'exact', head: true });
           clubesCount = cCount || 0;
           
-          const { count: pCount } = await supabase.from('perfiles').select('id', { count: 'exact', head: true });
+          const { count: pCount } = await backend.from('perfiles').select('id', { count: 'exact', head: true });
           perfilesCount = pCount || 0;
           
-          const { count: eCount } = await supabase.from('equipos').select('id', { count: 'exact', head: true });
+          const { count: eCount } = await backend.from('equipos').select('id', { count: 'exact', head: true });
           equiposCount = eCount || 0;
 
           // CONTAR JUGADORES DESDE LA TABLA DEPORTISTAS
-          const { count: dCount } = await supabase.from('deportistas').select('id', { count: 'exact', head: true });
+          const { count: dCount } = await backend.from('deportistas').select('id', { count: 'exact', head: true });
           jugadores = dCount || 0;
         } catch (e) { console.error("Error in basic counts", e); }
 
         // 2. Club Names
         let allClubesData: any[] = [];
         try {
-          const { data } = await supabase.from('clubes').select('id, nombre');
+          const { data } = await backend.from('clubes').select('id, nombre');
           allClubesData = data || [];
           allClubesData.forEach(c => {
             clubMap[c.id] = { nombre: c.nombre, pagado: 0, pendiente: 0 };
@@ -79,7 +79,7 @@ export default function SuperAdminDashboard() {
 
         // 3. Financial metrics
         try {
-          const { data: walletData, error: wError } = await supabase.from('cartera').select('club_id, monto, estado');
+          const { data: walletData, error: wError } = await backend.from('cartera').select('club_id, monto, estado');
           if (wError) console.error("DEBUG DASHBOARD - Wallet Error:", wError);
 
           walletData?.forEach(c => {
@@ -96,7 +96,7 @@ export default function SuperAdminDashboard() {
 
         // 4. Role-based counts
         try {
-          const { data: rolesData } = await supabase.from('perfiles').select('rol');
+          const { data: rolesData } = await backend.from('perfiles').select('rol');
           entrenadores = rolesData?.filter(p => p.rol === 'entrenador').length || 0;
           padres = rolesData?.filter(p => p.rol === 'padre').length || 0;
           jefatura = rolesData?.filter(p => p.rol === 'jefatura').length || 0;
@@ -106,7 +106,7 @@ export default function SuperAdminDashboard() {
         // 5. Recent Logs
         let logs: any[] = [];
         try {
-          const { data } = await supabase
+          const { data } = await backend
             .from('perfiles')
             .select('*, club:clubes(nombre)')
             .order('created_at', { ascending: false })
@@ -131,7 +131,7 @@ export default function SuperAdminDashboard() {
         // 6. Calculate Detailed Commissions (Aggregated)
         let totalComisionesGlobal = 0;
         try {
-          const { data: clubsWithPlanes } = await supabase
+          const { data: clubsWithPlanes } = await backend
             .from('clubes')
             .select('id, planes_suscripcion(precio, comision)');
           
@@ -144,7 +144,7 @@ export default function SuperAdminDashboard() {
               totalComisionesGlobal += planPrecio;
 
               // Deuda por transacciones (Escenarios)
-              const { count: resCount } = await supabase
+              const { count: resCount } = await backend
                 .from('reserva_escenario')
                 .select('id', { count: 'exact', head: true })
                 .eq('equipos.club_id', club.id)
@@ -153,7 +153,7 @@ export default function SuperAdminDashboard() {
               totalComisionesGlobal += (resCount || 0) * comisionFija;
 
               // Deuda por transacciones (Cartera)
-              const { count: payCount } = await supabase
+              const { count: payCount } = await backend
                 .from('cartera')
                 .select('id', { count: 'exact', head: true })
                 .eq('club_id', club.id)

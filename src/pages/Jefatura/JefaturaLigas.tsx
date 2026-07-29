@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -77,7 +77,7 @@ export default function JefaturaLigas() {
     try {
       setLoading(true);
       setError(null);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('ligas')
         .select('*')
         .order('nombre');
@@ -92,7 +92,7 @@ export default function JefaturaLigas() {
   };
 
   const fetchDeportes = async () => {
-    const { data } = await supabase.from('deportes').select('id, nombre').order('nombre');
+    const { data } = await backend.from('deportes').select('id, nombre').order('nombre');
     setDeportes(data || []);
   };
 
@@ -101,7 +101,7 @@ export default function JefaturaLigas() {
     if (!form.nombre.trim() || !form.deporte_id) return;
 
     try {
-      const { error } = await supabase.from('ligas').insert([{
+      const { error } = await backend.from('ligas').insert([{
         nombre: form.nombre.trim(),
         deporte_id: form.deporte_id,
         presidente: form.presidente.trim() || null,
@@ -143,7 +143,7 @@ export default function JefaturaLigas() {
     if (!editForm.nombre.trim() || !editForm.deporte_id || !editingLigaId) return;
 
     try {
-      const { error } = await supabase.from('ligas').update({
+      const { error } = await backend.from('ligas').update({
         nombre: editForm.nombre.trim(),
         deporte_id: editForm.deporte_id,
         presidente: editForm.presidente.trim() || null,
@@ -170,7 +170,7 @@ export default function JefaturaLigas() {
     setDetailLiga(liga);
     setIsDetailModalOpen(true);
     setDetailTab('clubes');
-    const { data: clubes } = await supabase
+    const { data: clubes } = await backend
       .from('clubes')
       .select('id, nombre')
       .eq('deporte_id', liga.deporte_id);
@@ -186,20 +186,20 @@ export default function JefaturaLigas() {
     try {
       let data: any[] = [];
       if (tab === 'clubes') {
-        const { data: clubes } = await supabase
+        const { data: clubes } = await backend
           .from('clubes')
           .select('id, nombre, pais, ciudad, email_corporativo, telefono, estado')
           .eq('deporte_id', liga.deporte_id)
           .order('nombre');
         data = clubes || [];
       } else if (tab === 'jugadores') {
-        const { data: clubes } = await supabase
+        const { data: clubes } = await backend
           .from('clubes')
           .select('id')
           .eq('deporte_id', liga.deporte_id);
         const clubIds = (clubes || []).map(c => c.id);
         if (clubIds.length > 0) {
-          const { data: jugadores } = await supabase
+          const { data: jugadores } = await backend
             .from('deportistas')
             .select('id, nombre_completo, apellidos, numero_documento, email_deportista, celular_deportista, club_id')
             .in('club_id', clubIds)
@@ -207,13 +207,13 @@ export default function JefaturaLigas() {
           data = jugadores || [];
         }
       } else if (tab === 'entrenadores') {
-        const { data: clubes } = await supabase
+        const { data: clubes } = await backend
           .from('clubes')
           .select('id')
           .eq('deporte_id', liga.deporte_id);
         const clubIds = (clubes || []).map(c => c.id);
         if (clubIds.length > 0) {
-          const { data: entrenadores } = await supabase
+          const { data: entrenadores } = await backend
             .from('perfiles')
             .select('id, nombre, apellido, email, telefono, club_id')
             .in('club_id', clubIds)
@@ -222,13 +222,13 @@ export default function JefaturaLigas() {
           data = entrenadores || [];
         }
       } else if (tab === 'padres') {
-        const { data: clubes } = await supabase
+        const { data: clubes } = await backend
           .from('clubes')
           .select('id')
           .eq('deporte_id', liga.deporte_id);
         const clubIds = (clubes || []).map(c => c.id);
         if (clubIds.length > 0) {
-          const { data: padres } = await supabase
+          const { data: padres } = await backend
             .from('perfiles')
             .select('id, nombre, apellido, email, telefono, club_id')
             .in('club_id', clubIds)
@@ -237,7 +237,7 @@ export default function JefaturaLigas() {
           data = padres || [];
         }
       } else if (tab === 'escenarios') {
-        const { data: escenarios } = await supabase
+        const { data: escenarios } = await backend
           .from('escenarios')
           .select('id, nombre, direccion, telefono, correo')
           .eq('deporte_id', liga.deporte_id)

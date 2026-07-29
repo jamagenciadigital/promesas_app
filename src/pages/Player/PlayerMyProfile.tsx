@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   User, Calendar, Shield, MapPin, Phone, Mail, 
@@ -42,7 +42,7 @@ export default function PlayerMyProfile() {
       if (!profile?.deportista_id) return;
       try {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('deportistas')
           .select(`
             *,
@@ -54,7 +54,7 @@ export default function PlayerMyProfile() {
           .eq('id', profile.deportista_id)
           .single();
         
-        const { data: astData } = await supabase
+        const { data: astData } = await backend
           .from('asistencia')
           .select(`
             *,
@@ -88,7 +88,7 @@ export default function PlayerMyProfile() {
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('deportistas')
         .update({
           nombre_completo: editingPlayer.nombre_completo,

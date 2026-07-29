@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import {
   Info, CreditCard, ShieldCheck, User, MapPin, Phone, Mail,
@@ -133,17 +133,17 @@ function GeneralInfoSection({ escenarioId, escenario, onSuccess }: Props) {
   }, [escenario]);
 
   const fetchCanchas = async () => {
-    const { data } = await supabase.from('escenario_canchas').select('*').eq('escenario_id', escenarioId);
+    const { data } = await backend.from('escenario_canchas').select('*').eq('escenario_id', escenarioId);
     setCanchas(data || []);
   };
 
   const fetchDeportes = async () => {
-    const { data } = await supabase.from('deportes').select('nombre').order('nombre');
+    const { data } = await backend.from('deportes').select('nombre').order('nombre');
     setDeportes(data || []);
   };
 
   const fetchGestores = async () => {
-    const { data } = await supabase.from('perfiles').select('id, nombre, email').eq('rol', 'escenario_deportivo');
+    const { data } = await backend.from('perfiles').select('id, nombre, email').eq('rol', 'escenario_deportivo');
     setGestores(data || []);
   };
 
@@ -157,7 +157,7 @@ function GeneralInfoSection({ escenarioId, escenario, onSuccess }: Props) {
     if (!escenarioId || !profile) return;
     setSaving(true);
     try {
-      const { error } = await supabase.from('escenarios').update({
+      const { error } = await backend.from('escenarios').update({
         nombre: formData.nombre,
         direccion: formData.direccion,
         telefono: formData.telefono,
@@ -171,7 +171,7 @@ function GeneralInfoSection({ escenarioId, escenario, onSuccess }: Props) {
       }).eq('id', escenarioId);
       if (error) throw error;
 
-      await supabase.from('auditoria_escenario').insert([{
+      await backend.from('auditoria_escenario').insert([{
         escenario_id: escenarioId,
         usuario_id: profile.id,
         usuario_nombre: profile.nombre || profile.email,
@@ -189,7 +189,7 @@ function GeneralInfoSection({ escenarioId, escenario, onSuccess }: Props) {
 
   const handleAddCancha = async () => {
     if (!newCanchaName.trim() || !escenarioId) return;
-    const { data } = await supabase
+    const { data } = await backend
       .from('escenario_canchas')
       .insert([{ escenario_id: escenarioId, nombre: newCanchaName }])
       .select();
@@ -198,7 +198,7 @@ function GeneralInfoSection({ escenarioId, escenario, onSuccess }: Props) {
   };
 
   const handleRemoveCancha = async (cancha: any) => {
-    await supabase.from('escenario_canchas').delete().eq('id', cancha.id);
+    await backend.from('escenario_canchas').delete().eq('id', cancha.id);
     setCanchas(canchas.filter(c => c.id !== cancha.id));
   };
 
@@ -406,14 +406,14 @@ function RequeridaParticularSection({ escenarioId, escenario, onSuccess }: Props
         id: c.id, label: c.label, tipo: c.tipo, requerido: c.requerido, fijo: !!c.fijo
       }));
 
-      const { error } = await supabase.from('escenarios').update({
+      const { error } = await backend.from('escenarios').update({
         capacidad: formData.capacidad ? parseInt(formData.capacidad) : null,
         descripcion: formData.descripcion,
         campos_reserva_particular: camposToSave,
       }).eq('id', escenarioId);
       if (error) throw error;
 
-      await supabase.from('auditoria_escenario').insert([{
+      await backend.from('auditoria_escenario').insert([{
         escenario_id: escenarioId,
         usuario_id: profile.id,
         usuario_nombre: profile.nombre || profile.email,
@@ -634,14 +634,14 @@ function MetodosPagoSection({ escenarioId, escenario, onSuccess }: Props) {
     if (!escenarioId || !profile) return;
     setSaving(true);
     try {
-      const { error } = await supabase.from('escenarios').update({
+      const { error } = await backend.from('escenarios').update({
         link_pago: formData.link_pago,
         qr_url: formData.qr_url,
         configuracion_reserva: formData.configuracion_reserva
       }).eq('id', escenarioId);
       if (error) throw error;
 
-      await supabase.from('auditoria_escenario').insert([{
+      await backend.from('auditoria_escenario').insert([{
         escenario_id: escenarioId,
         usuario_id: profile.id,
         usuario_nombre: profile.nombre || profile.email,
@@ -760,7 +760,7 @@ function AuditoriaSection({ escenarioId }: { escenarioId: string }) {
   const fetchLogs = async () => {
     setLoading(true);
     try {
-      const { data } = await supabase
+      const { data } = await backend
         .from('auditoria_escenario')
         .select('*')
         .eq('escenario_id', escenarioId)

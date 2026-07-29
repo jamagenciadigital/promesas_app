@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Club } from '../../types';
 import {
   Building2, Search, Filter, LayoutDashboard,
@@ -79,12 +79,12 @@ export default function ClubList() {
 
     try {
       const [reservationsResult, paymentsResult] = await Promise.all([
-        supabase
+        backend
           .from('reserva_escenario')
           .select('monto_total, equipos!inner(club_id)')
           .in('equipos.club_id', clubIds)
           .eq('estado', 'confirmada'),
-        supabase
+        backend
           .from('cartera')
           .select('club_id, monto')
           .in('club_id', clubIds)
@@ -150,7 +150,7 @@ export default function ClubList() {
 
   const fetchDeportes = async () => {
     try {
-      const { data } = await supabase.from('deportes').select('*').order('nombre');
+      const { data } = await backend.from('deportes').select('*').order('nombre');
       setDeportes(data || []);
     } catch (e) {
       console.error(e);
@@ -159,7 +159,7 @@ export default function ClubList() {
 
   const fetchPlanes = async () => {
     try {
-      const { data } = await supabase.from('planes_suscripcion').select('*').eq('estado', true).order('precio');
+      const { data } = await backend.from('planes_suscripcion').select('*').eq('estado', true).order('precio');
       setPlanes(data || []);
     } catch (e) {
       console.error(e);
@@ -169,7 +169,7 @@ export default function ClubList() {
   const fetchClubs = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('clubes')
         .select('*, deportes(nombre), planes_suscripcion(nombre, precio, comision)')
         .order('created_at', { ascending: false });
@@ -197,7 +197,7 @@ export default function ClubList() {
     setConfirmAction({ ...confirmAction, isOpen: false });
 
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('clubes')
         .update({ estado: nuevoEstado })
         .eq('id', club.id);
@@ -242,21 +242,21 @@ export default function ClubList() {
     setDeleteSecurity(prev => ({ ...prev, isVerifying: true, error: null }));
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email: (await supabase.auth.getUser()).data.user?.email || '',
+      const { data: authData, error: authError } = await backend.auth.signInWithPassword({
+        email: (await backend.auth.getUser()).data.user?.email || '',
         password: deleteSecurity.password
       });
 
       if (authError) throw new Error("CONTRASEÑA DE AUTORIZACIÓN INCORRECTA");
 
-      const { count: athleteCount } = await supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', deleteSecurity.club.id);
-      const { count: adminCount } = await supabase.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', deleteSecurity.club.id);
+      const { count: athleteCount } = await backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('club_id', deleteSecurity.club.id);
+      const { count: adminCount } = await backend.from('perfiles').select('*', { count: 'exact', head: true }).eq('club_id', deleteSecurity.club.id);
 
       if ((athleteCount || 0) > 0 || (adminCount || 0) > 0) {
         throw new Error(`BLOQUEO DE INTEGRIDAD: El club tiene ${(athleteCount || 0)} deportistas y ${(adminCount || 0)} usuarios asociados. Elimínalos primero.`);
       }
 
-      const { error: deleteError } = await supabase.from('clubes').delete().eq('id', deleteSecurity.club.id);
+      const { error: deleteError } = await backend.from('clubes').delete().eq('id', deleteSecurity.club.id);
       if (deleteError) throw deleteError;
 
       setClubs(clubs.filter(c => c.id !== deleteSecurity.club?.id));
@@ -274,7 +274,7 @@ export default function ClubList() {
 
     setUpdating(selectedClub.id);
     try {
-      const { error } = await supabase
+      const { error } = await backend
         .from('clubes')
         .update({
           nombre: editForm.nombre,

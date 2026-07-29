@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { backend } from '../lib/backendClient';
 import { ClubTheme } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -77,14 +77,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         let t = { ...DEFAULT_THEME };
 
         if (profile?.club_id) {
-          const { data: club } = await supabase
+          const { data: club } = await backend
             .from('clubes')
             .select('theme')
             .eq('id', profile.club_id)
             .single();
           t = { ...t, ...(club?.theme as ClubTheme | undefined) };
         } else {
-          const { data: sys } = await supabase
+          const { data: sys } = await backend
             .from('configuracion_sistema')
             .select('theme')
             .limit(1)
@@ -93,7 +93,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
 
         // Per-user theme overrides everything
-        const { data: per } = await supabase
+        const { data: per } = await backend
           .from('perfiles')
           .select('theme')
           .eq('id', profile?.id)

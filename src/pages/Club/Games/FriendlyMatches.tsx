@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Calendar, MapPin, Clock, Plus, Trash2, Play, Activity, Shield, X, Trophy, AlertTriangle, Info
 } from 'lucide-react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
@@ -42,7 +42,7 @@ export default function FriendlyMatches() {
 
   const fetchTeams = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('equipos')
         .select('*')
         .eq('club_id', activeClubId)
@@ -56,7 +56,7 @@ export default function FriendlyMatches() {
   const fetchFriendlies = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('juegos_amistosos')
         .select('*')
         .eq('club_id', activeClubId)
@@ -100,7 +100,7 @@ export default function FriendlyMatches() {
     }));
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('deportistas')
         .select('id, nombre_completo, apellidos, dorsal')
         .or(`equipo_id.eq.${teamId},equipo_id_2.eq.${teamId},equipo_id_3.eq.${teamId}`);
@@ -150,7 +150,7 @@ export default function FriendlyMatches() {
     setIsSubmitting(true);
     try {
       // 1. Create Match
-      const { data: match, error: errMatch } = await supabase
+      const { data: match, error: errMatch } = await backend
         .from('juegos_amistosos')
         .insert([{
           club_id: activeClubId,
@@ -176,7 +176,7 @@ export default function FriendlyMatches() {
           numero: p.number || '0'
         }));
       if (playersA.length > 0) {
-        const { error: pErrA } = await supabase.from('juegos_jugadores').insert(playersA);
+        const { error: pErrA } = await backend.from('juegos_jugadores').insert(playersA);
         if (pErrA) throw pErrA;
       }
 
@@ -190,7 +190,7 @@ export default function FriendlyMatches() {
           numero: p.number || '0'
         }));
       if (playersB.length > 0) {
-        const { error: pErrB } = await supabase.from('juegos_jugadores').insert(playersB);
+        const { error: pErrB } = await backend.from('juegos_jugadores').insert(playersB);
         if (pErrB) throw pErrB;
       }
 
@@ -209,7 +209,7 @@ export default function FriendlyMatches() {
   const handleDelete = async (id: string) => {
     if (!window.confirm('¿Eliminar este partido amistoso?')) return;
     try {
-      await supabase.from('juegos_amistosos').delete().eq('id', id);
+      await backend.from('juegos_amistosos').delete().eq('id', id);
       fetchFriendlies();
       showToast('Partido eliminado', 'info');
     } catch (err) {

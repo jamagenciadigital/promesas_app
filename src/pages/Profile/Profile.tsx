@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { UserProfile } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -55,7 +55,7 @@ export default function Profile() {
     setError(null);
 
     try {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('perfiles')
         .update({
           nombre: formData.nombre,
@@ -72,7 +72,7 @@ export default function Profile() {
 
       // Sincronizar datos con la ficha del deportista si el usuario es un padre
       if (profile?.rol === 'padre' && profile?.deportista_id) {
-         await supabase.from('deportistas').update({
+         await backend.from('deportistas').update({
             tutor_nombre: formData.nombre,
             tutor_apellidos: formData.apellido,
             tutor_numero_documento: formData.documento

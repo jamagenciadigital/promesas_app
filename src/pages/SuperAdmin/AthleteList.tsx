@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { 
   Trophy, Search, Filter, ArrowLeft, 
   Download, User, Building2, Calendar, 
@@ -27,11 +27,11 @@ export default function AthleteList() {
       setLoading(true);
       
       // 1. Fetch Clubs for filter
-      const { data: clubsData } = await supabase.from('clubes').select('id, nombre').order('nombre');
+      const { data: clubsData } = await backend.from('clubes').select('id, nombre').order('nombre');
       setClubs(clubsData || []);
 
       // 2. Fetch Players with club and category info
-      const { data: playersData, error } = await supabase
+      const { data: playersData, error } = await backend
         .from('deportistas')
         .select(`
           id,

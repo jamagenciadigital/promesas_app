@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { Button } from './Button';
 import { Upload, X, Loader2, FileText, CheckCircle2 } from 'lucide-react';
 
@@ -44,7 +44,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const fileName = `${cleanPath}-${Date.now()}.${fileExt}`;
       const fullPath = `${cleanPath}/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await backend.storage
         .from(bucket)
         .upload(fullPath, file, {
           cacheControl: '3600',
@@ -53,7 +53,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
+      const { data } = backend.storage
         .from(bucket)
         .getPublicUrl(fullPath);
 

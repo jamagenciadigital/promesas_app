@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { CreditCard, QrCode, AlignLeft, Eye, Save, Link as LinkIcon, CheckCircle2, Upload, X } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
@@ -52,7 +52,7 @@ export default function PaymentsTab() {
       if (!profile?.club_id) return;
       try {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data, error } = await backend
           .from('clubes')
           .select('qr_url, pago_instrucciones')
           .eq('id', profile.club_id)
@@ -103,20 +103,20 @@ export default function PaymentsTab() {
         const fileName = `qr_${Date.now()}.${fileExt}`;
         const filePath = `${profile.club_id}/qrs/${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await backend.storage
           .from('comprobantes-pagos')
           .upload(filePath, qrFile, { upsert: true });
 
         if (uploadError) throw uploadError;
 
-        const { data: { publicUrl } } = supabase.storage
+        const { data: { publicUrl } } = backend.storage
           .from('comprobantes-pagos')
           .getPublicUrl(filePath);
 
         finalQrUrl = publicUrl;
       }
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await backend
         .from('clubes')
         .update({
           qr_url: finalQrUrl,

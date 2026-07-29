@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
@@ -29,7 +29,7 @@ export default function CoachDashboard() {
       setLoading(true);
       
       // 1. Get assignments
-      const { data: assignments, error: assError } = await supabase
+      const { data: assignments, error: assError } = await backend
         .from('equipo_entrenadores')
         .select('equipo_id')
         .eq('entrenador_id', profile?.id);
@@ -39,7 +39,7 @@ export default function CoachDashboard() {
       const teamIds = (assignments || []).map(a => a.equipo_id);
       
       // 2. Fetch full data for those teams (with robust fallbacks)
-      const { data: fullTeams, error: teamsError } = await supabase
+      const { data: fullTeams, error: teamsError } = await backend
         .from('equipos')
         .select(`
           *,
@@ -50,7 +50,7 @@ export default function CoachDashboard() {
 
       if (teamsError) {
         console.warn("Error with joins in CoachDashboard, falling back to sequential:", teamsError);
-        const { data: simpleTeams, error: sError } = await supabase
+        const { data: simpleTeams, error: sError } = await backend
           .from('equipos')
           .select('*')
           .in('id', teamIds);
@@ -60,8 +60,8 @@ export default function CoachDashboard() {
         // Enrich simple teams with counts and sedes
         const enriched = await Promise.all((simpleTeams || []).map(async (t) => {
           const [pCount, sName] = await Promise.all([
-            supabase.from('deportistas').select('*', { count: 'exact', head: true }).eq('equipo_id', t.id),
-            t.sede_id ? supabase.from('club_sedes').select('nombre').eq('id', t.sede_id).single() : { data: null }
+            backend.from('deportistas').select('*', { count: 'exact', head: true }).eq('equipo_id', t.id),
+            t.sede_id ? backend.from('club_sedes').select('nombre').eq('id', t.sede_id).single() : { data: null }
           ]);
           return {
             ...t,

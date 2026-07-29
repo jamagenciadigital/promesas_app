@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Calendar as CalendarIcon, Clock, MapPin, 
@@ -33,7 +33,7 @@ export default function PlayerCalendar() {
 
   async function fetchConfirmations() {
     if (!profile?.deportista_id) return;
-    const { data } = await supabase
+    const { data } = await backend
       .from('asistencia')
       .select('evento_id')
       .eq('deportista_id', profile.deportista_id)
@@ -49,7 +49,7 @@ export default function PlayerCalendar() {
       setLoading(true);
       
       // 1. Get player's equipo_id and club config
-      const { data: pData } = await supabase
+      const { data: pData } = await backend
         .from('deportistas')
         .select('equipo_id, club_id')
         .eq('id', profile?.deportista_id)
@@ -59,7 +59,7 @@ export default function PlayerCalendar() {
 
       let config = { zona_horaria: 'Colombia (UTC-5)', moneda: 'COP' };
       if (pData.club_id) {
-        const { data: cData } = await supabase
+        const { data: cData } = await backend
           .from('clubes')
           .select('zona_horaria, moneda')
           .eq('id', pData.club_id)
@@ -72,7 +72,7 @@ export default function PlayerCalendar() {
       const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).toISOString();
       const lastDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).toISOString();
 
-      const { data, error } = await supabase
+      const { data, error } = await backend
         .from('agenda_deportiva')
         .select('*')
         .eq('equipo_id', pData.equipo_id)
@@ -86,7 +86,7 @@ export default function PlayerCalendar() {
 
       // Fetch Juegos Amistosos convocados
       try {
-         const { data: juegosData, error: juegosError } = await supabase
+         const { data: juegosData, error: juegosError } = await backend
            .from('juegos_jugadores')
            .select(`
              juego_id,
@@ -132,7 +132,7 @@ export default function PlayerCalendar() {
     try {
       // 1. Fetch Planning
       if (event.tipo === 'entrenamiento') {
-        const { data: plan } = await supabase
+        const { data: plan } = await backend
           .from('planificaciones')
           .select('*')
           .eq('equipo_id', event.equipo_id)
@@ -142,7 +142,7 @@ export default function PlayerCalendar() {
       }
 
       // 2. Fetch Player Attendance & Evaluation
-      const { data: attendance } = await supabase
+      const { data: attendance } = await backend
         .from('asistencia')
         .select('*')
         .eq('evento_id', event.id)
@@ -162,7 +162,7 @@ export default function PlayerCalendar() {
       setConfirming(true);
       
       // 1. Registrar confirmación en asistencia
-      const { error: assistError } = await supabase
+      const { error: assistError } = await backend
         .from('asistencia')
         .upsert({
           deportista_id: profile.deportista_id,
@@ -175,7 +175,7 @@ export default function PlayerCalendar() {
 
       // 2. Notificar al entrenador/admin
       // Buscamos los usuarios con rol admin_club o entrenador vinculados al club
-      const { data: staff } = await supabase
+      const { data: staff } = await backend
         .from('perfiles')
         .select('id')
         .eq('club_id', profile.club_id)
@@ -190,7 +190,7 @@ export default function PlayerCalendar() {
           data: { event_id: event.id, deportista_id: profile.deportista_id }
         }));
 
-        await supabase.from('notificaciones').insert(notifications);
+        await backend.from('notificaciones').insert(notifications);
       }
 
       setConfirmedEvents(prev => new Set(prev).add(event.id));
