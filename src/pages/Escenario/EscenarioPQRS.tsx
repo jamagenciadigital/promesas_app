@@ -84,12 +84,12 @@ export default function EscenarioPQRS() {
             <MessageSquare className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#182332] tracking-tight">PQRS</h2>
-            <p className="text-xs text-gray-500">Solicitudes de equipos y deportistas.</p>
+            <h2 className="text-xl font-bold text-[#182332] dark:text-white tracking-tight">PQRS</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Solicitudes de equipos y deportistas.</p>
           </div>
         </div>
         {view === 'list' && (
-          <Button onClick={fetchStats} className="h-10 px-4 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50 flex items-center gap-2">
+          <Button onClick={fetchStats} variant="outline" className="h-10 px-4 rounded-xl text-xs font-bold flex items-center gap-2">
             <RefreshCw className="w-3.5 h-3.5" />
             Actualizar
           </Button>
@@ -104,13 +104,13 @@ export default function EscenarioPQRS() {
               const cfg = TIPO_CONFIG[key];
               const Icon = cfg.icon;
               return (
-                <div key={key} className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4">
-                  <div className={`p-2.5 rounded-xl bg-gray-50 ${cfg.color}`}>
+                <div key={key} className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-2xl p-4 flex items-center gap-4 shadow-sm dark:shadow-none">
+                  <div className={`p-2.5 rounded-xl bg-gray-50 dark:bg-black/20 ${cfg.color}`}>
                     <Icon size={18} />
                   </div>
                   <div>
                     <p className={`text-lg font-black ${cfg.color}`}>{stats.tipo[key]}</p>
-                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">{cfg.label}</p>
+                    <p className="text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{cfg.label}</p>
                   </div>
                 </div>
               );
@@ -123,13 +123,13 @@ export default function EscenarioPQRS() {
               const cfg = ESTADO_CONFIG[key];
               const Icon = cfg.icon;
               return (
-                <div key={key} className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4">
-                  <div className={`p-2.5 rounded-xl bg-gray-50 ${cfg.color}`}>
+                <div key={key} className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-2xl p-4 flex items-center gap-4 shadow-sm dark:shadow-none">
+                  <div className={`p-2.5 rounded-xl bg-gray-50 dark:bg-black/20 ${cfg.color}`}>
                     <Icon size={18} />
                   </div>
                   <div>
                     <p className={`text-lg font-black ${cfg.color}`}>{stats.estado[key]}</p>
-                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">{cfg.label}</p>
+                    <p className="text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{cfg.label}</p>
                   </div>
                 </div>
               );

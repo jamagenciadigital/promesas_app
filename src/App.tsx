@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import MobileTableEnhancer from './components/MobileTableEnhancer';
 
 import DashboardLayout from './components/Layout/DashboardLayout';
 
@@ -79,6 +80,7 @@ function App() {
       <AuthProvider>
         <ThemeProvider>
         <Router>
+        <MobileTableEnhancer />
         <Routes>
           {/* Public Route */}
           <Route path="/" element={<Navigate to="/login" replace />} />

@@ -66,3 +66,166 @@
   background-color: var(--club-button-hover) !important;
 }
 
+/* Fallbacks para pantallas antiguas que todavia usan clases claras sin variante dark. */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark select,
+.dark textarea {
+  background-color: #16171b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #6b7280;
+}
+
+.dark .bg-white:not(.theme-sidebar-item-active) {
+  background-color: #16171b;
+}
+
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .text-\[\#182332\] {
+  color: #f8fafc;
+}
+
+@media (max-width: 767px) {
+  table.mobile-table-enhanced {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: transparent !important;
+  }
+
+  table.mobile-table-enhanced thead,
+  table.mobile-table-enhanced colgroup {
+    display: none !important;
+  }
+
+  table.mobile-table-enhanced tbody {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  table.mobile-table-enhanced tr {
+    display: block !important;
+    width: 100%;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 0.75rem !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+  }
+
+  .dark table.mobile-table-enhanced tr {
+    background: rgba(22, 23, 27, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  }
+
+  table.mobile-table-enhanced tr[data-mobile-hidden="true"] {
+    display: none !important;
+  }
+
+  table.mobile-table-enhanced tr[data-mobile-state-row="true"] {
+    border-style: dashed !important;
+  }
+
+  table.mobile-table-enhanced td {
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.85rem 1rem !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    white-space: normal !important;
+    text-align: right !important;
+  }
+
+  .dark table.mobile-table-enhanced td {
+    border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+  }
+
+  table.mobile-table-enhanced td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  table.mobile-table-enhanced tr[data-mobile-state-row="true"] td,
+  table.mobile-table-enhanced td[colspan] {
+    display: block !important;
+    text-align: center !important;
+    padding: 1.5rem 1rem !important;
+  }
+
+  table.mobile-table-enhanced td::before {
+    content: attr(data-label);
+    flex: 0 0 42%;
+    max-width: 42%;
+    color: #64748b;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  .dark table.mobile-table-enhanced td::before {
+    color: #94a3b8;
+  }
+
+  table.mobile-table-enhanced tr[data-mobile-state-row="true"] td::before,
+  table.mobile-table-enhanced td[colspan]::before,
+  table.mobile-table-enhanced td[data-label=""]::before {
+    display: none;
+  }
+
+  table.mobile-table-enhanced td > * {
+    max-width: 100%;
+  }
+
+  .mobile-table-load-more {
+    display: none;
+  }
+
+  .mobile-table-load-more[data-mobile-visible="true"] {
+    display: block;
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    color: #182332;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .dark .mobile-table-load-more[data-mobile-visible="true"] {
+    background: #16171b;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-table-load-more {
+    display: none !important;
+  }
+}
+

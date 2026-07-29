@@ -1,30 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+type ThemeMode = 'system' | 'light' | 'dark';
+
+function getStoredMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'system';
+  const savedTheme = localStorage.getItem('theme');
+  return savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system' ? savedTheme : 'system';
+}
+
+function resolveMode(mode: ThemeMode) {
+  if (mode !== 'system') return mode;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
 export function useDarkMode() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // Revisa si ya está guardado en localStorage o la preferencia del sistema
     if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        return savedTheme === 'dark';
-      }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return resolveMode(getStoredMode()) === 'dark';
     }
     return false;
   });
 
   useEffect(() => {
     const root = window.document.documentElement;
-    if (isDarkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
+    root.classList.toggle('dark', isDarkMode);
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+    root.style.colorScheme = isDarkMode ? 'dark' : 'light';
   }, [isDarkMode]);
 
   const toggleDarkMode = () => setIsDarkMode(!isDarkMode);
 
-  return { isDarkMode, toggleDarkMode, setIsDarkMode };
+  const setSystemMode = () => {
+    localStorage.setItem('theme', 'system');
+    setIsDarkMode(resolveMode('system') === 'dark');
+  };
+
+  return { isDarkMode, toggleDarkMode, setIsDarkMode, setSystemMode };
 }

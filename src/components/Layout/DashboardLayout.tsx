@@ -128,7 +128,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   return (
-    <div className="flex h-screen bg-[#f8f9fb] text-gray-900 overflow-hidden transition-colors duration-300">
+    <div className="flex h-screen bg-[#f8f9fb] dark:bg-[#0f1014] text-gray-900 dark:text-white overflow-hidden transition-colors duration-300">
       {/* Sidebar for Desktop */}
       <div className="hidden md:flex">
         <Sidebar />
@@ -161,7 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
              </Button>
           </div>
         )}
-        <Header onMenuClick={() => setIsMobileMenuOpen(true)} />
+        <Header onMenuClick={() => setIsMobileMenuOpen(true)} isMobileMenuOpen={isMobileMenuOpen} />
         
         {/* Backdrop for mobile menu */}
         {isMobileMenuOpen && (

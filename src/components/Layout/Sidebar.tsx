@@ -223,8 +223,10 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
       {/* Close button for mobile */}
       {isMobile && (
         <button 
+          type="button"
+          aria-label="Cerrar menu"
           onClick={onClose}
-          className="absolute right-4 top-6 text-white/60 hover:text-white transition-colors"
+          className="absolute right-4 top-6 z-50 text-white/60 hover:text-white transition-colors"
         >
           <X className="h-6 w-6" />
         </button>

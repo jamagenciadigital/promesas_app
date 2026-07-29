@@ -106,14 +106,14 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
             placeholder="Buscar por código, descripción o nombre..."
             value={filter.search}
             onChange={(e) => setFilter({ ...filter, search: e.target.value })}
-            className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#182332] transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#182332] dark:focus:ring-[var(--primary)] transition-all shadow-sm dark:shadow-none"
           />
         </div>
         <div className="flex gap-2">
           <select
             value={filter.tipo}
             onChange={(e) => setFilter({ ...filter, tipo: e.target.value as any })}
-            className="w-full h-[46px] bg-white border border-gray-200 rounded-2xl pl-4 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#182332] appearance-none cursor-pointer"
+            className="w-full h-[46px] bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl pl-4 pr-4 text-sm font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#182332] dark:focus:ring-[var(--primary)] appearance-none cursor-pointer shadow-sm dark:shadow-none"
           >
             <option value="">Todos los Tipos</option>
             <option value="pregunta">Preguntas</option>
@@ -124,7 +124,7 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
           <select
             value={filter.estado}
             onChange={(e) => setFilter({ ...filter, estado: e.target.value as any })}
-            className="w-full h-[46px] bg-white border border-gray-200 rounded-2xl pl-4 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#182332] appearance-none cursor-pointer"
+            className="w-full h-[46px] bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl pl-4 pr-4 text-sm font-medium text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#182332] dark:focus:ring-[var(--primary)] appearance-none cursor-pointer shadow-sm dark:shadow-none"
           >
             <option value="">Todos los Estados</option>
             <option value="pendiente">Pendientes</option>
@@ -142,10 +142,10 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
             <button
               key={item.id}
               onClick={() => onSelect(item)}
-              className="w-full text-left bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-md transition-all"
+              className="w-full text-left bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-2xl overflow-hidden hover:shadow-md dark:hover:border-white/10 transition-all shadow-sm dark:shadow-none"
             >
               <div className="p-5 flex items-center gap-4">
-                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center bg-gray-50 shrink-0 ${TIPO_COLORS[item.tipo]}`}>
+                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center bg-gray-50 dark:bg-black/20 shrink-0 ${TIPO_COLORS[item.tipo]}`}>
                   <MessageSquare size={18} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -155,7 +155,7 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
                       {ESTADO_BADGES[item.estado].label}
                     </Badge>
                   </div>
-                  <p className="text-sm font-bold text-[#182332] truncate">
+                  <p className="text-sm font-bold text-[#182332] dark:text-white truncate">
                     {TIPO_LABELS[item.tipo]}: {item.descripcion}
                   </p>
                   <div className="flex items-center gap-4 mt-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
@@ -169,14 +169,14 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-gray-300 shrink-0" />
+                <ChevronRight size={16} className="text-gray-300 dark:text-gray-600 shrink-0" />
               </div>
             </button>
           ))
         ) : (
-          <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl p-16 text-center">
+          <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl p-16 text-center shadow-sm dark:shadow-none">
             <MessageSquare className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">No se encontraron solicitudes</p>
+            <p className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No se encontraron solicitudes</p>
           </div>
         )}
       </div>

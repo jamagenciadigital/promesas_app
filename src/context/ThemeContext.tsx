@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase';
 import { ClubTheme } from '../types';
 import { useAuth } from './AuthContext';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export const DEFAULT_THEME: ClubTheme = {
   sidebar_bg: '#bd0f10',
   sidebar_text: '#ffffff',
@@ -19,13 +21,54 @@ export const DEFAULT_THEME: ClubTheme = {
 interface ThemeContextType {
   theme: ClubTheme;
   setTheme: (t: ClubTheme) => void;
+  themeMode: ThemeMode;
+  resolvedTheme: 'light' | 'dark';
+  setThemeMode: (mode: ThemeMode) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType>({ theme: DEFAULT_THEME, setTheme: () => {} });
+const THEME_STORAGE_KEY = 'theme';
+
+function getStoredThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'system';
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+}
+
+function getSystemTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function applyThemeMode(mode: ThemeMode) {
+  const resolved = mode === 'system' ? getSystemTheme() : mode;
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.dataset.themeMode = mode;
+  document.documentElement.style.colorScheme = resolved;
+  return resolved;
+}
+
+const ThemeContext = createContext<ThemeContextType>({
+  theme: DEFAULT_THEME,
+  setTheme: () => {},
+  themeMode: 'system',
+  resolvedTheme: 'light',
+  setThemeMode: () => {},
+});
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { profile } = useAuth();
   const [theme, setTheme] = useState<ClubTheme>(DEFAULT_THEME);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(getStoredThemeMode);
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    return applyThemeMode(getStoredThemeMode());
+  });
+
+  const setThemeMode = (mode: ThemeMode) => {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+    setThemeModeState(mode);
+    setResolvedTheme(applyThemeMode(mode));
+  };
 
   useEffect(() => {
     if (!profile?.id) return;
@@ -66,6 +109,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [profile?.club_id, profile?.id]);
 
   useEffect(() => {
+    setResolvedTheme(applyThemeMode(themeMode));
+
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleSystemChange = () => {
+      if (themeMode === 'system') {
+        setResolvedTheme(applyThemeMode('system'));
+      }
+    };
+
+    media.addEventListener?.('change', handleSystemChange);
+    return () => media.removeEventListener?.('change', handleSystemChange);
+  }, [themeMode]);
+
+  useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<ClubTheme>).detail;
       if (detail) { setTheme(detail); applyTheme(detail); }
@@ -75,7 +132,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, themeMode, resolvedTheme, setThemeMode }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -87,6 +144,15 @@ export function useTheme() {
 
 export function applyTheme(theme: ClubTheme) {
   const root = document.documentElement;
+  if (theme.sidebar_bg) root.style.setProperty('--club-sidebar-bg', theme.sidebar_bg);
+  if (theme.sidebar_text) root.style.setProperty('--club-sidebar-text', theme.sidebar_text);
+  if (theme.sidebar_hover_bg) root.style.setProperty('--club-sidebar-hover-bg', theme.sidebar_hover_bg);
+  if (theme.sidebar_active_bg) root.style.setProperty('--club-sidebar-active-bg', theme.sidebar_active_bg);
+  if (theme.sidebar_active_text) root.style.setProperty('--club-sidebar-active-text', theme.sidebar_active_text);
+  if (theme.button_bg) root.style.setProperty('--club-button-bg', theme.button_bg);
+  if (theme.button_text) root.style.setProperty('--club-button-text', theme.button_text);
+  if (theme.button_hover) root.style.setProperty('--club-button-hover', theme.button_hover);
+  if (theme.login_bg) root.style.setProperty('--club-login-bg', theme.login_bg);
   if (theme.sidebar_bg) root.style.setProperty('--sidebar-bg', theme.sidebar_bg);
   if (theme.sidebar_text) root.style.setProperty('--sidebar-text', theme.sidebar_text);
   if (theme.sidebar_hover_bg) root.style.setProperty('--sidebar-hover-bg', theme.sidebar_hover_bg);
