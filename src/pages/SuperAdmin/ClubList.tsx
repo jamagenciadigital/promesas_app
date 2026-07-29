@@ -67,55 +67,81 @@ export default function ClubList() {
   }, [clubs]);
 
   const calculateAllDebts = async () => {
+    const clubIds = clubs.map(club => club.id);
     const debts: Record<string, { plan: number, commissions: number, total: number }> = {};
     const revenues: Record<string, number> = {};
 
-    for (const club of clubs) {
-      const planFee = club.planes_suscripcion?.precio || 0;
-      let commissionsTotal = 0;
-      let currentRevenue = 0;
-      const comisionFija = club.planes_suscripcion?.comision || 0;
+    if (clubIds.length === 0) {
+      setClubDebts(debts);
+      setClubRevenues(revenues);
+      return;
+    }
 
-      try {
-        const { data: clubReservations } = await supabase
+    try {
+      const [reservationsResult, paymentsResult] = await Promise.all([
+        supabase
           .from('reserva_escenario')
           .select('monto_total, equipos!inner(club_id)')
-          .eq('equipos.club_id', club.id)
-          .eq('estado', 'confirmada');
-
-        if (clubReservations) {
-          const resCount = clubReservations.length;
-          const resTotal = clubReservations.reduce((acc, res) => acc + (res.monto_total || 0), 0);
-          currentRevenue += resTotal;
-          commissionsTotal += (resCount * comisionFija);
-        }
-      } catch (err) {
-        console.error(`Error calculating revenue/commission for club ${club.id}:`, err);
-      }
-
-      try {
-        const { data: carteraPayments } = await supabase
+          .in('equipos.club_id', clubIds)
+          .eq('estado', 'confirmada'),
+        supabase
           .from('cartera')
-          .select('monto')
-          .eq('club_id', club.id)
-          .eq('estado', 'pagado');
+          .select('club_id, monto')
+          .in('club_id', clubIds)
+          .eq('estado', 'pagado')
+      ]);
 
-        if (carteraPayments) {
-          const payCount = carteraPayments.length;
-          const payTotal = carteraPayments.reduce((acc, pay) => acc + (pay.monto || 0), 0);
-          currentRevenue += payTotal;
-          commissionsTotal += (payCount * comisionFija);
-        }
-      } catch (err) {
-        console.error(`Error calculating cartera revenue/commission for club ${club.id}:`, err);
-      }
+      if (reservationsResult.error) throw reservationsResult.error;
+      if (paymentsResult.error) throw paymentsResult.error;
 
-      debts[club.id] = {
-        plan: planFee,
-        commissions: commissionsTotal,
-        total: planFee + commissionsTotal
-      };
-      revenues[club.id] = currentRevenue;
+      const reservationsByClub = new Map<string, { count: number; total: number }>();
+      const paymentsByClub = new Map<string, { count: number; total: number }>();
+
+      (reservationsResult.data || []).forEach((reservation: any) => {
+        const clubId = reservation.equipos?.club_id;
+        if (!clubId) return;
+        const current = reservationsByClub.get(clubId) || { count: 0, total: 0 };
+        reservationsByClub.set(clubId, {
+          count: current.count + 1,
+          total: current.total + (reservation.monto_total || 0)
+        });
+      });
+
+      (paymentsResult.data || []).forEach((payment: any) => {
+        const current = paymentsByClub.get(payment.club_id) || { count: 0, total: 0 };
+        paymentsByClub.set(payment.club_id, {
+          count: current.count + 1,
+          total: current.total + (payment.monto || 0)
+        });
+      });
+
+      clubs.forEach((club) => {
+        const planFee = club.planes_suscripcion?.precio || 0;
+        const comisionFija = club.planes_suscripcion?.comision || 0;
+        const reservationStats = reservationsByClub.get(club.id) || { count: 0, total: 0 };
+        const paymentStats = paymentsByClub.get(club.id) || { count: 0, total: 0 };
+        const commissionsTotal = (reservationStats.count + paymentStats.count) * comisionFija;
+        const currentRevenue = reservationStats.total + paymentStats.total;
+
+        debts[club.id] = {
+          plan: planFee,
+          commissions: commissionsTotal,
+          total: planFee + commissionsTotal
+        };
+        revenues[club.id] = currentRevenue;
+      });
+    } catch (err) {
+      console.error('Error calculating club debts/revenues:', err);
+
+      clubs.forEach((club) => {
+        const planFee = club.planes_suscripcion?.precio || 0;
+        debts[club.id] = {
+          plan: planFee,
+          commissions: 0,
+          total: planFee
+        };
+        revenues[club.id] = 0;
+      });
     }
 
     setClubDebts(debts);
@@ -341,7 +367,7 @@ export default function ClubList() {
                   <tr key={club.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[#182332] flex items-center justify-center text-white font-bold text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-[#daff01] inline-flex items-center justify-center p-0 text-center text-base leading-none text-gray-900 font-black shadow-sm shrink-0">
                           {club.nombre.charAt(0).toUpperCase()}
                         </div>
                         <div>
