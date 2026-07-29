@@ -400,7 +400,7 @@ export default function EscenarioClubes() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -702,7 +702,7 @@ export default function EscenarioClubes() {
           <div className="space-y-6">
             {/* Club Header */}
             <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-lg shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-lg shrink-0">
                 {permisosClub.nombre?.charAt(0) || 'C'}
               </div>
               <div>
@@ -931,3 +931,4 @@ export default function EscenarioClubes() {
     </div>
   );
 }
+

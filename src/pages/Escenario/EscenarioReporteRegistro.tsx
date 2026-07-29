@@ -461,26 +461,31 @@ export default function EscenarioReporteRegistro() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--primary)] text-black flex items-center justify-center">
+      <div className="relative bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl px-6 pb-6 pt-[96px] sm:pt-[108px] space-y-5">
+        <button
+          onClick={downloadExcel}
+          disabled={!data}
+          aria-label="Exportar a Excel"
+          title="Exportar a Excel"
+          className="absolute right-5 top-5 w-11 h-11 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-all flex items-center justify-center shadow-lg shadow-green-900/10 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <FileSpreadsheet size={18} />
+        </button>
+
+        <div className="absolute left-6 right-20 top-5 !mt-0">
+          <div className="flex items-start gap-4">
+            <div className="theme-icon-primary w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">
                 <BarChart3 size={20} />
-              </div>
-              Reporte de Registros
-            </h2>
-            <p className="text-[10px] text-gray-400 mt-1 ml-[52px]">
-              Jugadores, entrenadores y clubes registrados ({getPeriodLabel().toLowerCase()})
-            </p>
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-wider leading-tight">
+                Reporte de Registros
+              </h2>
+              <p className="text-[10px] sm:text-xs text-gray-400 mt-2 leading-relaxed max-w-[220px] sm:max-w-none">
+                Jugadores, entrenadores y clubes registrados ({getPeriodLabel().toLowerCase()})
+              </p>
+            </div>
           </div>
-          <button
-            onClick={downloadExcel}
-            disabled={!data}
-            className="h-10 px-5 bg-green-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-green-700 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <FileSpreadsheet size={14} /> Excel
-          </button>
         </div>
 
         {/* Filters */}

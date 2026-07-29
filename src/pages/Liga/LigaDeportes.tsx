@@ -150,7 +150,7 @@ export default function LigaDeportes() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Shield className="w-6 h-6" />
           </div>
           <div>
@@ -179,7 +179,7 @@ export default function LigaDeportes() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Trophy className="w-6 h-6" />
           </div>
           <div>
@@ -286,3 +286,4 @@ export default function LigaDeportes() {
     </div>
   );
 }
+

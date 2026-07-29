@@ -213,7 +213,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
       {!isMobile && (
         <button 
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-6 bg-white border border-gray-200 text-[#bd0f10] rounded-full p-1 shadow-md hover:text-[#182332] z-50 transition-all"
+          className="absolute -right-3 top-6 bg-white border border-gray-200 text-[#daff01] rounded-full p-1 shadow-md hover:text-[#182332] z-50 transition-all"
           style={virtualRole !== 'superadmin' ? { color: 'var(--club-sidebar-bg)' } : undefined}
         >
           {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
@@ -254,7 +254,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
                   className={cn(
                     "group flex items-center justify-between py-2.5 font-medium rounded-xl transition-all px-3 text-sm",
                     item.submenu?.some((sub: any) => location.pathname.startsWith(sub.path))
-                      ? (virtualRole === 'superadmin' ? "bg-white text-[#bd0f10] shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
+                      ? (virtualRole === 'superadmin' ? "bg-[#daff01] text-gray-900 shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
                       : (virtualRole === 'superadmin' ? "text-white/80 hover:bg-white/10 hover:text-white" : "theme-sidebar-item")
                   )}
                   title={isCollapsed ? item.name : undefined}
@@ -281,7 +281,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
                           cn(
                             "py-2.5 font-medium rounded-xl transition-all px-3 text-sm",
                             isActive
-                              ? (virtualRole === 'superadmin' ? "bg-white text-[#bd0f10] shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
+                              ? (virtualRole === 'superadmin' ? "bg-[#daff01] text-gray-900 shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
                               : (virtualRole === 'superadmin' ? "text-white/80 hover:bg-white/10 hover:text-white" : "theme-sidebar-item")
                           )
                         }
@@ -302,7 +302,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
                   cn(
                     "group flex items-center py-2.5 font-medium rounded-xl transition-all px-3 text-sm",
                     isActive
-                      ? (virtualRole === 'superadmin' ? "bg-white text-[#bd0f10] shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
+                      ? (virtualRole === 'superadmin' ? "bg-[#daff01] text-gray-900 shadow-lg shadow-black/10 font-semibold" : "theme-sidebar-item-active shadow-lg shadow-black/10")
                       : (virtualRole === 'superadmin' ? "text-white/80 hover:bg-white/10 hover:text-white" : "theme-sidebar-item")
                   )
                 }
@@ -322,7 +322,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
       <div className={cn("p-4 border-t border-white/10", isCollapsed ? "flex flex-col items-center gap-4" : "")}>
         {!isCollapsed && (
           <div className="flex items-center mb-4 px-2">
-            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#bd0f10] font-bold text-sm mr-3 flex-shrink-0"
+            <div className="w-9 h-9 rounded-full bg-[#daff01] flex items-center justify-center text-gray-900 font-bold text-sm mr-3 flex-shrink-0"
                  style={virtualRole !== 'superadmin' ? { color: 'var(--club-sidebar-bg)' } : undefined}>
               {profile?.nombre?.charAt(0)?.toUpperCase() || 'U'}
             </div>
@@ -352,3 +352,4 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
     </div>
   );
 }
+

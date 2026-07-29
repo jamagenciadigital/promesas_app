@@ -167,7 +167,7 @@ export default function EscenarioDetail() {
             <h1 className="text-2xl md:text-4xl font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">
               {escenario.nombre}
             </h1>
-            <Badge className="bg-[#E30613] text-white border-none text-[8px] font-bold uppercase tracking-wider">
+            <Badge className="bg-[#daff01] text-white border-none text-[8px] font-bold uppercase tracking-wider">
               {escenario.deporte}
             </Badge>
           </div>
@@ -377,3 +377,4 @@ export default function EscenarioDetail() {
     </div>
   );
 }
+

@@ -208,7 +208,7 @@ export default function EscenarioJugadores() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -282,7 +282,7 @@ export default function EscenarioJugadores() {
                   <tr key={j.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-xs">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-xs">
                           {j.nombre_completo.charAt(0)}{j.apellidos.charAt(0)}
                         </div>
                         <div>
@@ -504,7 +504,7 @@ export default function EscenarioJugadores() {
             {/* Header */}
             <div className="sticky top-0 bg-white z-10 p-6 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-lg overflow-hidden">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-lg overflow-hidden">
                   {selectedPlayer.foto_url ? (
                     <img src={selectedPlayer.foto_url} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -549,7 +549,7 @@ export default function EscenarioJugadores() {
                   </div>
                   <div className="bg-gray-50 p-3 rounded-xl">
                     <p className="text-[8px] font-bold text-gray-400 uppercase tracking-wider">RH</p>
-                    <p className="text-xs font-bold text-[#bd0f10]">{selectedPlayer.rh || 'N/A'}</p>
+                    <p className="text-xs font-bold text-[#daff01]">{selectedPlayer.rh || 'N/A'}</p>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-xl">
                     <p className="text-[8px] font-bold text-gray-400 uppercase tracking-wider">EPS</p>
@@ -686,3 +686,4 @@ export default function EscenarioJugadores() {
     </div>
   );
 }
+

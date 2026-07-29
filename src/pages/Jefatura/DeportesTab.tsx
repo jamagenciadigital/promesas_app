@@ -175,7 +175,7 @@ export default function DeportesTab() {
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b border-gray-100 pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Dumbbell className="w-6 h-6" />
           </div>
           <div>
@@ -338,3 +338,4 @@ export default function DeportesTab() {
     </div>
   );
 }
+

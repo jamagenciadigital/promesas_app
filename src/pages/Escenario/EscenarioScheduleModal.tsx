@@ -623,7 +623,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                 onClick={() => setTab('weekly')}
                 className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-all ${
                   tab === 'weekly' 
-                    ? 'bg-white dark:bg-[#182332] text-[#E30613] shadow-sm' 
+                    ? 'bg-white dark:bg-[#182332] text-[#daff01] shadow-sm' 
                     : 'text-gray-500 hover:text-gray-800 dark:hover:text-white'
                 }`}
               >
@@ -634,7 +634,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                 onClick={() => setTab('calendar')}
                 className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-all ${
                   tab === 'calendar' 
-                    ? 'bg-white dark:bg-[#182332] text-[#E30613] shadow-sm' 
+                    ? 'bg-white dark:bg-[#182332] text-[#daff01] shadow-sm' 
                     : 'text-gray-500 hover:text-gray-800 dark:hover:text-white'
                 }`}
               >
@@ -656,7 +656,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                     onClick={() => setActiveDay(index)}
                     className={`flex-1 min-w-[85px] sm:min-w-0 text-center py-2.5 rounded-xl text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 ${
                       activeDay === index 
-                        ? 'bg-white dark:bg-[#182332] text-[#E30613] shadow-md border border-gray-100/50 dark:border-white/5' 
+                        ? 'bg-white dark:bg-[#182332] text-[#daff01] shadow-md border border-gray-100/50 dark:border-white/5' 
                         : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
                     }`}
                   >
@@ -671,7 +671,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                   <h3 className="text-xs font-extrabold text-[#182332] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#E30613]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#daff01]" />
                     Plantilla de Disponibilidad: {DIAS[activeDay]}
                   </h3>
                   <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 pl-5">
@@ -683,14 +683,14 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                     <button 
                       type="button"
                       onClick={copyToAllDays}
-                      className="flex-1 sm:flex-initial text-gray-500 dark:text-gray-400 hover:text-[#E30613] hover:bg-gray-100 dark:hover:bg-white/5 border border-gray-200/80 dark:border-white/10 px-3.5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 sm:flex-initial text-gray-500 dark:text-gray-400 hover:text-[#daff01] hover:bg-gray-100 dark:hover:bg-white/5 border border-gray-200/80 dark:border-white/10 px-3.5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
                     >
                       <Copy className="w-3.5 h-3.5" /> Replicar semana
                     </button>
                   )}
                   <Button 
                     onClick={() => addSlot()}
-                    className="flex-1 sm:flex-initial bg-[#E30613]/10 text-[#E30613] hover:bg-[#E30613] hover:text-white transition-all rounded-xl h-9 px-4 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
+                    className="flex-1 sm:flex-initial bg-[#daff01]/10 text-[#daff01] hover:bg-[#daff01] hover:text-white transition-all rounded-xl h-9 px-4 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Añadir Bloque
@@ -708,7 +708,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                     <Clock className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                   </div>
                   <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No hay bloques definidos para este día</p>
-                  <button type="button" onClick={() => addSlot()} className="text-[#E30613] hover:text-red-700 text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors flex items-center gap-1">
+                  <button type="button" onClick={() => addSlot()} className="text-[#daff01] hover:text-[#c4e600] text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors flex items-center gap-1">
                     <Plus className="w-3.5 h-3.5" /> Configurar ahora
                   </button>
                 </div>
@@ -749,7 +749,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                               <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
                               <input 
                                 type="time" 
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
+                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#daff01] focus:ring-2 focus:ring-[#daff01]/10 transition-all duration-200"
                                 value={slot.hora_inicio}
                                 onChange={e => updateSlot(slot.tempId, slot.id, { hora_inicio: e.target.value })}
                               />
@@ -768,7 +768,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                               <Clock className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-600" />
                               <input 
                                 type="time" 
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all duration-200"
+                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#daff01] focus:ring-2 focus:ring-[#daff01]/10 transition-all duration-200"
                                 value={slot.hora_fin}
                                 onChange={e => updateSlot(slot.tempId, slot.id, { hora_fin: e.target.value })}
                               />
@@ -787,7 +787,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                                 disabled={slot.es_gratis || slot.es_bloqueado}
                                 type="number" 
                                 placeholder="0.00"
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
+                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#daff01] focus:ring-2 focus:ring-[#daff01]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
                                 value={slot.precio || ''}
                                 onChange={e => updateSlot(slot.tempId, slot.id, { precio: parseFloat(e.target.value) || 0 })}
                               />
@@ -803,7 +803,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                                 disabled={slot.es_gratis || slot.es_bloqueado}
                                 type="number" 
                                 placeholder="0.00"
-                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
+                                className="w-full bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-xs font-bold py-3 pl-10 pr-3 text-[#182332] dark:text-white outline-none focus:border-[#daff01] focus:ring-2 focus:ring-[#daff01]/10 disabled:opacity-30 disabled:bg-gray-100 dark:disabled:bg-white/5 transition-all duration-200"
                                 value={slot.precio_particular || ''}
                                 onChange={e => updateSlot(slot.tempId, slot.id, { precio_particular: parseFloat(e.target.value) || 0 })}
                               />
@@ -880,7 +880,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                             <button 
                               type="button"
                               onClick={() => splitSlot(slot)}
-                              className="w-full sm:w-auto h-[44px] px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100/50 dark:bg-white/5 text-gray-500 dark:text-gray-400 border border-gray-200/50 dark:border-white/10 hover:bg-[#E30613]/10 hover:text-[#E30613] hover:border-[#E30613]/20 transition-all duration-300 flex items-center justify-center gap-1"
+                              className="w-full sm:w-auto h-[44px] px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100/50 dark:bg-white/5 text-gray-500 dark:text-gray-400 border border-gray-200/50 dark:border-white/10 hover:bg-[#daff01]/10 hover:text-[#daff01] hover:border-[#daff01]/20 transition-all duration-300 flex items-center justify-center gap-1"
                               title="Dividir en bloques individuales de 1 hora"
                             >
                               <Clock className="w-3.5 h-3.5" />
@@ -895,7 +895,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                               <select
                                 value={slot.cancha_id || ''}
                                 onChange={e => updateSlot(slot.tempId, slot.id, { cancha_id: e.target.value })}
-                                className="w-full h-[44px] px-3 bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-[10px] font-bold text-[#182332] dark:text-white outline-none focus:border-[#E30613] focus:ring-2 focus:ring-[#E30613]/10 transition-all"
+                                className="w-full h-[44px] px-3 bg-gray-50/50 dark:bg-black/20 border border-gray-200/80 dark:border-white/10 rounded-xl text-[10px] font-bold text-[#182332] dark:text-white outline-none focus:border-[#daff01] focus:ring-2 focus:ring-[#daff01]/10 transition-all"
                               >
                                 <option value="">Sin asignar</option>
                                 {canchas.map(c => (
@@ -945,7 +945,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                 isLoading={saving}
                 disabled={saving}
                 onClick={handleSave}
-                className="flex-[2] bg-[#E30613] hover:bg-red-700 text-white font-bold uppercase text-[10px] h-11 rounded-xl shadow-md shadow-red-600/10 transition-all"
+                className="flex-[2] bg-[#daff01] hover:bg-[#c4e600] text-white font-bold uppercase text-[10px] h-11 rounded-xl shadow-md shadow-red-600/10 transition-all"
               >
                 Confirmar Disponibilidad Semanal
               </Button>
@@ -959,7 +959,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
               <div className="lg:col-span-7 bg-gray-50 dark:bg-white/5 p-5 rounded-2xl border border-gray-100 dark:border-white/5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#E30613]" />
+                    <Calendar className="w-4 h-4 text-[#daff01]" />
                     <h4 className="text-xs font-extrabold text-[#182332] dark:text-white uppercase tracking-wider">
                       Calendario Mensual
                     </h4>
@@ -999,7 +999,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                 {/* Días del Mes Grid */}
                 {loadingMonthBlocks ? (
                   <div className="h-[280px] flex flex-col items-center justify-center gap-3">
-                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-[#E30613]"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-[#daff01]"></div>
                     <p className="text-[9px] font-extrabold text-gray-400 uppercase tracking-widest italic animate-pulse">Cargando disponibilidad...</p>
                   </div>
                 ) : (
@@ -1013,13 +1013,13 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                       const availability = getDayAvailability(day);
                       
                       // Clases según estado
-                      let bgClass = "bg-white dark:bg-black/30 border-gray-100 dark:border-white/5 hover:border-[#E30613]/50";
+                      let bgClass = "bg-white dark:bg-black/30 border-gray-100 dark:border-white/5 hover:border-[#daff01]/50";
                       if (!isCurrentMonth) {
                         bgClass = "bg-gray-50/50 dark:bg-black/10 border-transparent opacity-25 hover:opacity-100 hover:bg-white dark:hover:bg-black/30";
                       }
                       
                       if (isSelected) {
-                        bgClass = "bg-[#E30613] border-[#E30613] text-white hover:border-[#E30613] shadow-md shadow-red-600/10";
+                        bgClass = "bg-[#daff01] border-[#daff01] text-white hover:border-[#daff01] shadow-md shadow-red-600/10";
                       }
 
                       return (
@@ -1028,11 +1028,11 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                           type="button"
                           onClick={() => handleSelectDay(day)}
                           className={`min-h-[56px] p-1.5 rounded-xl border flex flex-col justify-between items-stretch transition-all relative group ${bgClass} ${
-                            isToday && !isSelected ? 'ring-2 ring-[#E30613]/40' : ''
+                            isToday && !isSelected ? 'ring-2 ring-[#daff01]/40' : ''
                           }`}
                         >
                           <span className={`text-[10px] font-bold self-start leading-none ${
-                            isSelected ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-[#E30613]'
+                            isSelected ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-[#daff01]'
                           }`}>
                             {day.getDate()}
                           </span>
@@ -1114,7 +1114,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
               <div className="lg:col-span-5 space-y-4">
                 <div>
                   <h3 className="text-xs font-extrabold text-[#182332] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#E30613]" />
+                    <Clock className="w-3.5 h-3.5 text-[#daff01]" />
                     Bloques para el {getSelectedDateWeekdayName()} {selectedDate}
                   </h3>
                   <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
@@ -1275,7 +1275,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                                   <button 
                                     type="button"
                                     onClick={() => window.open(`${window.location.origin}/reservar/${escenario.id}`, '_blank')}
-                                    className="h-7 px-2.5 bg-[#E30613]/10 hover:bg-[#E30613] hover:text-white text-[#E30613] rounded-lg text-[8px] font-bold uppercase tracking-wider transition-all border border-[#E30613]/20 hover:border-transparent"
+                                    className="h-7 px-2.5 bg-[#daff01]/10 hover:bg-[#daff01] hover:text-white text-[#daff01] rounded-lg text-[8px] font-bold uppercase tracking-wider transition-all border border-[#daff01]/20 hover:border-transparent"
                                   >
                                     Reservar
                                   </button>
@@ -1295,7 +1295,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
             <div className="pt-4 flex justify-end border-t border-gray-100 dark:border-white/5">
               <Button 
                 onClick={onClose}
-                className="w-full sm:w-auto bg-[#E30613] hover:bg-red-700 text-white font-bold uppercase text-[10px] h-11 px-10 rounded-xl shadow-md transition-all"
+                className="w-full sm:w-auto bg-[#daff01] hover:bg-[#c4e600] text-white font-bold uppercase text-[10px] h-11 px-10 rounded-xl shadow-md transition-all"
               >
                 Cerrar Horarios
               </Button>
@@ -1361,7 +1361,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
                 <select
                   value={selectedTeamId}
                   onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="w-full h-12 px-4 bg-gray-50 dark:bg-[#182332]/50 border border-gray-200 dark:border-white/10 rounded-xl text-xs font-bold text-[#182332] dark:text-white outline-none focus:border-[#E30613] transition-all"
+                  className="w-full h-12 px-4 bg-gray-50 dark:bg-[#182332]/50 border border-gray-200 dark:border-white/10 rounded-xl text-xs font-bold text-[#182332] dark:text-white outline-none focus:border-[#daff01] transition-all"
                 >
                   <option value="" className="text-gray-400">Seleccione un equipo...</option>
                   {teamsList.map((t) => {
@@ -1420,7 +1420,7 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
               <Button
                 onClick={() => handleConfirmBlockDateSlot(blockingSlot)}
                 disabled={blockType === 'team' && !selectedTeamId}
-                className="flex-[2] bg-[#E30613] hover:bg-red-700 text-white font-bold uppercase text-[10px] h-12 rounded-xl shadow-md transition-all flex items-center justify-center"
+                className="flex-[2] bg-[#daff01] hover:bg-[#c4e600] text-white font-bold uppercase text-[10px] h-12 rounded-xl shadow-md transition-all flex items-center justify-center"
               >
                 Confirmar Bloqueo
               </Button>
@@ -1443,3 +1443,5 @@ export default function EscenarioScheduleModal({ escenario, onClose, onSuccess, 
     </Modal>
   );
 }
+
+

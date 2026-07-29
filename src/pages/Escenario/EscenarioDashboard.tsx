@@ -418,7 +418,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
           <div className="flex gap-2 mt-2">
             <button 
               onClick={() => { setView('list'); setSelectedEscenario(null); }}
-              className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${view === 'list' ? 'bg-[#E30613] text-white shadow-sm' : 'bg-gray-100 dark:bg-white/5 text-gray-500 hover:text-gray-700'}`}
+              className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${view === 'list' ? 'bg-[#daff01] text-white shadow-sm' : 'bg-gray-100 dark:bg-white/5 text-gray-500 hover:text-gray-700'}`}
             >
               {profile?.rol === 'deportista' || profile?.rol === 'admin_club' ? 'Sedes Disponibles' : 'Mis Sedes'}
             </button>
@@ -450,13 +450,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <Building2 size={14} className="text-[#E30613]" />
+                      <Building2 size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">Clubes</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Activos vs. inactivos</p>
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#E30613] text-[10px] font-bold flex items-center gap-1">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#daff01] text-[10px] font-bold flex items-center gap-1">
                       Ver listado <ChevronLeft size={10} className="transform rotate-180" />
                     </span>
                     <button
@@ -490,7 +490,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                           cy="55"
                           r="40"
                           fill="transparent"
-                          stroke="var(--primary, #E30613)"
+                          stroke="var(--primary, #daff01)"
                           strokeWidth="9"
                           strokeDasharray={2 * Math.PI * 40}
                           strokeDashoffset={2 * Math.PI * 40 - (2 * Math.PI * 40 * (clubStats.active / clubStats.total))}
@@ -541,13 +541,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <Users size={14} className="text-[#E30613]" />
+                      <Users size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">Jugadores</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Activos vs. inactivos</p>
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#E30613] text-[10px] font-bold flex items-center gap-1">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#daff01] text-[10px] font-bold flex items-center gap-1">
                       Ver listado <ChevronLeft size={10} className="transform rotate-180" />
                     </span>
                     <button
@@ -581,7 +581,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                           cy="55"
                           r="40"
                           fill="transparent"
-                          stroke="var(--primary, #E30613)"
+                          stroke="var(--primary, #daff01)"
                           strokeWidth="9"
                           strokeDasharray={2 * Math.PI * 40}
                           strokeDashoffset={2 * Math.PI * 40 - (2 * Math.PI * 40 * (playerStats.active / playerStats.total))}
@@ -632,13 +632,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <User size={14} className="text-[#E30613]" />
+                      <User size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">Entrenadores</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Activos vs. inactivos</p>
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#E30613] text-[10px] font-bold flex items-center gap-1">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#daff01] text-[10px] font-bold flex items-center gap-1">
                       Ver listado <ChevronLeft size={10} className="transform rotate-180" />
                     </span>
                     <button
@@ -672,7 +672,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                           cy="55"
                           r="40"
                           fill="transparent"
-                          stroke="var(--primary, #E30613)"
+                          stroke="var(--primary, #daff01)"
                           strokeWidth="9"
                           strokeDasharray={2 * Math.PI * 40}
                           strokeDashoffset={2 * Math.PI * 40 - (2 * Math.PI * 40 * (coachStats.active / coachStats.total))}
@@ -723,13 +723,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <Trophy size={14} className="text-[#E30613]" />
+                      <Trophy size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">Ligas</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Activas vs. inactivas</p>
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#E30613] text-[10px] font-bold flex items-center gap-1">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#daff01] text-[10px] font-bold flex items-center gap-1">
                       Ver listado <ChevronLeft size={10} className="transform rotate-180" />
                     </span>
                     <button
@@ -763,7 +763,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                           cy="55"
                           r="40"
                           fill="transparent"
-                          stroke="var(--primary, #E30613)"
+                          stroke="var(--primary, #daff01)"
                           strokeWidth="9"
                           strokeDasharray={2 * Math.PI * 40}
                           strokeDashoffset={2 * Math.PI * 40 - (2 * Math.PI * 40 * (ligaStats.active / ligaStats.total))}
@@ -816,7 +816,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <CalendarIcon size={14} className="text-[#E30613]" />
+                      <CalendarIcon size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">Reservas</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Control de Reservas</p>
@@ -907,13 +907,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                 <div className="flex justify-between items-start mb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-white">
-                      <MessageCircle size={14} className="text-[#E30613]" />
+                      <MessageCircle size={14} className="text-[#daff01]" />
                       <span className="text-[11px] font-bold uppercase tracking-wider">PQRS</span>
                     </div>
                     <p className="text-[9px] text-gray-400 font-medium uppercase tracking-wider">Pendientes vs. Resueltas</p>
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#E30613] text-[10px] font-bold flex items-center gap-1">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#daff01] text-[10px] font-bold flex items-center gap-1">
                       Ver listado <ChevronLeft size={10} className="transform rotate-180" />
                     </span>
                     <button
@@ -947,7 +947,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                           cy="55"
                           r="40"
                           fill="transparent"
-                          stroke="var(--primary, #E30613)"
+                          stroke="var(--primary, #daff01)"
                           strokeWidth="9"
                           strokeDasharray={2 * Math.PI * 40}
                           strokeDashoffset={2 * Math.PI * 40 - (2 * Math.PI * 40 * (pqrsStats.resolved / pqrsStats.total))}
@@ -992,7 +992,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
         ) : (
           <div className="bg-gradient-to-r from-gray-50 to-gray-100/50 dark:from-[#182332]/20 dark:to-white/[0.02] border border-gray-100 dark:border-white/5 rounded-3xl p-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm animate-in fade-in duration-500">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-2xl shadow-sm shrink-0">
+              <div className="p-3 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-2xl shadow-sm shrink-0">
                 <LayoutGrid size={20} className="animate-pulse" />
               </div>
               <div>
@@ -1002,7 +1002,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
             </div>
             <button 
               onClick={() => setIsWidgetsOpen(true)}
-              className="px-4 py-2 bg-[#E30613] hover:bg-[#bd0f10] text-white text-[10px] font-black uppercase italic tracking-wider rounded-xl transition-all active:scale-95 shadow-sm"
+              className="px-4 py-2 bg-[#daff01] hover:bg-[#daff01] text-white text-[10px] font-black uppercase italic tracking-wider rounded-xl transition-all active:scale-95 shadow-sm"
             >
               Configurar
             </button>
@@ -1017,7 +1017,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
               Array.from({length: 3}).map((_, i) => <div key={i} className="h-[380px] bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-2xl animate-pulse" />)
           ) : escenarios.length === 0 ? (
             <div className="col-span-full bg-gray-50 dark:bg-black/20 border-2 border-dashed border-gray-200 dark:border-white/5 rounded-2xl p-16 text-center">
-              <div className="bg-[#E30613]/10 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"><Building2 className="w-10 h-10 text-[#E30613]" /></div>
+              <div className="bg-[#daff01]/10 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"><Building2 className="w-10 h-10 text-[#daff01]" /></div>
               <h3 className="text-xl font-bold text-[#182332] dark:text-white">Inventario Vacío</h3>
               <p className="text-gray-400 text-xs mt-2">Es momento de expandir tu territorio deportivo</p>
             </div>
@@ -1029,23 +1029,23 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                     <div className="space-y-2">
                       <h3 className="text-lg font-bold text-white tracking-tight leading-none">{esc.nombre}</h3>
                       <div className="flex items-center gap-2">
-                          <Badge className="bg-[#E30613] text-white border-none uppercase text-[8px] font-bold tracking-wider">{esc.deporte}</Badge>
+                          <Badge className="bg-[#daff01] text-white border-none uppercase text-[8px] font-bold tracking-wider">{esc.deporte}</Badge>
                           {esc.gestor && <span className="text-[9px] font-medium text-gray-400 flex items-center gap-1"><User size={10}/> {esc.gestor.nombre}</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/reservar/${esc.id}`); setSuccessMsg('Link copiado'); }} className="bg-white/10 p-2.5 rounded-xl hover:bg-[#E30613] hover:text-white text-white transition-all"><Share2 size={14} /></button>
+                      <button onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/reservar/${esc.id}`); setSuccessMsg('Link copiado'); }} className="bg-white/10 p-2.5 rounded-xl hover:bg-[#daff01] hover:text-white text-white transition-all"><Share2 size={14} /></button>
                       {(profile?.rol === 'admin_club' || profile?.rol === 'superadmin' || profile?.rol === 'jefatura') && (
                           <button onClick={() => handleOpenModal(esc)} className="bg-white/10 p-2.5 rounded-xl hover:bg-white hover:text-black text-white transition-all"><Edit2 size={14} /></button>
                       )}
                     </div>
                   </div>
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-[#E30613]/10 rounded-full blur-[40px] -mr-16 -mt-16" />
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[#daff01]/10 rounded-full blur-[40px] -mr-16 -mt-16" />
                 </div>
                 <div className="p-6 space-y-6">
                   <div className="space-y-4">
                       <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-white/5 rounded-xl border border-gray-100 dark:border-white/5">
-                          <MapPin size={16} className="text-[#E30613] shrink-0" />
+                          <MapPin size={16} className="text-[#daff01] shrink-0" />
                           <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400 tracking-wider truncate">{esc.direccion || 'Ubicación no declarada'}</span>
                       </div>
                   </div>
@@ -1093,7 +1093,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-1">Disciplina</label>
               <select 
                 name="deporte" 
-                className="w-full h-12 px-4 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-sm font-semibold text-gray-900 dark:text-white outline-none focus:border-[#E30613]" 
+                className="w-full h-12 px-4 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-sm font-semibold text-gray-900 dark:text-white outline-none focus:border-[#daff01]" 
                 value={formData.deporte} 
                 onChange={handleChange} 
                 required
@@ -1106,11 +1106,11 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
             </div>
           </div>
 
-          <div className="space-y-2 bg-[#E30613]/5 p-6 rounded-2xl border border-[#E30613]/10">
-            <label className="text-[10px] font-bold text-[#E30613] uppercase tracking-wider mb-2 block">Responsable del Recinto (Gestor)</label>
+          <div className="space-y-2 bg-[#daff01]/5 p-6 rounded-2xl border border-[#daff01]/10">
+            <label className="text-[10px] font-bold text-[#daff01] uppercase tracking-wider mb-2 block">Responsable del Recinto (Gestor)</label>
             <select 
               name="gestor_id" 
-              className="w-full h-12 px-4 bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-sm font-semibold text-gray-900 dark:text-white outline-none focus:border-[#E30613]" 
+              className="w-full h-12 px-4 bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-sm font-semibold text-gray-900 dark:text-white outline-none focus:border-[#daff01]" 
               value={formData.gestor_id} 
               onChange={handleChange}
             >
@@ -1129,7 +1129,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
           {/* SECCIÓN STAFF Y SUPERVISIÓN */}
           <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-white/5">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-[#E30613]" />
+              <ShieldCheck size={16} className="text-[#daff01]" />
               <h4 className="text-[10px] font-bold text-[#182332] dark:text-white uppercase tracking-wider">Staff & Supervisión Técnica</h4>
             </div>
             
@@ -1148,7 +1148,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
           {/* SECCIÓN CANCHAS */}
           <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-white/5">
             <div className="flex items-center gap-2">
-              <LayoutGrid size={16} className="text-[#E30613]" />
+              <LayoutGrid size={16} className="text-[#daff01]" />
               <h4 className="text-[10px] font-bold text-[#182332] dark:text-white uppercase tracking-wider">Configuración de Canchas / Áreas</h4>
             </div>
 
@@ -1199,13 +1199,13 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
         />
       )}
       {successMsg && <Toast message={successMsg} onClose={() => setSuccessMsg(null)} />}
-      <style>{` .custom-scrollbar::-webkit-scrollbar { width: 6px; } .custom-scrollbar::-webkit-scrollbar-thumb { background: #E30613; border-radius: 10px; } `}</style>
+      <style>{` .custom-scrollbar::-webkit-scrollbar { width: 6px; } .custom-scrollbar::-webkit-scrollbar-thumb { background: #daff01; border-radius: 10px; } `}</style>
 
       {/* Botón Flotante de Widgets */}
       <div className="fixed bottom-6 right-6 z-50">
         <button
           onClick={() => setIsWidgetsOpen(true)}
-          className="flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#E30613] to-[#bd0f10] text-white font-black uppercase italic tracking-wider text-[10px] rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
+          className="flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#daff01] to-[#daff01] text-white font-black uppercase italic tracking-wider text-[10px] rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
         >
           <LayoutGrid size={14} className="animate-pulse" />
           Widgets
@@ -1226,7 +1226,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
               {/* Encabezado del Drawer */}
               <div className="p-6 border-b border-gray-100 dark:border-white/5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <LayoutGrid size={18} className="text-[#E30613]" />
+                  <LayoutGrid size={18} className="text-[#daff01]" />
                   <h2 className="text-sm font-black text-[#182332] dark:text-white uppercase italic tracking-wider">Widgets</h2>
                 </div>
                 <button 
@@ -1247,7 +1247,7 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
                     return (
                       <div key={w.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-2xl">
                         <div className="flex items-center gap-3">
-                          <div className="p-2.5 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl">
+                          <div className="p-2.5 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl">
                             <Icon size={16} />
                           </div>
                           <div>
@@ -1279,3 +1279,4 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
 };
 
 export default EscenarioDashboard;
+

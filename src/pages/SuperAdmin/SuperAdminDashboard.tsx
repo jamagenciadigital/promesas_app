@@ -194,12 +194,12 @@ export default function SuperAdminDashboard() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#182332] tracking-tight">Panel General</h1>
+          <h1 className="text-2xl font-bold text-[#182332] dark:text-white tracking-tight">Panel General</h1>
           <p className="text-sm text-gray-400 mt-1">Métricas maestras de la plataforma</p>
         </div>
-        <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-full">
+        <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 px-4 py-2 rounded-full">
           <Activity size={14} className="text-emerald-500 animate-pulse" />
-          <span className="text-[11px] font-semibold text-emerald-600">Sistema en Vivo</span>
+          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">Sistema en Vivo</span>
         </div>
       </div>
 
@@ -207,10 +207,10 @@ export default function SuperAdminDashboard() {
         <div className="animate-pulse space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-gray-100 rounded-2xl"></div>
+              <div key={i} className="h-32 bg-gray-100 dark:bg-white/5 rounded-2xl"></div>
             ))}
           </div>
-          <div className="h-96 bg-gray-100 rounded-2xl"></div>
+          <div className="h-96 bg-gray-100 dark:bg-white/5 rounded-2xl"></div>
         </div>
       ) : (
         <>
@@ -229,7 +229,7 @@ export default function SuperAdminDashboard() {
             </div>
 
             {/* Cartera */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+            <div className="bg-white dark:bg-[#16171b] p-6 rounded-2xl border border-gray-100 dark:border-white/10 relative overflow-hidden group hover:shadow-md transition-shadow">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
                 <Wallet size={56} className="text-amber-500" />
               </div>
@@ -239,37 +239,37 @@ export default function SuperAdminDashboard() {
             </div>
 
             {/* Comisiones */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+            <div className="bg-white dark:bg-[#16171b] p-6 rounded-2xl border border-gray-100 dark:border-white/10 relative overflow-hidden group hover:shadow-md transition-shadow">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
-                <Trophy size={56} className="text-[#E30613]" />
+                <Trophy size={56} className="text-[#daff01]" />
               </div>
               <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Comisiones Pendientes</p>
-              <h3 className="text-2xl font-bold text-[#E30613]">{formatCurrency(stats.totalComisiones)}</h3>
+              <h3 className="text-2xl font-bold text-[#daff01]">{formatCurrency(stats.totalComisiones)}</h3>
               <p className="text-[10px] font-medium text-gray-400 mt-3">Lo que los clubes deben al sistema</p>
             </div>
 
             {/* Total Usuarios — Accent Card */}
-            <div className="bg-[#E30613] p-6 rounded-2xl relative overflow-hidden group">
+            <div className="bg-[#daff01] p-6 rounded-2xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-4 opacity-20 group-hover:scale-110 transition-transform">
-                <Users size={56} className="text-white" />
+                <Users size={56} className="text-gray-900" />
               </div>
-              <p className="text-[11px] font-semibold text-white/70 uppercase tracking-wider mb-2">Total Usuarios</p>
-              <h3 className="text-2xl font-bold text-white">{stats.perfiles}</h3>
-              <p className="text-[10px] font-medium text-white/50 mt-3">Registrados en la plataforma</p>
+              <p className="text-[11px] font-semibold text-gray-900/70 uppercase tracking-wider mb-2">Total Usuarios</p>
+              <h3 className="text-2xl font-bold text-gray-900">{stats.perfiles}</h3>
+              <p className="text-[10px] font-medium text-gray-900/60 mt-3">Registrados en la plataforma</p>
             </div>
           </div>
 
           {/* Row 2: Main Content */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Finanzas por Club */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-              <div className="p-6 border-b border-gray-50 flex items-center justify-between">
+            <div className="lg:col-span-2 bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
+              <div className="p-6 border-b border-gray-50 dark:border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-emerald-50 rounded-xl">
+                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl">
                     <TrendingUp className="text-emerald-500 w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#182332]">Finanzas por Club</h2>
+                    <h2 className="text-base font-bold text-[#182332] dark:text-white">Finanzas por Club</h2>
                     <p className="text-[11px] text-gray-400 mt-0.5">Desglose de recaudado vs deuda</p>
                   </div>
                 </div>
@@ -277,23 +277,23 @@ export default function SuperAdminDashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-gray-50/80 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                    <tr className="bg-gray-50/80 dark:bg-white/5 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                       <th className="px-6 py-3">Club</th>
                       <th className="px-6 py-3">Pagado</th>
                       <th className="px-6 py-3">Cartera</th>
                       <th className="px-6 py-3">Efectividad</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-gray-50 dark:divide-white/10">
                     {clubFinancials.map((club, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-6 py-4 font-semibold text-[#182332] text-sm">{club.nombre}</td>
+                      <tr key={idx} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
+                        <td className="px-6 py-4 font-semibold text-[#182332] dark:text-white text-sm">{club.nombre}</td>
                         <td className="px-6 py-4 text-emerald-500 font-semibold text-sm">{formatCurrency(club.pagado)}</td>
                         <td className="px-6 py-4 text-amber-500 font-semibold text-sm">{formatCurrency(club.pendiente)}</td>
                         <td className="px-6 py-4">
-                           <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                           <div className="w-full h-1.5 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-[#E30613] rounded-full transition-all" 
+                                className="h-full bg-[#daff01] rounded-full transition-all" 
                                 style={{ width: `${(club.pagado + club.pendiente) > 0 ? (club.pagado / (club.pagado + club.pendiente)) * 100 : 0}%` }}
                               />
                            </div>
@@ -309,17 +309,17 @@ export default function SuperAdminDashboard() {
             <div className="space-y-4">
               {/* Stat Cards */}
               {[
-                { label: 'Entrenadores', value: stats.entrenadores, icon: UserCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
-                { label: 'Padres', value: stats.padres, icon: Users, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-                { label: 'Jefatura', value: stats.jefatura, icon: ShieldCheck, color: 'text-amber-500', bg: 'bg-amber-50' },
+                { label: 'Entrenadores', value: stats.entrenadores, icon: UserCheck, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-500/10' },
+                { label: 'Padres', value: stats.padres, icon: Users, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
+                { label: 'Jefatura', value: stats.jefatura, icon: ShieldCheck, color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-500/10' },
               ].map((item, idx) => (
-                <div key={idx} className="bg-white p-5 rounded-2xl border border-gray-100 flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div key={idx} className="bg-white dark:bg-[#16171b] p-5 rounded-2xl border border-gray-100 dark:border-white/10 flex items-center gap-4 hover:shadow-md transition-shadow">
                   <div className={`w-12 h-12 ${item.bg} rounded-xl flex items-center justify-center ${item.color}`}>
                     <item.icon size={22} />
                   </div>
                   <div>
                     <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{item.label}</p>
-                    <h4 className="text-xl font-bold text-[#182332]">{item.value}</h4>
+                    <h4 className="text-xl font-bold text-[#182332] dark:text-white">{item.value}</h4>
                   </div>
                 </div>
               ))}
@@ -327,52 +327,52 @@ export default function SuperAdminDashboard() {
               {/* Jugadores — Clickable */}
               <button 
                 onClick={() => navigate('/superadmin/jugadores')}
-                className="w-full text-left bg-red-50 p-5 rounded-2xl border border-red-100 flex items-center gap-4 hover:bg-red-100/50 hover:shadow-md transition-all"
+                className="w-full text-left bg-red-50 dark:bg-[#16171b] p-5 rounded-2xl border border-red-100 dark:border-red-500/20 flex items-center gap-4 hover:bg-red-100/50 dark:hover:bg-red-500/10 hover:shadow-md transition-all"
               >
-                <div className="w-12 h-12 bg-[#E30613] rounded-xl flex items-center justify-center text-white">
+                <div className="w-12 h-12 bg-[#daff01] rounded-xl flex items-center justify-center text-white">
                   <Trophy size={22} />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold text-gray-600 uppercase tracking-wider">Jugadores</p>
+                    <p className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Jugadores</p>
                     <ExternalLink size={12} className="text-gray-400" />
                   </div>
-                  <h4 className="text-xl font-bold text-[#182332]">{stats.jugadores}</h4>
+                  <h4 className="text-xl font-bold text-[#182332] dark:text-white">{stats.jugadores}</h4>
                 </div>
               </button>
 
               {/* Equipos */}
-              <div className="bg-white p-5 rounded-2xl border border-gray-100 flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500">
+              <div className="bg-white dark:bg-[#16171b] p-5 rounded-2xl border border-gray-100 dark:border-white/10 flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-500">
                   <Building2 size={22} />
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Equipos</p>
-                  <h4 className="text-xl font-bold text-[#182332]">{stats.equipos}</h4>
+                  <h4 className="text-xl font-bold text-[#182332] dark:text-white">{stats.equipos}</h4>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Row 3: Activity Log */}
-          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-            <div className="p-6 border-b border-gray-50 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
+            <div className="p-6 border-b border-gray-50 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-[#182332] rounded-xl">
                   <Clock className="text-white w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#182332]">Bitácora de Registros</h2>
+                  <h2 className="text-base font-bold text-[#182332] dark:text-white">Bitácora de Registros</h2>
                   <p className="text-[11px] text-gray-400 mt-0.5">Historial de nuevos usuarios en la plataforma</p>
                 </div>
               </div>
-              <button className="text-[11px] font-semibold text-gray-400 hover:text-[#E30613] transition-colors tracking-wide">Ver Todo</button>
+              <button className="text-[11px] font-semibold text-gray-400 hover:text-[#daff01] transition-colors tracking-wide">Ver Todo</button>
             </div>
             
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="bg-gray-50/80 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                  <tr className="bg-gray-50/80 dark:bg-white/5 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                     <th className="px-6 py-3">Usuario</th>
                     <th className="px-6 py-3">Rol</th>
                     <th className="px-6 py-3">Club</th>
@@ -380,33 +380,33 @@ export default function SuperAdminDashboard() {
                     <th className="px-6 py-3">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-gray-50 dark:divide-white/10">
                   {recentLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-gray-50/50 transition-colors">
+                    <tr key={log.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                            <div className="w-9 h-9 rounded-xl bg-[#182332] flex items-center justify-center text-white font-bold text-sm">
                               {log.nombre?.charAt(0) || <UserPlus size={14} />}
                            </div>
                            <div>
-                              <p className="text-sm font-semibold text-[#182332]">{log.nombre || 'Sin nombre'}</p>
+                              <p className="text-sm font-semibold text-[#182332] dark:text-white">{log.nombre || 'Sin nombre'}</p>
                               <p className="text-[11px] text-gray-400">{log.email}</p>
                            </div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-semibold uppercase tracking-wide">
+                        <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 text-[10px] font-semibold uppercase tracking-wide">
                           {log.rol}
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <p className="text-sm font-medium text-gray-600">
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                           {log.club?.nombre || 'Admin Sistema'}
                         </p>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col">
-                          <p className="text-sm text-gray-700">
+                          <p className="text-sm text-gray-700 dark:text-gray-300">
                             {format(new Date(log.created_at), "d 'de' MMMM", { locale: es })}
                           </p>
                           <p className="text-[11px] text-gray-400">
@@ -415,7 +415,7 @@ export default function SuperAdminDashboard() {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-semibold w-fit">
+                         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[10px] font-semibold w-fit">
                             <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                             Verificado
                          </div>
@@ -431,3 +431,4 @@ export default function SuperAdminDashboard() {
     </div>
   );
 }
+

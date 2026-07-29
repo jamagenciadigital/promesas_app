@@ -283,7 +283,7 @@ export default function ClubList() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#182332] tracking-tight">Clubes Deportivos</h1>
+          <h1 className="text-2xl font-bold text-[#182332] dark:text-white tracking-tight">Clubes Deportivos</h1>
           <p className="text-sm text-gray-400 mt-1">Control Maestro de Organizaciones</p>
         </div>
         <div className="flex items-center gap-2 bg-[#182332] px-4 py-2 rounded-full">
@@ -303,30 +303,30 @@ export default function ClubList() {
             placeholder="Buscar club..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-11 bg-white border border-gray-200 rounded-2xl pl-11 pr-4 text-sm focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 placeholder-gray-400 transition-all"
+            className="w-full h-11 bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl pl-11 pr-4 text-sm focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-all"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+      <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
         {loading ? (
           <div className="py-20 flex items-center justify-center">
-            <div className="w-10 h-10 border-3 border-gray-100 border-t-[#182332] rounded-full animate-spin"></div>
+            <div className="w-10 h-10 border-3 border-gray-100 dark:border-white/10 border-t-[#182332] dark:border-t-[var(--primary)] rounded-full animate-spin"></div>
           </div>
         ) : filteredClubs.length === 0 ? (
           <div className="py-16 flex flex-col items-center justify-center text-center px-4">
-            <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-gray-50 dark:bg-white/5 rounded-2xl flex items-center justify-center mb-4">
               <Building2 className="w-8 h-8 text-gray-300" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">No se encontraron clubes</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No se encontraron clubes</h3>
             <p className="text-sm text-gray-400 mt-1">Ajusta los filtros de búsqueda</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50/80">
+                <tr className="bg-gray-50/80 dark:bg-white/5">
                   <th className="px-6 py-4 text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Organización</th>
                   <th className="px-6 py-4 text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Estado</th>
                   <th className="px-6 py-4 text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Deporte / Plan</th>
@@ -336,16 +336,16 @@ export default function ClubList() {
                   <th className="px-6 py-4 text-right text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-gray-50 dark:divide-white/10">
                 {filteredClubs.map((club) => (
-                  <tr key={club.id} className="hover:bg-gray-50/50 transition-colors">
+                  <tr key={club.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-[#182332] flex items-center justify-center text-white font-bold text-sm">
                           {club.nombre.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-gray-900">{club.nombre}</p>
+                          <p className="text-sm font-semibold text-gray-900 dark:text-white">{club.nombre}</p>
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <MapPin size={10} className="text-gray-400" />
                             <p className="text-[10px] font-medium text-gray-400">{club.ciudad || '---'}, {club.pais || '---'}</p>
@@ -356,8 +356,8 @@ export default function ClubList() {
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold ${
                         club.estado === 'suspendido'
-                        ? 'bg-red-50 text-red-600'
-                        : 'bg-emerald-50 text-emerald-600'
+                        ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-300'
+                        : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
                       }`}>
                         <div className={`w-1.5 h-1.5 rounded-full ${club.estado === 'suspendido' ? 'bg-red-500' : 'bg-emerald-500'}`} />
                         {club.estado === 'suspendido' ? 'Suspendido' : 'Activo'}
@@ -365,7 +365,7 @@ export default function ClubList() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-600">{club.deportes?.nombre || 'General'}</p>
+                        <p className="text-xs font-medium text-gray-600 dark:text-gray-300">{club.deportes?.nombre || 'General'}</p>
                         <p className="text-[10px] text-gray-400">{club.planes_suscripcion?.nombre || 'Plan Legacy'}</p>
                       </div>
                     </td>
@@ -388,21 +388,21 @@ export default function ClubList() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleVisualize(club)}
-                          className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:scale-110 transition-all hover:bg-blue-50 hover:text-blue-500"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 rounded-lg hover:scale-110 transition-all hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-500"
                           title="Visualizar Panel"
                         >
                           <LayoutDashboard size={16} />
                         </button>
                         <button
                           onClick={() => openEditModal(club)}
-                          className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:scale-110 transition-all hover:bg-blue-50 hover:text-blue-500"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 rounded-lg hover:scale-110 transition-all hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-500"
                           title="Editar"
                         >
                           <Settings size={16} />
                         </button>
                         <button
                           onClick={() => openViewModal(club)}
-                          className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:scale-110 transition-all hover:bg-purple-50 hover:text-purple-500"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 rounded-lg hover:scale-110 transition-all hover:bg-purple-50 dark:hover:bg-purple-500/10 hover:text-purple-500"
                           title="Ver ficha"
                         >
                           <Eye size={16} />
@@ -412,15 +412,15 @@ export default function ClubList() {
                           disabled={updating === club.id}
                           className={`p-2 rounded-lg transition-all hover:scale-110 ${
                             club.estado === 'suspendido'
-                            ? 'bg-gray-50 text-gray-400 hover:bg-emerald-50 hover:text-emerald-500'
-                            : 'bg-gray-50 text-gray-400 hover:bg-amber-50 hover:text-amber-500'
+                            ? 'bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-500'
+                            : 'bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-500'
                           }`}
                         >
                           {club.estado === 'suspendido' ? <CheckCircle2 size={16} /> : <ShieldAlert size={16} />}
                         </button>
                         <button
                           onClick={() => openDeleteSecurity(club)}
-                          className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:scale-110 transition-all hover:bg-red-50 hover:text-red-500"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 rounded-lg hover:scale-110 transition-all hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500"
                           title="Eliminar"
                         >
                           <Trash2 size={16} />
@@ -461,29 +461,29 @@ export default function ClubList() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-gray-50 rounded-xl">
+              <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl">
                 <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Ubicación</p>
-                <p className="text-sm font-medium text-gray-900 mt-0.5">{selectedClub.ciudad || '---'}, {selectedClub.pais || '---'}</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{selectedClub.ciudad || '---'}, {selectedClub.pais || '---'}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-xl">
+              <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl">
                 <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Deporte</p>
-                <p className="text-sm font-medium text-gray-900 mt-0.5">{selectedClub.deportes?.nombre || 'General'}</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{selectedClub.deportes?.nombre || 'General'}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-xl col-span-2">
+              <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl col-span-2">
                 <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Dirección</p>
-                <p className="text-sm font-medium text-gray-900 mt-0.5">{selectedClub.direccion || 'No registrada'}</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{selectedClub.direccion || 'No registrada'}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-xl">
+              <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl">
                 <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Contacto</p>
-                <p className="text-sm font-medium text-gray-900 mt-0.5">{selectedClub.telefono || '---'}</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{selectedClub.telefono || '---'}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-xl">
+              <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl">
                 <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Plan Actual</p>
-                <p className="text-sm font-medium text-gray-900 mt-0.5">{selectedClub.planes_suscripcion?.nombre || 'Legacy'}</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{selectedClub.planes_suscripcion?.nombre || 'Legacy'}</p>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-white/10">
               <Button variant="ghost" className="rounded-xl" onClick={() => setIsViewModalOpen(false)}>
                 Cerrar
               </Button>
@@ -503,16 +503,16 @@ export default function ClubList() {
             label="Nombre de la organización"
             value={editForm.nombre}
             onChange={(e) => setEditForm({ ...editForm, nombre: e.target.value })}
-            className="h-12 bg-gray-50 border border-gray-200 rounded-xl font-medium"
+            className="h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl font-medium dark:text-white"
             required
             icon={<Building2 size={18} />}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 ml-1">Deporte</label>
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 ml-1">Deporte</label>
               <select
-                className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900"
+                className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 dark:text-white"
                 value={editForm.deporte_id}
                 onChange={(e) => setEditForm({ ...editForm, deporte_id: e.target.value })}
                 required
@@ -525,9 +525,9 @@ export default function ClubList() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 ml-1">Plan de Suscripción</label>
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 ml-1">Plan de Suscripción</label>
               <select
-                className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900"
+                className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 dark:text-white"
                 value={editForm.plan_id}
                 onChange={(e) => setEditForm({ ...editForm, plan_id: e.target.value })}
               >
@@ -553,7 +553,7 @@ export default function ClubList() {
       {/* Confirmación Suspensión/Activación */}
       {confirmAction.isOpen && confirmAction.club && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-xl text-center animate-in zoom-in-95 duration-300">
+          <div className="bg-white dark:bg-[#16171b] rounded-2xl p-8 max-w-md w-full shadow-xl text-center animate-in zoom-in-95 duration-300 border border-gray-100 dark:border-white/10">
             <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 ${
               confirmAction.action === 'suspender'
               ? 'bg-red-50 text-red-500'
@@ -561,11 +561,11 @@ export default function ClubList() {
             }`}>
               {confirmAction.action === 'suspender' ? <ShieldAlert size={28} /> : <CheckCircle2 size={28} />}
             </div>
-            <h3 className="text-xl font-bold text-[#182332] mb-2">
+            <h3 className="text-xl font-bold text-[#182332] dark:text-white mb-2">
               {confirmAction.action === 'suspender' ? 'Confirmar Suspensión' : 'Activar Organización'}
             </h3>
             <p className="text-sm text-gray-500 mb-8">
-              ¿Estás seguro de que deseas <strong>{confirmAction.action}</strong> el club <span className="font-semibold text-gray-900">"{confirmAction.club.nombre}"</span>?
+              ¿Estás seguro de que deseas <strong>{confirmAction.action}</strong> el club <span className="font-semibold text-gray-900 dark:text-white">"{confirmAction.club.nombre}"</span>?
             </p>
             <div className="flex flex-col gap-3">
               <button
@@ -578,7 +578,7 @@ export default function ClubList() {
               </button>
               <button
                 onClick={() => setConfirmAction({ isOpen: false, club: null, action: 'suspender' })}
-                className="w-full py-3 px-6 font-semibold text-gray-400 hover:text-gray-900 transition-colors"
+                className="w-full py-3 px-6 font-semibold text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 Cancelar
               </button>
@@ -598,7 +598,7 @@ export default function ClubList() {
             <AlertTriangle size={24} className="text-red-500 shrink-0" />
             <div>
               <p className="text-xs font-semibold text-red-600 uppercase tracking-wider">Advertencia de Seguridad</p>
-              <p className="text-sm font-medium text-gray-900 mt-0.5">
+              <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">
                 Estás a punto de eliminar permanentemente el club "{deleteSecurity.club?.nombre}".
               </p>
             </div>
@@ -615,13 +615,13 @@ export default function ClubList() {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-gray-700 ml-1">Confirmar Identidad (Contraseña)</label>
+            <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 ml-1">Confirmar Identidad (Contraseña)</label>
             <input
               type="password"
               placeholder="Ingresar contraseña de SuperAdmin"
               value={deleteSecurity.password}
               onChange={(e) => setDeleteSecurity({ ...deleteSecurity, password: e.target.value as any })}
-              className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent text-gray-900"
+              className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent text-gray-900 dark:text-white"
             />
           </div>
 

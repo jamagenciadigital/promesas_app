@@ -37,12 +37,12 @@ const THEME_PRESETS: { name: string; theme: ClubTheme; swatch: string }[] = [
   {
     name: 'Tradicional Rojo',
     theme: {
-      sidebar_bg: '#bd0f10', sidebar_text: '#ffffff', sidebar_hover_bg: 'rgba(255,255,255,0.1)',
-      sidebar_active_bg: '#ffffff', sidebar_active_text: '#bd0f10',
+      sidebar_bg: '#daff01', sidebar_text: '#ffffff', sidebar_hover_bg: 'rgba(255,255,255,0.1)',
+      sidebar_active_bg: '#ffffff', sidebar_active_text: '#daff01',
       button_bg: '#182332', button_text: '#ffffff', button_hover: '#202f43',
       login_bg: '#000000', primary_color: '#CCFF00',
     },
-    swatch: '#E30613',
+    swatch: '#daff01',
   },
   {
     name: 'Oceánico Azul',
@@ -291,7 +291,7 @@ export default function JefaturaUsuarios() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -589,3 +589,4 @@ export default function JefaturaUsuarios() {
     </div>
   );
 }
+

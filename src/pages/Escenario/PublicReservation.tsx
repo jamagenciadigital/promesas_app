@@ -240,7 +240,7 @@ export default function PublicReservation() {
     const value = formData[campo.id] || '';
     const setValue = (val: string) => setFormData(prev => ({ ...prev, [campo.id]: val }));
 
-    const baseClass = "w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-semibold text-[#182332] outline-none focus:border-[#E30613] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300";
+    const baseClass = "w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-semibold text-[#182332] outline-none focus:border-[#daff01] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300";
 
     if (campo.tipo === 'textarea') {
       return (
@@ -290,7 +290,7 @@ export default function PublicReservation() {
   if (loading) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="flex items-center gap-3">
-        <div className="w-5 h-5 border-2 border-[#E30613] border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#daff01] border-t-transparent rounded-full animate-spin" />
         <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">Cargando...</span>
       </div>
     </div>
@@ -300,7 +300,7 @@ export default function PublicReservation() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center space-y-4">
         <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto">
-          <AlertCircle className="w-8 h-8 text-[#E30613]" />
+          <AlertCircle className="w-8 h-8 text-[#daff01]" />
         </div>
         <p className="text-lg font-bold text-gray-900">Escenario no encontrado</p>
         <p className="text-sm text-gray-500">Verifica el enlace e intenta de nuevo</p>
@@ -340,7 +340,7 @@ export default function PublicReservation() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-[#E30613] rounded-xl flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 bg-[#daff01] rounded-xl flex items-center justify-center shadow-sm">
               <Trophy className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -354,7 +354,7 @@ export default function PublicReservation() {
             </div>
           </div>
           <div className="flex items-center gap-3 px-4 py-2 bg-gray-50 rounded-xl border border-gray-100">
-            <span className="text-[10px] font-bold text-[#E30613] uppercase tracking-wider">{escenario.deporte}</span>
+            <span className="text-[10px] font-bold text-[#daff01] uppercase tracking-wider">{escenario.deporte}</span>
             <span className="h-3 w-px bg-gray-200" />
             <span className="text-[10px] font-semibold text-gray-400">Reserva Pública</span>
           </div>
@@ -369,20 +369,20 @@ export default function PublicReservation() {
               <div className="flex items-center gap-3">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
                   step >= s.id 
-                    ? 'bg-[#E30613] text-white shadow-sm' 
+                    ? 'bg-[#daff01] text-white shadow-sm' 
                     : 'bg-gray-100 text-gray-400'
                 }`}>
                   {step > s.id ? <CheckCircle2 size={14} /> : s.id}
                 </div>
                 <div className="hidden sm:block">
                   <p className={`text-[10px] font-bold uppercase tracking-wider ${
-                    step >= s.id ? 'text-[#E30613]' : 'text-gray-400'
+                    step >= s.id ? 'text-[#daff01]' : 'text-gray-400'
                   }`}>{s.title}</p>
                 </div>
               </div>
               {i < STEPS.length - 1 && (
                 <div className={`flex-1 h-px min-w-[24px] ${
-                  step > s.id ? 'bg-[#E30613]' : 'bg-gray-200'
+                  step > s.id ? 'bg-[#daff01]' : 'bg-gray-200'
                 }`} />
               )}
             </React.Fragment>
@@ -404,7 +404,7 @@ export default function PublicReservation() {
                 {escenario.descripcion && (
                   <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 col-span-1 md:col-span-2">
                     <div className="flex items-start gap-3">
-                      <Info className="w-4 h-4 text-[#E30613] mt-0.5 shrink-0" />
+                      <Info className="w-4 h-4 text-[#daff01] mt-0.5 shrink-0" />
                       <div>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Descripción</p>
                         <p className="text-sm text-[#182332] leading-relaxed">{escenario.descripcion}</p>
@@ -415,7 +415,7 @@ export default function PublicReservation() {
                 {escenario.capacidad && (
                   <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
                     <div className="flex items-center gap-3">
-                      <UsersIcon className="w-5 h-5 text-[#E30613]" />
+                      <UsersIcon className="w-5 h-5 text-[#daff01]" />
                       <div>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Capacidad</p>
                         <p className="text-lg font-bold text-[#182332]">{escenario.capacidad} personas</p>
@@ -428,7 +428,7 @@ export default function PublicReservation() {
               {/* Formulario dinámico */}
               <div className="bg-gray-50 rounded-2xl p-6 md:p-8 border border-gray-200">
                 <div className="flex items-center gap-2 mb-6">
-                  <div className="w-1 h-5 bg-[#E30613] rounded-full" />
+                  <div className="w-1 h-5 bg-[#daff01] rounded-full" />
                   <h3 className="text-xs font-bold text-[#182332] uppercase tracking-wider">Tus Datos</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -436,7 +436,7 @@ export default function PublicReservation() {
                     <div key={campo.id} className={campo.tipo === 'textarea' ? 'md:col-span-2' : ''}>
                       <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                         {campo.label}
-                        {campo.requerido && <span className="text-[#E30613] ml-1">*</span>}
+                        {campo.requerido && <span className="text-[#daff01] ml-1">*</span>}
                       </label>
                       {renderCampoInput(campo)}
                     </div>
@@ -449,7 +449,7 @@ export default function PublicReservation() {
                   onClick={() => {
                     if (validateStep1()) setStep(2);
                   }}
-                  className="bg-[#E30613] text-white font-bold px-12 h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
+                  className="bg-[#daff01] text-white font-bold px-12 h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
                 >
                   Ver Disponibilidad <ChevronRight className="w-4 h-4" />
                 </Button>
@@ -463,7 +463,7 @@ export default function PublicReservation() {
               <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap justify-between items-center bg-gray-50 p-6 rounded-2xl border border-gray-200 gap-6">
                 <div className="text-center md:text-left">
                   <h2 className="text-xl font-bold text-[#182332]">Agenda del Escenario</h2>
-                  <p className="text-[#E30613] text-[10px] font-bold uppercase tracking-wider mt-1">
+                  <p className="text-[#daff01] text-[10px] font-bold uppercase tracking-wider mt-1">
                     Semana del {startOfWeek.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export default function PublicReservation() {
                         onClick={() => { setSelectedCancha(c.id); setSelectedSlots([]); }}
                         className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${
                           selectedCancha === c.id 
-                          ? 'bg-[#E30613] border-[#E30613] text-white shadow-sm' 
+                          ? 'bg-[#daff01] border-[#daff01] text-white shadow-sm' 
                           : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300'
                         }`}
                       >
@@ -491,7 +491,7 @@ export default function PublicReservation() {
                     <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
                   </button>
                   <div className="px-4 py-2 bg-gray-50 rounded-lg border border-gray-100 flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-[#E30613]" />
+                    <CalendarDays className="w-4 h-4 text-[#daff01]" />
                     <span className="text-[10px] font-bold text-[#182332] hidden sm:block">Filtro Semanal</span>
                   </div>
                   <button onClick={() => changeWeek(1)} className="p-2.5 hover:bg-gray-100 rounded-lg transition-colors">
@@ -510,7 +510,7 @@ export default function PublicReservation() {
                   return (
                     <div key={idx} className={`flex flex-col min-w-0 ${isToday ? 'relative z-20' : ''}`}>
                       <div className={`text-center p-4 rounded-xl border mb-3 transition-colors ${
-                        isToday ? 'bg-[#E30613] border-[#E30613] text-white shadow-sm' : 'bg-white border-gray-200 text-[#182332]'
+                        isToday ? 'bg-[#daff01] border-[#daff01] text-white shadow-sm' : 'bg-white border-gray-200 text-[#182332]'
                       }`}>
                         <p className={`text-[9px] font-bold uppercase tracking-wider ${isToday ? 'text-white/70' : 'text-gray-400'}`}>{dayName}</p>
                         <p className="text-xl font-bold leading-tight">{date.getDate()}</p>
@@ -542,7 +542,7 @@ export default function PublicReservation() {
                               className={`group relative p-3 rounded-xl border transition-all overflow-hidden ${
                                 isBlocked ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed' :
                                 occupied ? 'bg-white border-transparent opacity-20 cursor-not-allowed' :
-                                isSelected ? 'bg-[#E30613] border-[#E30613] text-white shadow-sm' :
+                                isSelected ? 'bg-[#daff01] border-[#daff01] text-white shadow-sm' :
                                 'bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:shadow-sm'
                               }`}
                             >
@@ -550,7 +550,7 @@ export default function PublicReservation() {
                                 {isBlocked ? (
                                   <Lock className="w-3 h-3 mb-1.5 text-gray-400" />
                                 ) : (
-                                  <Clock className={`w-3 h-3 mb-1.5 ${isSelected ? 'text-white' : 'text-[#E30613]'}`} />
+                                  <Clock className={`w-3 h-3 mb-1.5 ${isSelected ? 'text-white' : 'text-[#daff01]'}`} />
                                 )}
                                 <p className="text-[11px] font-bold leading-none">{h.hora_inicio.substring(0,5)}</p>
                                 
@@ -588,7 +588,7 @@ export default function PublicReservation() {
                   <div className="flex items-baseline gap-3">
                     <span className="text-2xl font-bold text-[#182332]">{selectedSlots.length} Bloques</span>
                     <span className="text-[10px] font-semibold text-gray-400">X</span>
-                    <span className="text-2xl font-bold text-[#E30613]">
+                    <span className="text-2xl font-bold text-[#daff01]">
                       ${new Intl.NumberFormat().format(selectedSlots.reduce((a,c) => a + (c.precio_particular || c.precio || 0), 0))}
                     </span>
                   </div>
@@ -603,7 +603,7 @@ export default function PublicReservation() {
                   <Button 
                     disabled={selectedSlots.length === 0} 
                     onClick={() => setStep(3)} 
-                    className="flex-1 md:px-10 h-12 bg-[#E30613] text-white font-bold rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
+                    className="flex-1 md:px-10 h-12 bg-[#daff01] text-white font-bold rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
                   >
                     Confirmar Horarios <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -617,7 +617,7 @@ export default function PublicReservation() {
             <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
               <div className="text-center space-y-3">
                 <div className="inline-block px-8 py-4 bg-red-50 border border-red-200 rounded-2xl">
-                  <h2 className="text-3xl font-bold text-[#E30613]">
+                  <h2 className="text-3xl font-bold text-[#daff01]">
                     ${new Intl.NumberFormat().format(selectedSlots.reduce((a,c) => a + (c.precio_particular || c.precio || 0), 0))}
                   </h2>
                   <p className="text-[10px] font-bold text-[#182332] uppercase tracking-wider mt-1">Importe Total a Transferir</p>
@@ -628,7 +628,7 @@ export default function PublicReservation() {
                 <div className="lg:col-span-3 space-y-6">
                   <div className="bg-white rounded-2xl p-6 md:p-8 border border-gray-200 space-y-8">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-[#E30613] flex items-center justify-center text-white font-bold text-xl shadow-sm">!</div>
+                      <div className="w-12 h-12 rounded-xl bg-[#daff01] flex items-center justify-center text-white font-bold text-xl shadow-sm">!</div>
                       <div>
                         <p className="text-xs font-bold text-[#182332] uppercase tracking-wider">Procedimiento de Pago</p>
                         <p className="text-[9px] text-gray-500 font-semibold mt-0.5">Sigue estos pasos para activar tu reserva</p>
@@ -636,7 +636,7 @@ export default function PublicReservation() {
                     </div>
                     
                     <div className="space-y-4">
-                      <div className="bg-gray-50 p-6 rounded-xl border-l-4 border-[#E30613] text-sm text-gray-600 leading-relaxed">
+                      <div className="bg-gray-50 p-6 rounded-xl border-l-4 border-[#daff01] text-sm text-gray-600 leading-relaxed">
                         "Realiza la transferencia desde tu banca móvil. Toma un pantallazo del comprobante con número de operación visible y súbelo a la derecha."
                       </div>
                       
@@ -644,21 +644,21 @@ export default function PublicReservation() {
                         {escenario.link_pago && (
                           <a 
                             href={escenario.link_pago} target="_blank" rel="noreferrer"
-                            className="flex flex-col gap-4 p-6 bg-white border border-gray-200 rounded-xl hover:border-[#E30613]/40 hover:bg-red-50/30 transition-all group"
+                            className="flex flex-col gap-4 p-6 bg-white border border-gray-200 rounded-xl hover:border-[#daff01]/40 hover:bg-red-50/30 transition-all group"
                           >
-                            <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center group-hover:bg-[#E30613] group-hover:text-white transition-all">
+                            <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center group-hover:bg-[#daff01] group-hover:text-white transition-all">
                               <LinkIcon className="w-5 h-5" />
                             </div>
                             <div>
-                              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-[#E30613] transition-colors">Digital Gateway</span>
+                              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-[#daff01] transition-colors">Digital Gateway</span>
                               <p className="text-sm font-bold text-[#182332] leading-tight mt-1">Link de Pago Seguro</p>
                             </div>
                           </a>
                         )}
                         {escenario.qr_url && (
-                          <div className="p-6 bg-white border border-gray-200 rounded-xl flex flex-col items-center gap-4 group hover:border-[#E30613]/40 transition-all">
+                          <div className="p-6 bg-white border border-gray-200 rounded-xl flex flex-col items-center gap-4 group hover:border-[#daff01]/40 transition-all">
                             <div className="flex items-center gap-2 self-start">
-                              <QrCode className="w-4 h-4 text-[#E30613]" />
+                              <QrCode className="w-4 h-4 text-[#daff01]" />
                               <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-[#182332] transition-colors">Quick Scan</p>
                             </div>
                             <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
@@ -675,7 +675,7 @@ export default function PublicReservation() {
                   <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
                     <div className="mb-6 text-center">
                       <div className="inline-block p-4 bg-red-50 rounded-2xl mb-4">
-                        <Upload className="w-6 h-6 text-[#E30613]" />
+                        <Upload className="w-6 h-6 text-[#daff01]" />
                       </div>
                       <h3 className="text-lg font-bold text-[#182332]">Evidencia Digital</h3>
                       <p className="text-[9px] text-gray-500 font-semibold mt-1">Formatos: JPG, PNG, PDF</p>
@@ -704,11 +704,11 @@ export default function PublicReservation() {
                     isLoading={submitting}
                     disabled={!receiptUrl || submitting}
                     onClick={handleReservationSubmit}
-                    className="w-full bg-[#E30613] text-white font-bold h-14 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-3"
+                    className="w-full bg-[#daff01] text-white font-bold h-14 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-3"
                   >
                     Registrar Solicitud Oficial <CheckCircle2 className="w-5 h-5" />
                   </Button>
-                  <button onClick={() => setStep(2)} className="w-full text-[10px] font-bold text-gray-400 hover:text-[#E30613] transition-colors py-3 border border-gray-200 rounded-xl hover:bg-gray-50">
+                  <button onClick={() => setStep(2)} className="w-full text-[10px] font-bold text-gray-400 hover:text-[#daff01] transition-colors py-3 border border-gray-200 rounded-xl hover:bg-gray-50">
                     <ArrowLeft className="w-3.5 h-3.5 inline-block mr-1.5" /> Corregir Selección
                   </button>
                 </div>
@@ -727,10 +727,10 @@ export default function PublicReservation() {
               
               <div className="space-y-3">
                 <h2 className="text-3xl font-bold text-[#182332]">¡Misión Cumplida!</h2>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed border-x border-[#E30613] px-6">
+                <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed border-x border-[#daff01] px-6">
                   Hemos procesado tu solicitud. El escenario ha sido notificado y revisará tu pago en un plazo de 2 a 4 horas.
                 </p>
-                <p className="text-xs text-[#E30613] font-semibold">
+                <p className="text-xs text-[#daff01] font-semibold">
                   <a href="/mi-reserva" className="underline hover:no-underline">Consultar estado de mi reserva →</a>
                 </p>
               </div>
@@ -738,7 +738,7 @@ export default function PublicReservation() {
               <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-xl mx-auto space-y-6 shadow-sm">
                 <div className="flex justify-between items-center text-[10px] font-bold tracking-wider text-gray-400">
                   <span>CÓDIGO DE SEGUIMIENTO</span>
-                  <span className="text-[#E30613] font-mono select-all bg-red-50 px-4 py-2 rounded-lg text-sm tracking-widest">{trackingCode}</span>
+                  <span className="text-[#daff01] font-mono select-all bg-red-50 px-4 py-2 rounded-lg text-sm tracking-widest">{trackingCode}</span>
                 </div>
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
                   <p className="text-[9px] font-bold text-amber-700 uppercase tracking-wider mb-1">Guarda este código</p>
@@ -751,7 +751,7 @@ export default function PublicReservation() {
                   </div>
                   <div className="text-right space-y-1">
                     <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">TOTAL DEPOSITADO</p>
-                    <p className="text-2xl font-bold text-[#E30613]">${new Intl.NumberFormat().format(selectedSlots.reduce((a,c) => a + (c.precio_particular || c.precio || 0), 0))}</p>
+                    <p className="text-2xl font-bold text-[#daff01]">${new Intl.NumberFormat().format(selectedSlots.reduce((a,c) => a + (c.precio_particular || c.precio || 0), 0))}</p>
                   </div>
                 </div>
                 
@@ -776,7 +776,7 @@ export default function PublicReservation() {
                 </button>
                 <Button 
                   onClick={resetForm}
-                  className="bg-[#E30613] text-white font-bold px-10 h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm"
+                  className="bg-[#daff01] text-white font-bold px-10 h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm"
                 >
                   Registrar Otra Reserva
                 </Button>
@@ -796,8 +796,8 @@ export default function PublicReservation() {
             </div>
           </div>
           <div className="flex gap-8">
-            <a href="#" className="text-[9px] font-bold tracking-wider text-gray-400 hover:text-[#E30613] transition-colors">Términos Legales</a>
-            <a href="#" className="text-[9px] font-bold tracking-wider text-gray-400 hover:text-[#E30613] transition-colors">Centro de Soporte 24/7</a>
+            <a href="#" className="text-[9px] font-bold tracking-wider text-gray-400 hover:text-[#daff01] transition-colors">Términos Legales</a>
+            <a href="#" className="text-[9px] font-bold tracking-wider text-gray-400 hover:text-[#daff01] transition-colors">Centro de Soporte 24/7</a>
           </div>
         </div>
       </main>
@@ -812,7 +812,7 @@ export default function PublicReservation() {
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #E30613;
+          background: #daff01;
           border-radius: 10px;
         }
         @media print {
@@ -823,3 +823,5 @@ export default function PublicReservation() {
     </div>
   );
 }
+
+

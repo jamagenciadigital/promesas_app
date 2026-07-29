@@ -114,7 +114,7 @@ export default function ConsultaReserva() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-[#E30613] rounded-xl flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 bg-[#daff01] rounded-xl flex items-center justify-center shadow-sm">
               <Search className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -122,7 +122,7 @@ export default function ConsultaReserva() {
               <p className="text-[10px] font-semibold text-gray-400">Verifica el estado de tu solicitud</p>
             </div>
           </div>
-          <button onClick={() => navigate('/')} className="text-xs font-semibold text-gray-400 hover:text-[#E30613] transition-colors">
+          <button onClick={() => navigate('/')} className="text-xs font-semibold text-gray-400 hover:text-[#daff01] transition-colors">
             Volver al inicio
           </button>
         </div>
@@ -144,7 +144,7 @@ export default function ConsultaReserva() {
                 placeholder="tucorreo@ejemplo.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-semibold text-[#182332] outline-none focus:border-[#E30613] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300"
+                className="w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-semibold text-[#182332] outline-none focus:border-[#daff01] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300"
               />
             </div>
 
@@ -161,7 +161,7 @@ export default function ConsultaReserva() {
                 placeholder="ej: A3B7F2"
                 value={codigo}
                 onChange={e => setCodigo(e.target.value.toUpperCase())}
-                className="w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-bold text-[#182332] tracking-widest uppercase outline-none focus:border-[#E30613] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300 placeholder:tracking-normal"
+                className="w-full bg-white border border-gray-200 h-11 px-4 rounded-xl text-sm font-bold text-[#182332] tracking-widest uppercase outline-none focus:border-[#daff01] focus:ring-2 focus:ring-red-100 transition-colors placeholder:text-gray-300 placeholder:tracking-normal"
               />
             </div>
 
@@ -169,7 +169,7 @@ export default function ConsultaReserva() {
               isLoading={loading}
               disabled={loading}
               onClick={handleSearch}
-              className="w-full bg-[#E30613] text-white font-bold h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
+              className="w-full bg-[#daff01] text-white font-bold h-12 rounded-xl hover:bg-red-700 transition-all text-xs uppercase tracking-wider shadow-sm gap-2"
             >
               <Search className="w-4 h-4" /> Consultar
             </Button>
@@ -181,7 +181,7 @@ export default function ConsultaReserva() {
           <div className="mt-8 space-y-4 animate-in fade-in slide-in-from-bottom-10 duration-500">
             {loading ? (
               <div className="text-center py-12">
-                <div className="w-6 h-6 border-2 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto" />
+                <div className="w-6 h-6 border-2 border-[#daff01] border-t-transparent rounded-full animate-spin mx-auto" />
               </div>
             ) : reservas.length === 0 ? (
               <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center shadow-sm">
@@ -224,7 +224,7 @@ export default function ConsultaReserva() {
                               <span className="text-[10px] text-gray-500 font-semibold">
                                 {reserva.hora_inicio.substring(0,5)} - {reserva.hora_fin.substring(0,5)}
                               </span>
-                              <span className="text-[10px] font-bold text-[#E30613]">
+                              <span className="text-[10px] font-bold text-[#daff01]">
                                 ${new Intl.NumberFormat().format(Number(reserva.monto_total) || 0)}
                               </span>
                             </div>
@@ -250,3 +250,5 @@ export default function ConsultaReserva() {
     </div>
   );
 }
+
+

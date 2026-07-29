@@ -247,7 +247,7 @@ export default function ClubAdmins() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#182332] tracking-tight">Accesos Administrativos</h1>
+          <h1 className="text-2xl font-bold text-[#182332] dark:text-white tracking-tight">Accesos Administrativos</h1>
           <p className="text-sm text-gray-400 mt-1">Control de Personal y Rango de Autorización</p>
         </div>
         <div className="flex items-center gap-2 bg-[#182332] px-4 py-2 rounded-full">
@@ -267,7 +267,7 @@ export default function ClubAdmins() {
             placeholder="Buscar usuario..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-11 bg-white border border-gray-200 rounded-2xl pl-11 pr-4 text-sm focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 placeholder-gray-400 transition-all"
+            className="w-full h-11 bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl pl-11 pr-4 text-sm focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-all"
           />
         </div>
         <div className="relative min-w-[200px]">
@@ -277,7 +277,7 @@ export default function ClubAdmins() {
           <select
             value={selectedClub}
             onChange={(e) => setSelectedClub(e.target.value)}
-            className="w-full h-11 bg-white border border-gray-200 rounded-2xl pl-11 pr-4 text-sm font-medium focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 appearance-none cursor-pointer"
+            className="w-full h-11 bg-white dark:bg-[#16171b] border border-gray-200 dark:border-white/10 rounded-2xl pl-11 pr-4 text-sm font-medium focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent outline-none text-gray-900 dark:text-white appearance-none cursor-pointer"
           >
             <option value="all">Todos los clubes</option>
             <option value="central">Sistema Central</option>
@@ -296,33 +296,33 @@ export default function ClubAdmins() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+      <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
         {loading ? (
           <div className="py-32 flex flex-col items-center justify-center space-y-4">
-            <div className="w-10 h-10 border-3 border-gray-100 border-t-[#182332] rounded-full animate-spin"></div>
+            <div className="w-10 h-10 border-3 border-gray-100 dark:border-white/10 border-t-[#182332] dark:border-t-[var(--primary)] rounded-full animate-spin"></div>
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Cargando usuarios...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-gray-50/80 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                <tr className="bg-gray-50/80 dark:bg-white/5 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                   <th className="px-6 py-4">Sujeto / Identidad</th>
                   <th className="px-6 py-4">Rango de Operación</th>
                   <th className="px-6 py-4">Organización</th>
                   <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-gray-50 dark:divide-white/10">
                 {filteredAdmins.map((admin) => (
-                  <tr key={admin.id} className="hover:bg-gray-50/50 transition-colors">
+                  <tr key={admin.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-[#182332] flex items-center justify-center text-white font-bold text-sm">
                           {admin.nombre.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-[#182332]">{admin.nombre}</p>
+                          <p className="text-sm font-semibold text-[#182332] dark:text-white">{admin.nombre}</p>
                           <p className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
                             <Mail size={10} /> {admin.email}
                           </p>
@@ -333,12 +333,12 @@ export default function ClubAdmins() {
                       <span className={cn(
                         "inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide",
                         admin.rol === 'escenario_deportivo'
-                          ? 'bg-blue-50 text-blue-600'
+                          ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300'
                           : admin.rol === 'admin_club'
-                          ? 'bg-emerald-50 text-emerald-600'
+                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
                           : admin.rol === 'jefatura'
-                          ? 'bg-amber-50 text-amber-600'
-                          : 'bg-purple-50 text-purple-600'
+                          ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                          : 'bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-300'
                       )}>
                         {ROLES_DISPONIBLES.find(r => r.id === admin.rol)?.label || admin.rol}
                       </span>
@@ -346,28 +346,28 @@ export default function ClubAdmins() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-1.5">
                         <Building2 size={12} className="text-gray-400" />
-                        <p className="text-sm font-medium text-gray-600">{admin.club_nombre}</p>
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{admin.club_nombre}</p>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-1">
                         <button
                           onClick={() => handleSendRecovery(admin)}
-                          className="p-2 bg-gray-50 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 rounded-lg hover:scale-110 transition-all"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-lg hover:scale-110 transition-all"
                           title="Enviar recuperación de contraseña"
                         >
                           <RefreshCw size={14} />
                         </button>
                         <button
                           onClick={() => openEditModal(admin)}
-                          className="p-2 bg-gray-50 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg hover:scale-110 transition-all"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg hover:scale-110 transition-all"
                           title="Editar Perfil"
                         >
                           <Edit3 size={14} />
                         </button>
                         <button
                           onClick={() => handleDelete(admin)}
-                          className="p-2 bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg hover:scale-110 transition-all"
+                          className="p-2 bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg hover:scale-110 transition-all"
                           title="Eliminar Usuario"
                         >
                           <Trash2 size={14} />
@@ -400,24 +400,24 @@ export default function ClubAdmins() {
             <h4 className="font-black text-sm uppercase tracking-widest text-gray-400 mb-4">Información General</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Nombre Completo</label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Nombre Completo</label>
                 <input
                   required
                   value={newUser.nombre}
                   onChange={e => setNewUser({...newUser, nombre: e.target.value})}
-                  className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all"
+                  className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all"
                   placeholder="Nombre del usuario"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Correo Electrónico</label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Correo Electrónico</label>
                 <input
                   type="email"
                   required
                   disabled={isEditMode}
                   value={newUser.email}
                   onChange={e => setNewUser({...newUser, email: e.target.value})}
-                  className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all disabled:bg-gray-100 disabled:text-gray-400"
+                  className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all disabled:bg-gray-100 dark:disabled:bg-white/10 disabled:text-gray-400"
                   placeholder="email@dominio.com"
                 />
               </div>
@@ -425,31 +425,31 @@ export default function ClubAdmins() {
           </div>
 
           {!isEditMode && (
-            <div className="border-t border-gray-100 pt-2">
+            <div className="border-t border-gray-100 dark:border-white/10 pt-2">
               <h4 className="font-black text-sm uppercase tracking-widest text-gray-400 mb-4">Credenciales Iniciales</h4>
               <div className="max-w-md">
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Clave de Acceso Temporal</label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Clave de Acceso Temporal</label>
                 <input
                   type="password"
                   required
                   value={newUser.password}
                   onChange={e => setNewUser({...newUser, password: e.target.value})}
-                  className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all"
+                  className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all"
                   placeholder="••••••••"
                 />
               </div>
             </div>
           )}
 
-          <div className="border-t border-gray-100 pt-2">
+          <div className="border-t border-gray-100 dark:border-white/10 pt-2">
             <h4 className="font-black text-sm uppercase tracking-widest text-gray-400 mb-4">Asignación</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Club / Organización</label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Club / Organización</label>
                 <select
                   value={newUser.club_id}
                   onChange={e => setNewUser({...newUser, club_id: e.target.value})}
-                  className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 appearance-none cursor-pointer"
+                  className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 dark:text-white appearance-none cursor-pointer"
                 >
                   <option value="">Sistema Central</option>
                   {clubs.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -457,11 +457,11 @@ export default function ClubAdmins() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Rango de Autorización</label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Rango de Autorización</label>
                 <select
                   value={newUser.rol}
                   onChange={e => setNewUser({...newUser, rol: e.target.value})}
-                  className="w-full h-12 bg-gray-50 border border-gray-200 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 appearance-none cursor-pointer"
+                  className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent text-gray-900 dark:text-white appearance-none cursor-pointer"
                 >
                   {ROLES_DISPONIBLES.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
                 </select>
@@ -470,7 +470,7 @@ export default function ClubAdmins() {
           </div>
 
           {newUser.rol === 'escenario_deportivo' && (
-            <div className="border-t border-gray-100 pt-2">
+            <div className="border-t border-gray-100 dark:border-white/10 pt-2">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-black text-sm uppercase tracking-widest text-gray-400">Activos Asignados ({selectedEscenarios.length})</h4>
                 <ShieldCheck size={16} className="text-emerald-500" />
@@ -484,10 +484,10 @@ export default function ClubAdmins() {
                     className={`flex flex-col text-left p-4 rounded-2xl border-2 transition-all ${
                       selectedEscenarios.includes(esc.id)
                         ? 'border-emerald-500 bg-emerald-50/50'
-                        : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-300'
+                        : 'border-gray-100 dark:border-white/10 bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-300 hover:border-gray-300 dark:hover:border-white/20'
                     }`}
                   >
-                    <span className={`text-sm font-bold ${selectedEscenarios.includes(esc.id) ? 'text-emerald-700' : 'text-gray-900'}`}>{esc.nombre}</span>
+                    <span className={`text-sm font-bold ${selectedEscenarios.includes(esc.id) ? 'text-emerald-700 dark:text-emerald-300' : 'text-gray-900 dark:text-white'}`}>{esc.nombre}</span>
                     <span className={`text-[10px] font-semibold uppercase tracking-wider mt-1 ${selectedEscenarios.includes(esc.id) ? 'text-emerald-600' : 'text-gray-400'}`}>{esc.deporte}</span>
                   </button>
                 ))}
@@ -495,7 +495,7 @@ export default function ClubAdmins() {
             </div>
           )}
 
-          <div className="flex gap-4 pt-4 border-t border-gray-100">
+          <div className="flex gap-4 pt-4 border-t border-gray-100 dark:border-white/10">
             <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)} className="flex-1 h-12 rounded-xl font-bold text-gray-500">
               Cancelar
             </Button>
@@ -519,9 +519,9 @@ export default function ClubAdmins() {
           maxWidth="max-w-md"
         >
           <div className="modal-form space-y-6">
-            <p className="text-sm font-medium text-gray-600 leading-relaxed whitespace-pre-line">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">
             </p>
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-white/10">
               <Button
                 variant="ghost"
                 onClick={() => setConfirmConfig(prev => prev ? { ...prev, isOpen: false } : null)}

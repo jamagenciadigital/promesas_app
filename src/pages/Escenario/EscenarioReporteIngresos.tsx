@@ -193,25 +193,30 @@ export default function EscenarioReporteIngresos() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--primary)] text-black flex items-center justify-center">
+      <div className="relative bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl px-6 pb-6 pt-[96px] sm:pt-[108px] space-y-5">
+        <button
+          onClick={downloadExcel}
+          aria-label="Exportar a Excel"
+          title="Exportar a Excel"
+          className="absolute right-5 top-5 w-11 h-11 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-all flex items-center justify-center shadow-lg shadow-green-900/10 active:scale-95"
+        >
+          <FileSpreadsheet size={18} />
+        </button>
+
+        <div className="absolute left-6 right-20 top-5 !mt-0">
+          <div className="flex items-start gap-4">
+            <div className="theme-icon-primary w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">
                 <BarChart3 size={20} />
-              </div>
-              Reporte de Ingresos
-            </h2>
-            <p className="text-[10px] text-gray-400 mt-1 ml-[52px]">
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-wider leading-tight">
+                Reporte de Ingresos
+              </h2>
+              <p className="text-[10px] sm:text-xs text-gray-400 mt-2 leading-relaxed max-w-[220px] sm:max-w-none">
               Reporte detallado de ingresos por reservas
-            </p>
+              </p>
+            </div>
           </div>
-          <button
-            onClick={downloadExcel}
-            className="h-10 px-5 bg-green-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-green-700 transition-all flex items-center gap-2"
-          >
-            <FileSpreadsheet size={14} /> Excel
-          </button>
         </div>
 
         {/* Filters */}
@@ -266,7 +271,7 @@ export default function EscenarioReporteIngresos() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-2xl p-5">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -311,7 +316,7 @@ export default function EscenarioReporteIngresos() {
               <p className="text-xl font-black text-gray-900 dark:text-white">{reservations.length}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-[9px] font-bold">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-bold">
             <span className="text-amber-500 uppercase tracking-wider">{totalPendientes} pendientes</span>
             <span className="text-gray-300">|</span>
             <span className="text-emerald-500 uppercase tracking-wider">{totalCompletadas} completadas</span>

@@ -161,9 +161,9 @@ export default function EscenarioUsuarios() {
                 <Badge className={`${roleInfo?.color || 'bg-gray-500/10 text-gray-500'} text-[7px] px-2.5 py-1 border-none uppercase font-black italic shrink-0`}>
                   <Shield className="w-2.5 h-2.5 mr-1 inline" />{roleInfo?.label || user.rol}
                 </Badge>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                  <Button onClick={() => handleOpenModal(user)} variant="ghost" size="icon" className="rounded-lg text-gray-500 hover:text-[var(--primary)]"><Edit2 size={12} /></Button>
-                  <Button onClick={() => handleDelete(user)} variant="ghost" size="icon" className="rounded-lg text-gray-500 hover:text-red-500"><Trash2 size={12} /></Button>
+                <div className="flex gap-1 shrink-0">
+                  <Button onClick={() => handleOpenModal(user)} variant="ghost" size="icon" className="rounded-lg bg-gray-100/70 text-gray-500 hover:text-[var(--primary)] dark:bg-white/5 dark:text-gray-300"><Edit2 size={12} /></Button>
+                  <Button onClick={() => handleDelete(user)} variant="ghost" size="icon" className="rounded-lg bg-gray-100/70 text-gray-500 hover:text-red-500 dark:bg-white/5 dark:text-gray-300"><Trash2 size={12} /></Button>
                 </div>
               </div>
             );

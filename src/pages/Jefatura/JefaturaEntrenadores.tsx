@@ -152,7 +152,7 @@ export default function JefaturaEntrenadores() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <UserPlus className="w-6 h-6" />
           </div>
           <div>
@@ -165,7 +165,7 @@ export default function JefaturaEntrenadores() {
             <RefreshCw className="w-3.5 h-3.5" />
             Actualizar
           </Button>
-          <Button onClick={() => { resetForm(); setIsModalOpen(true); }} className="h-10 px-5 bg-[#182332] text-white rounded-xl text-xs font-bold hover:bg-[#bd0f10] transition-all flex items-center gap-2">
+          <Button onClick={() => { resetForm(); setIsModalOpen(true); }} className="h-10 px-5 bg-[#182332] text-white rounded-xl text-xs font-bold hover:bg-[#daff01] transition-all flex items-center gap-2">
             <UserPlus className="w-3.5 h-3.5" />
             Agregar Entrenador
           </Button>
@@ -224,7 +224,7 @@ export default function JefaturaEntrenadores() {
                   <tr key={e.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-xs">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-xs">
                           {e.nombre?.charAt(0)?.toUpperCase() || 'E'}
                         </div>
                         <div>
@@ -347,3 +347,4 @@ export default function JefaturaEntrenadores() {
     </div>
   );
 }
+

@@ -282,8 +282,8 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
           <p className="text-sm text-gray-400 mt-1">Dashboard estratégico e indicadores de gestión</p>
         </div>
         <div className="flex items-center gap-2 bg-red-50 border border-red-100 px-4 py-2 rounded-full dark:bg-red-950/20 dark:border-red-900/30">
-          <Building2 size={14} className="text-[#E30613]" />
-          <span className="text-[11px] font-semibold text-[#E30613]">Panel General</span>
+          <Building2 size={14} className="text-[#daff01]" />
+          <span className="text-[11px] font-semibold text-[#daff01]">Panel General</span>
         </div>
       </div>
 
@@ -429,7 +429,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
           {/* PQRS Stats */}
           <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/5 p-6 hover:shadow-md transition-shadow">
             <h3 className="text-base font-bold text-[#182332] dark:text-white mb-6 flex items-center gap-3">
-              <MessageSquare className="text-[#E30613]" /> Gestión de PQRS por Escenario
+              <MessageSquare className="text-[#daff01]" /> Gestión de PQRS por Escenario
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
@@ -460,7 +460,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
         <div className="space-y-6">
           <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/5 p-6 hover:shadow-md transition-shadow">
             <h3 className="text-base font-bold text-[#182332] dark:text-white mb-6 flex items-center gap-3">
-              <MessageSquare className="text-[#E30613]" /> Buzón de PQRS Recibidas
+              <MessageSquare className="text-[#daff01]" /> Buzón de PQRS Recibidas
             </h3>
             
             <div className="space-y-4">
@@ -487,7 +487,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
                     </div>
                     <button 
                       onClick={() => { setSelectedPqrs(p); setPqrsResponse(p.respuesta || ''); setIsPqrsModalOpen(true); }}
-                      className="px-5 py-2.5 bg-[#182332] dark:bg-white/10 hover:bg-[#E30613] hover:text-white text-white rounded-xl font-semibold text-xs transition-all"
+                      className="px-5 py-2.5 bg-[#182332] dark:bg-white/10 hover:bg-[#daff01] hover:text-white text-white rounded-xl font-semibold text-xs transition-all"
                     >
                       Gestionar
                     </button>
@@ -517,7 +517,7 @@ export default function JefaturaDashboard({ defaultTab = 'indicators' }: { defau
               <h2 className="text-base font-bold text-[#182332] dark:text-white">Asignación de Personal</h2>
               <p className="text-[11px] text-gray-400 mt-0.5">Gestión de roles y escenarios asignados</p>
             </div>
-            <Button onClick={() => setIsAssignModalOpen(true)} className="bg-[#E30613] text-white hover:bg-red-700 font-bold uppercase text-[10px] rounded-xl px-5 h-10">
+            <Button onClick={() => setIsAssignModalOpen(true)} className="bg-[#daff01] text-white hover:bg-red-700 font-bold uppercase text-[10px] rounded-xl px-5 h-10">
               Asignar Nuevo
             </Button>
           </div>
@@ -734,3 +734,5 @@ function IndicatorCard({ title, value, subtitle, icon, color, bg, isDevelopment 
     </div>
   );
 }
+
+

@@ -167,7 +167,7 @@ export default function JefaturaPQRS() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <MessageSquare className="w-6 h-6" />
           </div>
           <div>
@@ -370,7 +370,7 @@ export default function JefaturaPQRS() {
                         {p.estado !== 'respondida' && p.estado !== 'cerrada' && (
                           <button
                             onClick={() => { setSelectedPqrs(p); setPqrsResponse(p.respuesta || ''); setIsResponseModalOpen(true); }}
-                            className="shrink-0 px-4 py-2 bg-[#182332] hover:bg-[#E30613] text-white rounded-xl text-[10px] font-bold transition-all flex items-center gap-1.5"
+                            className="shrink-0 px-4 py-2 bg-[#182332] hover:bg-[#daff01] text-white rounded-xl text-[10px] font-bold transition-all flex items-center gap-1.5"
                           >
                             <Send className="w-3 h-3" />
                             Responder
@@ -443,3 +443,4 @@ export default function JefaturaPQRS() {
     </div>
   );
 }
+

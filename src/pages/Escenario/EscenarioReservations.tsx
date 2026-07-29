@@ -246,7 +246,22 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex bg-gray-100 dark:bg-white/5 p-1 rounded-xl">
+          <div className="relative sm:hidden">
+            <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as typeof filter)}
+              className="h-10 w-full appearance-none rounded-xl border border-gray-100 bg-gray-50 px-10 text-[10px] font-black uppercase tracking-wider text-gray-900 outline-none transition-colors dark:border-white/5 dark:bg-white/5 dark:text-white"
+            >
+              <option value="todo">Todo</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="completada">Completada</option>
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          </div>
+
+          <div className="hidden sm:flex bg-gray-100 dark:bg-white/5 p-1 rounded-xl">
             {(['todo', 'pendiente', 'confirmada', 'completada'] as const).map((f) => (
               <button
                 key={f}
@@ -262,19 +277,19 @@ export default function EscenarioReservations({ scenarioId }: { scenarioId?: str
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex">
             <input 
               type="date" 
               value={dateRange.start} 
               onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
-              className="h-10 px-3 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-[10px] font-bold outline-none text-gray-900 dark:text-white"
+              className="h-10 w-full min-w-0 px-3 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-[10px] font-bold outline-none text-gray-900 dark:text-white sm:w-auto"
             />
             <span className="text-[10px] font-bold text-gray-400">a</span>
             <input 
               type="date" 
               value={dateRange.end} 
               onChange={(e) => setDateRange({...dateRange, end: e.target.value})}
-              className="h-10 px-3 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-[10px] font-bold outline-none text-gray-900 dark:text-white"
+              className="h-10 w-full min-w-0 px-3 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-xl text-[10px] font-bold outline-none text-gray-900 dark:text-white sm:w-auto"
             />
           </div>
         </div>

@@ -273,7 +273,7 @@ export default function SuperAdminPlanes() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Planes B2B & Suscripciones</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Planes B2B & Suscripciones</h1>
           <p className="text-sm text-gray-500 mt-1">Configuración de modelos de negocio para Formativos y Profesionales.</p>
         </div>
         <Button onClick={() => handleOpenModal()} className="bg-black text-white rounded-xl font-bold px-6">
@@ -398,7 +398,7 @@ export default function SuperAdminPlanes() {
                   </div>
                </div>
 
-               <div className="bg-gray-50 dark:bg-white-[0.02] p-6 rounded-3xl border border-gray-200 dark:border-white/5 flex flex-col h-full max-h-[500px] overflow-y-auto">
+               <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-3xl border border-gray-200 dark:border-white/5 flex flex-col h-full max-h-[500px] overflow-y-auto">
                   <h4 className="font-black text-sm uppercase tracking-widest text-gray-900 dark:text-white flex items-center gap-2 mb-4"><ShieldAlert size={16}/> Permisos y Módulos</h4>
                   <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-4">Marca qué módulos tendrá habilitado el cliente a través del menú lateral.</p>
                   

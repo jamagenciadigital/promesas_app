@@ -187,7 +187,7 @@ export default function JefaturaJugadores() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -200,7 +200,7 @@ export default function JefaturaJugadores() {
             <RefreshCw className="w-3.5 h-3.5" />
             Actualizar
           </Button>
-          <Button onClick={() => { resetForm(); setIsModalOpen(true); }} className="h-10 px-5 bg-[#182332] text-white rounded-xl text-xs font-bold hover:bg-[#bd0f10] transition-all flex items-center gap-2">
+          <Button onClick={() => { resetForm(); setIsModalOpen(true); }} className="h-10 px-5 bg-[#182332] text-white rounded-xl text-xs font-bold hover:bg-[#daff01] transition-all flex items-center gap-2">
             <Plus className="w-3.5 h-3.5" />
             Agregar Jugador
           </Button>
@@ -260,7 +260,7 @@ export default function JefaturaJugadores() {
                   <tr key={j.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-xs">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-xs">
                           {j.nombre_completo.charAt(0)}{j.apellidos.charAt(0)}
                         </div>
                         <div>
@@ -445,3 +445,4 @@ export default function JefaturaJugadores() {
     </div>
   );
 }
+

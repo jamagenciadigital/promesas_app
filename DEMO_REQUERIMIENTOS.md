@@ -43,3 +43,83 @@ Este archivo resume los requerimientos que el usuario vaya pidiendo para poder r
 - Requerimiento: Corregir la X para cerrar el menu mobile, actualmente no funciona.
 - Estado: Implementado.
 - Nota demo: En mobile, abrir el menu hamburguesa y validar que la X cierre el panel lateral inmediatamente.
+
+### Selectores con theme
+- Requerimiento: Estilizar los selectores del proyecto segun el theme; actualmente los desplegables se ven mal, especialmente en dark.
+- Estado: Implementado.
+- Nota demo: Mostrar un select en dark/light y validar que el campo y sus opciones mantengan colores del tema.
+
+### Backdrop cajon acciones mobile
+- Requerimiento: Cambiar el fondo del cajon de acciones mobile para que no se vea azul; usar un dark blur como los modales de la UI.
+- Estado: Implementado.
+- Nota demo: Abrir el boton de acciones en mobile y validar que el fondo sea un overlay oscuro con blur, consistente con los modales.
+
+### Tarjetas ingresos una columna mobile pequeno
+- Requerimiento: En /escenario/reportes/ingresos, mostrar las tarjetas de metricas en 1 columna para telefonos pequenos.
+- Estado: Implementado.
+- Nota demo: En un viewport mobile pequeno, validar que Total ingresos, Promedio, Total reservas y Por estado se apilen sin recortes ni textos apretados.
+
+### Encabezado reporte ingresos mobile
+- Requerimiento: Mejorar la distribucion del encabezado en /escenario/reportes/ingresos; el boton de Excel debe quedar solo como icono, sin texto, en la esquina superior derecha.
+- Estado: Implementado.
+- Nota demo: En mobile, validar que el encabezado sea mas limpio y que la accion Excel quede como boton iconico arriba a la derecha.
+
+### Alineacion encabezado ingresos
+- Requerimiento: Alinear el encabezado del reporte de ingresos con el top del boton verde de Excel.
+- Estado: Implementado.
+- Nota demo: En mobile, validar que el icono/titulo del encabezado arranquen alineados con la parte superior del boton Excel.
+
+### Iconos dark theme
+- Requerimiento: En modo dark hay iconos negros sobre fondos oscuros; revisar y corregir iconos para que tengan contraste en dark theme.
+- Estado: Implementado.
+- Nota demo: Mostrar pantallas en dark y validar que los iconos sean visibles sobre tarjetas, headers, botones y estados.
+
+### Iconos fecha dark theme
+- Requerimiento: Corregir los iconos nativos de fecha que no se notan en dark theme.
+- Estado: Implementado.
+- Nota demo: En /escenario/reportes/ingresos, validar que los iconos de calendario de los campos fecha sean visibles en dark.
+
+### Titulo ingresos mobile compacto
+- Requerimiento: En mobile, reducir el tamano del titulo grande del encabezado en /escenario/reportes/ingresos.
+- Estado: Implementado.
+- Nota demo: En mobile, validar que el titulo del reporte sea mas compacto y no ocupe demasiado espacio vertical.
+
+### Iconos fecha globales dark theme
+- Requerimiento: Aplicar el arreglo de iconos de fecha en dark theme a toda la app; otros date selectors siguen viendose mal.
+- Estado: Implementado.
+- Nota demo: Navegar varias pantallas con date selectors en dark y validar que todos muestren icono de calendario visible.
+
+### Filtros reservas mobile select
+- Requerimiento: En mobile, los filtros de estado en Reservas se salen de la vista; convertirlos a select para telefonos.
+- Estado: Implementado.
+- Nota demo: En /escenario/reservas mobile, validar que los filtros de estado no desborden y se usen desde un select compacto.
+
+### Tarjetas ingresos mobile una columna
+- Requerimiento: En /escenario/reportes/ingresos, poner las tarjetas de metricas en una sola columna en mobile.
+- Estado: Implementado.
+- Nota demo: En mobile, validar que las tarjetas de ingresos se apilen una debajo de otra sin grilla de dos columnas.
+
+### Acciones usuarios siempre visibles
+- Requerimiento: En la vista de Gestion Usuarios, los botones de accion no deben aparecer solo en hover; deben estar siempre visibles.
+- Estado: Implementado.
+- Nota demo: En /escenario/usuarios, validar que editar/eliminar se vean siempre en cada usuario, incluso sin hacer hover.
+
+### Encabezado reporte registros mobile
+- Requerimiento: Organizar el encabezado de /escenario/reportes/registro igual al reporte de ingresos ya ajustado.
+- Estado: Implementado.
+- Nota demo: En /escenario/reportes/registro mobile, validar titulo alineado arriba y boton Excel iconico en esquina superior derecha.
+
+### Dark theme super admin
+- Requerimiento: Corregir el dark theme de todo el modulo Super Admin; actualmente varias tarjetas, tablas e iconos se ven inconsistentes en modo oscuro.
+- Estado: Implementado.
+- Nota demo: En pantallas de Super Admin, validar dashboard, tablas, tarjetas y navegacion en dark theme con contraste consistente.
+
+### Color acento links
+- Requerimiento: Cambiar el rojo usado para pintar links y elementos de acento por el color #daff01.
+- Estado: Implementado.
+- Nota demo: Validar que links, activos de navegacion y acentos principales usen #daff01 en lugar del rojo anterior.
+
+### Contraste tarjeta usuarios super admin
+- Requerimiento: En Super Admin, la tarjeta Total Usuarios con fondo #daff01 debe mostrar texto oscuro y no blanco.
+- Estado: Implementado.
+- Nota demo: En /superadmin, validar que Total Usuarios tenga fondo lima con textos e icono legibles en oscuro.

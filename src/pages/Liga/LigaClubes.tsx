@@ -321,7 +321,7 @@ export default function LigaClubes() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -460,7 +460,7 @@ export default function LigaClubes() {
             <div key={club.id} className="bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-2xl p-5 hover:shadow-md transition-all">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-lg shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-lg shrink-0">
                     {club.nombre?.charAt(0) || 'C'}
                   </div>
                   <div className="space-y-0.5">
@@ -710,3 +710,4 @@ export default function LigaClubes() {
     </div>
   );
 }
+

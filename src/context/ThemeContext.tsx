@@ -6,16 +6,16 @@ import { useAuth } from './AuthContext';
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export const DEFAULT_THEME: ClubTheme = {
-  sidebar_bg: '#bd0f10',
+  sidebar_bg: '#1a1a1a',
   sidebar_text: '#ffffff',
   sidebar_hover_bg: 'rgba(255,255,255,0.1)',
-  sidebar_active_bg: '#ffffff',
-  sidebar_active_text: '#bd0f10',
+  sidebar_active_bg: '#daff01',
+  sidebar_active_text: '#111827',
   button_bg: '#182332',
   button_text: '#ffffff',
   button_hover: '#202f43',
   login_bg: '#000000',
-  primary_color: '#CCFF00',
+  primary_color: '#daff01',
 };
 
 interface ThemeContextType {
@@ -192,8 +192,8 @@ a[class*="bg-black"]:not([class*="bg-transparent"]),
 [type="submit"][class*="bg-black"]:not([class*="bg-transparent"]),
 button[class*="bg-\\[var\\(--primary\\)\\]"],
 a[class*="bg-\\[var\\(--primary\\)\\]"],
-button[class*="bg-\\[\\#E30613\\]"],
-a[class*="bg-\\[\\#E30613\\]"] {
+button[class*="theme-legacy-red"],
+a[class*="theme-legacy-red"] {
   background-color: ${theme.button_bg || '#182332'} !important;
   color: ${theme.button_text || '#ffffff'} !important;
 }
@@ -205,10 +205,11 @@ a[class*="bg-black"]:not([class*="bg-transparent"]):hover,
 [type="submit"][class*="bg-black"]:not([class*="bg-transparent"]):hover,
 button[class*="bg-\\[var\\(--primary\\)\\]"]:hover,
 a[class*="bg-\\[var\\(--primary\\)\\]"]:hover,
-button[class*="bg-\\[\\#E30613\\]"]:hover,
-a[class*="bg-\\[\\#E30613\\]"]:hover {
+button[class*="theme-legacy-red"]:hover,
+a[class*="theme-legacy-red"]:hover {
   background-color: ${theme.button_hover || '#202f43'} !important;
 }
   `.trim();
   document.head.appendChild(style);
 }
+

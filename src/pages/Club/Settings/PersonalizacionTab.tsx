@@ -9,11 +9,11 @@ const DEFAULT_THEME: ClubTheme = {
   button_bg: '#182332',
   button_text: '#ffffff',
   button_hover: '#202f43',
-  sidebar_bg: '#bd0f10',
+  sidebar_bg: '#daff01',
   sidebar_text: '#ffffff',
   sidebar_hover_bg: 'rgba(255,255,255,0.1)',
   sidebar_active_bg: '#ffffff',
-  sidebar_active_text: '#bd0f10',
+  sidebar_active_text: '#daff01',
   primary_color: '#e70d0d',
 };
 
@@ -200,7 +200,7 @@ export default function PersonalizacionTab() {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-100 pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Palette className="w-6 h-6" />
           </div>
           <div>
@@ -693,3 +693,4 @@ export default function PersonalizacionTab() {
     </div>
   );
 }
+

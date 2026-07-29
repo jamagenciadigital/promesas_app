@@ -286,7 +286,7 @@ export default function Header({ onMenuClick, isMobileMenuOpen = false }: Header
         <div className="fixed inset-0 z-[9998] md:hidden">
           <button
             aria-label="Cerrar acciones"
-            className="absolute inset-0 w-full h-full bg-black/40 backdrop-blur-sm"
+            className="mobile-actions-backdrop absolute inset-0 w-full h-full backdrop-blur-md"
             onClick={() => setIsMobileActionsOpen(false)}
           />
 

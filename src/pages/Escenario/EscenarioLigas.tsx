@@ -175,7 +175,7 @@ export default function EscenarioLigas() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#bd0f10] text-white rounded-xl shadow-sm">
+          <div className="p-2 bg-gradient-to-tr from-[#182332] to-[#daff01] text-white rounded-xl shadow-sm">
             <Trophy className="w-6 h-6" />
           </div>
           <div>
@@ -341,7 +341,7 @@ export default function EscenarioLigas() {
             <div className="bg-gray-50 dark:bg-white/5 rounded-2xl p-5 border border-gray-100 dark:border-white/5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-lg shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-lg shrink-0">
                     {detailLiga.liga.nombre?.charAt(0) || 'L'}
                   </div>
                   <div>
@@ -410,7 +410,7 @@ export default function EscenarioLigas() {
                 <div className="grid gap-2">
                   {detailLiga.clubes_list.map(club => (
                     <div key={club.id} className="flex items-center gap-3 bg-gray-50 dark:bg-white/5 rounded-xl p-3 border border-gray-100 dark:border-white/5">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#182332] to-[#bd0f10] flex items-center justify-center text-white font-bold text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#182332] to-[#daff01] flex items-center justify-center text-white font-bold text-xs shrink-0">
                         {club.nombre?.charAt(0) || 'C'}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -495,3 +495,4 @@ export default function EscenarioLigas() {
     </div>
   );
 }
+

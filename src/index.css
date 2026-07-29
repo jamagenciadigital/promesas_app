@@ -7,15 +7,38 @@
     font-family: 'Inter', system-ui, sans-serif;
   }
 
-  /* Forzar visibilidad del icono de calendario nativo en Chrome/Safari */
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.5); /* Gris por defecto */
-    cursor: pointer;
-    opacity: 0.8;
+  /* Iconos consistentes para selectores nativos de fecha/hora. */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    color-scheme: light;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='18'%20height='18'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%2364748b'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='4'%20width='18'%20height='18'%20rx='2'%20ry='2'/%3E%3Cline%20x1='16'%20y1='2'%20x2='16'%20y2='6'/%3E%3Cline%20x1='8'%20y1='2'%20x2='8'%20y2='6'/%3E%3Cline%20x1='3'%20y1='10'%20x2='21'%20y2='10'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem 1rem;
+    padding-right: 2.5rem !important;
   }
 
-  .dark input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1); /* Blanco en modo oscuro */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    height: 100%;
+    opacity: 0;
+    width: 2rem;
+  }
+
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark input[type="datetime-local"] {
+    color-scheme: dark;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='18'%20height='18'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23d1d5db'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='4'%20width='18'%20height='18'%20rx='2'%20ry='2'/%3E%3Cline%20x1='16'%20y1='2'%20x2='16'%20y2='6'/%3E%3Cline%20x1='8'%20y1='2'%20x2='8'%20y2='6'/%3E%3Cline%20x1='3'%20y1='10'%20x2='21'%20y2='10'/%3E%3C/svg%3E") !important;
+  }
+
+  .dark input[type="date"]::-webkit-calendar-picker-indicator,
+  .dark input[type="time"]::-webkit-calendar-picker-indicator,
+  .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
   }
 }
 
@@ -28,12 +51,12 @@
 
 /* Variables de tema predeterminadas */
 :root {
-  --club-primary-color: #bd0f10;
-  --club-sidebar-bg: #bd0f10;
+  --club-primary-color: #daff01;
+  --club-sidebar-bg: #1a1a1a;
   --club-sidebar-text: rgba(255, 255, 255, 0.8);
   --club-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
-  --club-sidebar-active-bg: #ffffff;
-  --club-sidebar-active-text: #bd0f10;
+  --club-sidebar-active-bg: #daff01;
+  --club-sidebar-active-text: #111827;
   --club-button-bg: #182332;
   --club-button-text: #ffffff;
   --club-button-hover: #202f43;
@@ -66,6 +89,38 @@
   background-color: var(--club-button-hover) !important;
 }
 
+button[class*="bg-\[\#daff01\]"],
+a[class*="bg-\[\#daff01\]"],
+span[class*="bg-\[\#daff01\]"],
+div[class*="bg-\[\#daff01\]"] {
+  color: #111827 !important;
+}
+
+button[class*="hover:bg-\[\#daff01\]"]:hover,
+a[class*="hover:bg-\[\#daff01\]"]:hover {
+  color: #111827 !important;
+}
+
+.mobile-actions-backdrop {
+  background-color: rgba(0, 0, 0, 0.82) !important;
+}
+
+.theme-icon-primary {
+  background-color: var(--primary) !important;
+  color: #000000 !important;
+}
+
+.dark .dark-icon-readable,
+.dark .dark-icon-readable svg {
+  color: #f8fafc !important;
+}
+
+.dark .theme-icon-primary,
+.dark .theme-icon-primary svg {
+  background-color: var(--primary) !important;
+  color: #000000 !important;
+}
+
 /* Fallbacks para pantallas antiguas que todavia usan clases claras sin variante dark. */
 .dark input:not([type="checkbox"]):not([type="radio"]),
 .dark select,
@@ -73,6 +128,50 @@
   background-color: #16171b;
   border-color: rgba(255, 255, 255, 0.1);
   color: #f8fafc;
+}
+
+select {
+  color-scheme: light;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #182332;
+}
+
+select option:checked {
+  background-color: #dbeafe;
+  color: #182332;
+}
+
+select option:hover,
+select option:focus {
+  background-color: #eef2ff;
+  color: #182332;
+}
+
+.dark select {
+  color-scheme: dark;
+}
+
+.dark select option {
+  background-color: #16171b;
+  color: #f8fafc;
+}
+
+.dark select option:checked {
+  background-color: #263241;
+  color: #ffffff;
+}
+
+.dark select option:hover,
+.dark select option:focus {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+.dark select option:disabled {
+  color: #6b7280;
 }
 
 .dark input::placeholder,
@@ -228,4 +327,5 @@
     display: none !important;
   }
 }
+
 

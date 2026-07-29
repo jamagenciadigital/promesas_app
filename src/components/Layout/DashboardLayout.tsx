@@ -9,12 +9,12 @@ import { supabase } from '../../lib/supabase';
 import { ClubTheme } from '../../types';
 
 const DEFAULT_THEME_COLORS = {
-  '--club-primary-color': '#bd0f10',
-  '--club-sidebar-bg': '#bd0f10',
+  '--club-primary-color': '#daff01',
+  '--club-sidebar-bg': '#1a1a1a',
   '--club-sidebar-text': 'rgba(255, 255, 255, 0.8)',
   '--club-sidebar-hover-bg': 'rgba(255, 255, 255, 0.1)',
-  '--club-sidebar-active-bg': '#ffffff',
-  '--club-sidebar-active-text': '#bd0f10',
+  '--club-sidebar-active-bg': '#daff01',
+  '--club-sidebar-active-text': '#111827',
   '--club-button-bg': '#182332',
   '--club-button-text': '#ffffff',
   '--club-button-hover': '#202f43',
@@ -180,3 +180,4 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     </div>
   );
 }
+
