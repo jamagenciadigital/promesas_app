@@ -8,6 +8,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import { cn } from '../../lib/utils';
 
 interface AdminClubProfile {
@@ -298,10 +299,7 @@ export default function ClubAdmins() {
       {/* Table */}
       <div className="bg-white dark:bg-[#16171b] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow">
         {loading ? (
-          <div className="py-32 flex flex-col items-center justify-center space-y-4">
-            <div className="w-10 h-10 border-3 border-gray-100 dark:border-white/10 border-t-[#182332] dark:border-t-[var(--primary)] rounded-full animate-spin"></div>
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Cargando usuarios...</p>
-          </div>
+          <LoadingState title="Cargando usuarios" description="Consultando accesos y organizaciones asignadas." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">

@@ -9,6 +9,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import EscenarioScheduleModal from './EscenarioScheduleModal';
 import EscenarioReservations from './EscenarioReservations';
 import EscenarioInventory from './EscenarioInventory';
@@ -136,7 +137,7 @@ export default function EscenarioDetail() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)]" />
+        <LoadingState title="Cargando escenario" description="Consultando configuracion, reservas e incidencias." />
       </div>
     );
   }

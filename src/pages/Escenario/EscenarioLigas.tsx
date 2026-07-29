@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Search, Trophy, Plus, Pencil, User, GraduationCap, Mail, MapPin,
   Building2, Users, UserPlus, TrendingUp, Eye, XCircle, Shield, Phone
@@ -281,7 +282,7 @@ export default function EscenarioLigas() {
 
       {/* Ligas List */}
       {loading ? (
-        <div className="grid gap-3">{[1,2,3].map(i => <div key={i} className="h-20 bg-gray-100 dark:bg-white/5 rounded-2xl animate-pulse" />)}</div>
+        <LoadingState title="Cargando ligas" description="Consultando ligas y estadisticas globales." />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-3xl">
           <Trophy className="w-12 h-12 text-gray-300 mx-auto mb-4" />

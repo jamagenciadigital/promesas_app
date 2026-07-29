@@ -5,6 +5,7 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Badge } from '../../components/ui/Badge';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import { Search, Plus, Trash2, Edit2, Users, Shield, Mail, Trophy } from 'lucide-react';
 
 const ROLES = [
@@ -135,7 +136,7 @@ export default function EscenarioUsuarios() {
       </div>
 
       {loading ? (
-        <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="h-14 bg-gray-100 dark:bg-white/5 rounded-xl animate-pulse" />)}</div>
+        <LoadingState title="Cargando usuarios" description="Consultando usuarios y roles de plataforma." />
       ) : filtered.length === 0 ? (
         <div className="py-16 text-center bg-gray-50 dark:bg-black/20 border-2 border-dashed border-gray-200 dark:border-white/5 rounded-[32px]">
           <Users className="w-10 h-10 text-gray-300 mx-auto mb-2" />

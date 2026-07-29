@@ -8,6 +8,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
+import { LoadingState } from '../../components/ui/PageState';
 
 interface PQRSRecord {
   id: string;
@@ -315,10 +316,7 @@ export default function JefaturaPQRS() {
 
       {/* PQRS grouped by escenario */}
       {loading ? (
-        <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-          <p className="italic">Cargando PQRS...</p>
-        </div>
+        <LoadingState title="Cargando PQRS" description="Consultando solicitudes y escenarios relacionados." />
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
           <MessageSquare className="w-12 h-12 mx-auto mb-3 text-gray-300" />

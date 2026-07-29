@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { apiUrl, backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../../components/ui/Button';
+import { LoadingState } from '../../../components/ui/PageState';
 import { Mail, CheckCircle2, Edit3, Eye, Key, ToggleLeft, Server, Bold, Italic, Underline, List, ListOrdered, Link2, Code } from 'lucide-react';
 import type { PlantillaCorreo, TipoNotificacionCorreo } from '../../../types';
 
@@ -334,7 +335,7 @@ export default function NotificacionesTab() {
   };
 
   if (loading || loadingConfig) {
-    return <div className="p-8 text-center text-gray-500">Cargando configuración...</div>;
+    return <LoadingState title="Cargando notificaciones" description="Consultando plantillas y configuracion de correo." />;
   }
 
   const previewCuerpo = (cuerpo: string) => {

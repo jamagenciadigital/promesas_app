@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { LoadingState } from '../../../components/ui/PageState';
 import { cn } from '../../../lib/utils';
 import { useLanguage } from '../../../context/LanguageContext';
 
@@ -81,14 +82,7 @@ export default function DireccionDeportiva() {
   }
 
   if (loading) {
-    return (
-      <div className="p-8 space-y-8 animate-pulse">
-        <div className="h-40 bg-gray-100 dark:bg-white/5 rounded-[40px]"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[1,2,3,4].map(i => <div key={i} className="h-32 bg-gray-100 dark:bg-white/5 rounded-[32px]"></div>)}
-        </div>
-      </div>
-    );
+    return <LoadingState title="Cargando direccion" description="Consultando indicadores deportivos y plantel destacado." />;
   }
 
   return (

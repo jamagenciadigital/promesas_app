@@ -6,6 +6,7 @@ import {
   Users, Trophy, MapPin, Hash, ArrowRight
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function CoordinatorDashboard() {
   const { profile } = useAuth();
@@ -46,13 +47,7 @@ export default function CoordinatorDashboard() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center animate-pulse">
-        <div className="h-12 w-64 bg-gray-100 dark:bg-white/5 rounded-2xl mx-auto mb-8"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-          <div className="h-48 bg-gray-100 dark:bg-white/5 rounded-[32px]"></div>
-          <div className="h-48 bg-gray-100 dark:bg-white/5 rounded-[32px]"></div>
-        </div>
-      </div>
+      <LoadingState title="Cargando equipos" description="Consultando equipos coordinados y sedes." />
     );
   }
 

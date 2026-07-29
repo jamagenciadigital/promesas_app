@@ -13,6 +13,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
 import { ImageUpload } from '../../components/ui/ImageUpload';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 
 interface Coach {
   id: string;
@@ -194,9 +195,7 @@ export default function Entrenadores() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
-           {[1,2,3].map(i => <div key={i} className="h-64 bg-gray-100 dark:bg-white/5 rounded-[48px]"></div>)}
-        </div>
+        <LoadingState title="Cargando entrenadores" description="Consultando cuerpo tecnico y documentos." />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
            {filteredCoaches.map((coach) => (

@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function SuperAdminDashboard() {
   const navigate = useNavigate();
@@ -224,14 +225,7 @@ export default function SuperAdminDashboard() {
       </div>
 
       {loading ? (
-        <div className="animate-pulse space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-gray-100 dark:bg-white/5 rounded-2xl"></div>
-            ))}
-          </div>
-          <div className="h-96 bg-gray-100 dark:bg-white/5 rounded-2xl"></div>
-        </div>
+        <LoadingState title="Cargando panel" description="Consultando metricas maestras de la plataforma." />
       ) : (
         <>
           {/* Row 1: Financial Cards */}

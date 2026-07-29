@@ -3,6 +3,7 @@ import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Search, Trophy, Plus, RefreshCw, Eye, Shield, MapPin, Mail, Phone,
   Users, UserPlus, Building2, User, GraduationCap, ChevronDown, ChevronRight, Pencil
@@ -297,10 +298,7 @@ export default function JefaturaLigas() {
 
       {/* List */}
       {loading ? (
-        <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-          <p className="italic">Cargando ligas...</p>
-        </div>
+        <LoadingState title="Cargando ligas" description="Consultando ligas, deportes y responsables." />
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
           <Trophy className="w-12 h-12 mx-auto mb-3 text-gray-300" />

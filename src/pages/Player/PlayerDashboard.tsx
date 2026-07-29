@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { getClubLocalDate, formatCurrency, parseLocalDate } from '../../utils/formatUtils';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function PlayerDashboard() {
   const { profile } = useAuth();
@@ -154,9 +155,7 @@ export default function PlayerDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)]"></div>
-      </div>
+      <LoadingState title="Cargando perfil" description="Consultando agenda, cartera y actividad deportiva." />
     );
   }
 

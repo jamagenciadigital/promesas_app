@@ -7,6 +7,7 @@ import {
   Filter, LayoutGrid, CalendarDays
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
+import { LoadingState } from '../../components/ui/PageState';
 import { parseLocalDate } from '../../utils/formatUtils';
 import { QRCodeSVG } from 'qrcode.react';
 import { XCircle, QrCode } from 'lucide-react';
@@ -96,9 +97,7 @@ export default function PlayerReservations() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)]"></div>
-        </div>
+        <LoadingState title="Cargando reservas" description="Consultando reservas y estados de pago." />
       ) : reservations.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {reservations.map((res, idx) => (

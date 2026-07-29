@@ -3,6 +3,7 @@ import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { PQRS, TipoPQRS, EstadoPQRS } from '../../types';
 import { Badge } from '../ui/Badge';
+import { LoadingState } from '../ui/PageState';
 import { Search, MessageSquare, Clock, FileText, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -87,11 +88,7 @@ export default function PQRSList({ view, onSelect }: PQRSListProps) {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        {[1, 2, 3].map(i => (
-          <div key={i} className="h-24 bg-gray-50 dark:bg-white/5 rounded-2xl animate-pulse border border-gray-100 dark:border-white/5" />
-        ))}
-      </div>
+      <LoadingState title="Cargando solicitudes" description="Consultando PQRS y estados de seguimiento." />
     );
   }
 

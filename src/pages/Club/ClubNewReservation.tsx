@@ -12,6 +12,7 @@ import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 
 const STEPS = [
   { id: 1, title: 'Configuración', subtitle: 'Equipo y Escenario' },
@@ -256,7 +257,7 @@ export default function ClubNewReservation() {
   if (loading && step === 1 && !selectedTeam) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)]"></div>
+        <LoadingState title="Cargando reserva" description="Consultando equipos y escenarios disponibles." />
       </div>
     );
   }

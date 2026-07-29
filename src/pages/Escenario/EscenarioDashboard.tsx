@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Toast } from '../../components/ui/Toast';
 import { Badge } from '../../components/ui/Badge'; // IMPORTACIÓN CORREGIDA
+import { LoadingState } from '../../components/ui/PageState';
 import EscenarioScheduleModal from './EscenarioScheduleModal';
 import { Modal } from '../../components/ui/Modal';
 
@@ -1014,7 +1015,9 @@ const EscenarioDashboard = ({ defaultView = 'list' }: { defaultView?: 'list' | '
       {view === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
           {loading ? (
-              Array.from({length: 3}).map((_, i) => <div key={i} className="h-[380px] bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 rounded-2xl animate-pulse" />)
+              <div className="col-span-full">
+                <LoadingState title="Cargando escenarios" description="Consultando escenarios deportivos y metricas." />
+              </div>
           ) : escenarios.length === 0 ? (
             <div className="col-span-full bg-gray-50 dark:bg-black/20 border-2 border-dashed border-gray-200 dark:border-white/5 rounded-2xl p-16 text-center">
               <div className="bg-[#daff01]/10 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"><Building2 className="w-10 h-10 text-[#daff01]" /></div>

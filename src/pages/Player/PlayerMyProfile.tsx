@@ -12,6 +12,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { ImageUpload } from '../../components/ui/ImageUpload';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function PlayerMyProfile() {
@@ -142,7 +143,7 @@ export default function PlayerMyProfile() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary)]"></div>
+        <LoadingState title="Cargando ficha" description="Consultando informacion deportiva y documentos." />
       </div>
     );
   }

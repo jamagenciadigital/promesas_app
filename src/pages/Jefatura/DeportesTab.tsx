@@ -3,6 +3,7 @@ import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
+import { LoadingState } from '../../components/ui/PageState';
 import { Plus, Settings2, Trash2, Dumbbell, RefreshCw } from 'lucide-react';
 
 interface Deporte {
@@ -163,12 +164,7 @@ export default function DeportesTab() {
   const groupedConfigs = groupConfigsByType();
 
   if (loading) {
-    return (
-      <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-        <p className="italic">Cargando configuración de deportes...</p>
-      </div>
-    );
+    return <LoadingState title="Cargando deportes" description="Consultando configuracion de deportes y campos." />;
   }
 
   return (

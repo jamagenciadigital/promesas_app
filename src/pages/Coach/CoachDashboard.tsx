@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function CoachDashboard() {
   const { profile } = useAuth();
@@ -87,9 +88,7 @@ export default function CoachDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)]"></div>
-      </div>
+      <LoadingState title="Cargando equipos" description="Consultando asignaciones y deportistas." />
     );
   }
 

@@ -12,6 +12,7 @@ import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 
 interface CampoParticular {
   id: string;
@@ -289,10 +290,7 @@ export default function PublicReservation() {
 
   if (loading) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="flex items-center gap-3">
-        <div className="w-5 h-5 border-2 border-[#daff01] border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">Cargando...</span>
-      </div>
+      <LoadingState title="Cargando reserva" description="Consultando escenario, canchas y disponibilidad." />
     </div>
   );
 

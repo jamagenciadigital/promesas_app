@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { backend } from '../../lib/backendClient';
 import { ClubTheme } from '../../types';
+import { LoadingState } from '../../components/ui/PageState';
 import { Palette, RefreshCw, Save, Undo2, Layout, Sparkles, LogIn, MousePointerClick } from 'lucide-react';
 
 const DEFAULT_THEME: ClubTheme = {
@@ -162,12 +163,7 @@ export default function SystemThemeTab() {
   };
 
   if (loading) {
-    return (
-      <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-        <p className="italic">Cargando personalización del sistema...</p>
-      </div>
-    );
+    return <LoadingState title="Cargando tema" description="Consultando personalizacion visual del sistema." />;
   }
 
   return (

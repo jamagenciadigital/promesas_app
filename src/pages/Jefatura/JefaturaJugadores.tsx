@@ -3,6 +3,7 @@ import { backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Search, Users, Plus, RefreshCw, Pencil, Trash2, Building2, Calendar, Phone, Mail, User
 } from 'lucide-react';
@@ -232,10 +233,7 @@ export default function JefaturaJugadores() {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-gray-500 flex flex-col items-center gap-3">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-          <p className="italic">Cargando jugadores...</p>
-        </div>
+        <LoadingState title="Cargando jugadores" description="Consultando deportistas y clubes asociados." />
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
           <Users className="w-12 h-12 mx-auto mb-3 text-gray-300" />

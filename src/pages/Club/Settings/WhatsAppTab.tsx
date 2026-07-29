@@ -3,6 +3,7 @@ import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
+import { LoadingState } from '../../../components/ui/PageState';
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 
 export default function WhatsAppTab() {
@@ -88,7 +89,7 @@ export default function WhatsAppTab() {
   };
 
   if (loadingConfig) {
-    return <div className="p-8 text-center text-gray-500">Cargando configuración...</div>;
+    return <LoadingState title="Cargando WhatsApp" description="Consultando preferencias de notificaciones." />;
   }
 
   return (

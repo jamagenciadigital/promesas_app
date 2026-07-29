@@ -12,6 +12,7 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Badge } from '../../components/ui/Badge';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import { Equipo } from '../../types';
 
 interface Coach {
@@ -377,10 +378,7 @@ export default function Equipos() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-gray-500">
-           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[var(--primary)] mx-auto mb-4"></div>
-           Cargando equipos...
-        </div>
+        <LoadingState title="Cargando equipos" description="Consultando categorias, horarios y entrenadores." />
       ) : filteredEquipos.length === 0 ? (
         <div className="bg-white dark:bg-[#1e293b]/20 border-2 border-dashed border-gray-100 dark:border-[#334155] rounded-[40px] p-20 text-center flex flex-col items-center">
           <Users2 className="w-16 h-16 text-gray-200 dark:text-gray-700 mb-4" />

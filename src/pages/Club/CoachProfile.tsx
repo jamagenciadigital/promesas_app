@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { LoadingState } from '../../components/ui/PageState';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function CoachProfile() {
@@ -64,7 +65,7 @@ export default function CoachProfile() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0f172a]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary)]"></div>
+        <LoadingState title="Cargando entrenador" description="Consultando ficha tecnica y datos de contacto." />
       </div>
     );
   }

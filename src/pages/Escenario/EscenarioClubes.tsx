@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Search, Building2, Plus, RefreshCw, Globe, MapPin, Mail, Phone, Shield,
   Eye, Users, Trophy, UserPlus, Calendar, FileText, ExternalLink, Pencil,
@@ -522,10 +523,7 @@ export default function EscenarioClubes() {
 
       {/* Club List */}
       {loading ? (
-        <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-          <p className="italic">Cargando clubes...</p>
-        </div>
+        <LoadingState title="Cargando clubes" description="Consultando organizaciones vinculadas al escenario." />
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-dashed border-gray-200 rounded-2xl">
           <Building2 className="w-12 h-12 mx-auto mb-3 text-gray-300" />

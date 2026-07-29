@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Badge } from '../../components/ui/Badge';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Plus, Search, Trash2, Edit2, Package, Tag, Clock
 } from 'lucide-react';
@@ -181,9 +182,7 @@ export default function EscenarioInventory({ scenarioId }: { scenarioId: string 
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1,2,3].map(i => <div key={i} className="h-56 bg-gray-100 dark:bg-white/5 rounded-[32px] animate-pulse" />)}
-        </div>
+        <LoadingState title="Cargando inventario" description="Consultando elementos, categorias y cantidades." />
       ) : filteredItems.length === 0 ? (
         <div className="py-16 text-center space-y-5 bg-gray-50 dark:bg-black/20 border-2 border-dashed border-gray-200 dark:border-white/5 rounded-[40px]">
           <div className="w-16 h-16 bg-gray-100 dark:bg-white/5 rounded-[24px] flex items-center justify-center mx-auto">

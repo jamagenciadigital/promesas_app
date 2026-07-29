@@ -17,6 +17,7 @@ import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { ImageUpload } from '../../components/ui/ImageUpload';
 import { FileUpload } from '../../components/ui/FileUpload';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function TeamDashboard() {
   const { id } = useParams();
@@ -474,12 +475,7 @@ export default function TeamDashboard() {
   };
 
   if (loading) {
-    return (
-      <div className="p-8 text-center animate-pulse">
-        <div className="h-64 bg-gray-100 dark:bg-white/5 rounded-[40px] mb-6"></div>
-        <div className="h-12 w-48 bg-gray-100 dark:bg-white/5 rounded-2xl mx-auto"></div>
-      </div>
-    );
+    return <LoadingState title="Cargando equipo" description="Consultando plantel, calendario y configuracion." />;
   }
 
   if (error || !team) {

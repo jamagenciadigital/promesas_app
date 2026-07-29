@@ -4,6 +4,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { ShieldCheck, Plus, Trash2, Edit2, CheckCircle2, Package, Calendar, DollarSign, Wallet } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { LoadingState } from '../../../components/ui/PageState';
 
 interface Plan {
   id: string;
@@ -181,7 +182,7 @@ export default function SubscriptionTab() {
   };
 
   if (loading) {
-    return <div className="p-12 text-center text-gray-500">Cargando planes...</div>;
+    return <LoadingState title="Cargando planes" description="Consultando membresias y suscripcion B2B." />;
   }
 
   return (

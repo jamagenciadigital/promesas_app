@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiUrl, backend } from '../../lib/backendClient';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { LoadingState } from '../../components/ui/PageState';
 import {
   Search, UserPlus, RefreshCw, Pencil, Trash2, Building2, Mail, Phone, Users
 } from 'lucide-react';
@@ -197,10 +198,7 @@ export default function EscenarioEntrenadores() {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-gray-500 flex flex-col items-center gap-3">
-          <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-          <p className="italic">Cargando entrenadores...</p>
-        </div>
+        <LoadingState title="Cargando entrenadores" description="Consultando entrenadores y clubes vinculados." />
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-dashed border-gray-100 rounded-2xl">
           <Users className="w-12 h-12 mx-auto mb-3 text-gray-300" />

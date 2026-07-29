@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { LoadingState } from '../../components/ui/PageState';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../context/AuthContext';
 import { approveAthleteDocuments, rejectAthleteDocuments } from '../../lib/cartera';
@@ -122,7 +123,7 @@ export default function PlayerProfile() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0f172a]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary)]"></div>
+        <LoadingState title="Cargando deportista" description="Consultando ficha, documentos y trayectoria." />
       </div>
     );
   }

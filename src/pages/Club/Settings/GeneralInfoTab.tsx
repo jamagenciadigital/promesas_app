@@ -5,6 +5,7 @@ import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { ImageUpload } from '../../../components/ui/ImageUpload';
+import { LoadingState } from '../../../components/ui/PageState';
 import { CheckCircle2, Building2, Upload, CalendarDays, RefreshCw } from 'lucide-react';
 
 function toDateInputValue(date: string | null | undefined): string {
@@ -234,7 +235,7 @@ export default function GeneralInfoTab() {
     );
   }
 
-  if (loadingConfig) return <div className="p-8 text-center text-gray-500 italic">Cargando configuración...</div>;
+  if (loadingConfig) return <LoadingState title="Cargando configuracion" description="Consultando datos generales del club." />;
 
   return (
     <div className="p-[1.2rem] space-y-6">

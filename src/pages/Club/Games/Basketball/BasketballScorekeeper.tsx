@@ -5,6 +5,7 @@ import { useScorekeeper } from '../../../../hooks/useScorekeeper';
 import { backend } from '../../../../lib/backendClient';
 import { Play, Pause, RotateCcw, Shield, Activity, Monitor, Users, Clock, AlertCircle, X, Trash2, Target, FileText } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
+import { LoadingState } from '../../../../components/ui/PageState';
 
 const shortenName = (name) => {
   if (!name) return "";
@@ -213,7 +214,11 @@ export default function BasketballScorekeeper() {
 
   const colors = { bg: '#0d0f14', card: '#161a21', accent: '#10B981', failed: '#ff6b6b', text: '#ffffff', textMuted: '#6b7280', border: '#21262d' };
 
-  if (loading) return <div style={{ background: '#090a0c', color: 'white', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Cargando...</div>;
+  if (loading) return (
+    <div style={{ background: '#090a0c', color: 'white', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <LoadingState title="Cargando partido" description="Consultando marcador, jugadores y eventos." />
+    </div>
+  );
   if (!match) return <div style={{ color: 'white' }}>Partido no encontrado.</div>;
 
   if (match.estado === 'Played') {

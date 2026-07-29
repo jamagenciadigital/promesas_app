@@ -5,6 +5,7 @@ import {
   Building2, Users, UserPlus, MapPin, Trophy, Search, RefreshCw, TrendingUp
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { LoadingState } from '../../components/ui/PageState';
 
 interface LigaInfo {
   id: string;
@@ -101,20 +102,7 @@ export default function LigaDashboard() {
   };
 
   if (loading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-24 bg-gray-100 dark:bg-white/5 rounded-3xl" />
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-28 bg-gray-100 dark:bg-white/5 rounded-2xl" />
-          ))}
-        </div>
-        <div className="h-12 bg-gray-100 dark:bg-white/5 rounded-2xl max-w-md" />
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-20 bg-gray-100 dark:bg-white/5 rounded-2xl" />
-        ))}
-      </div>
-    );
+    return <LoadingState title="Cargando liga" description="Consultando clubes, metricas y deporte asignado." />;
   }
 
   return (

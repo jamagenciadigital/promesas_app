@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { ImageUpload } from '../../components/ui/ImageUpload';
 import { Badge } from '../../components/ui/Badge';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function RegisterElitePlayer() {
   const { id } = useParams();
@@ -181,7 +182,7 @@ export default function RegisterElitePlayer() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary)]"></div>
+        <LoadingState title="Cargando equipo" description="Consultando equipo, posiciones y permisos." />
       </div>
     );
   }

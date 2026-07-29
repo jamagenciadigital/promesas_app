@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
+import { LoadingState } from '../../../components/ui/PageState';
 
 export default function FriendlyMatches() {
   const { profile, activeClubId } = useAuth();
@@ -269,7 +270,7 @@ export default function FriendlyMatches() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Cargando...</div>
+        <LoadingState title="Cargando partidos" description="Consultando juegos, equipos y resultados." />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {friendlies.length === 0 ? (

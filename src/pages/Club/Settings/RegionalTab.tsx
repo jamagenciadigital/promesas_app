@@ -3,6 +3,7 @@ import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { Club } from '../../../types';
 import { Button } from '../../../components/ui/Button';
+import { LoadingState } from '../../../components/ui/PageState';
 import { CheckCircle2, Globe, AlertCircle } from 'lucide-react';
 
 const TIMEZONES = [
@@ -124,7 +125,7 @@ export default function RegionalTab() {
   };
 
   if (loadingConfig) {
-    return <div className="p-8 text-center text-gray-500">Cargando configuración...</div>;
+    return <LoadingState title="Cargando configuracion" description="Consultando region, zona horaria y moneda." />;
   }
 
   return (

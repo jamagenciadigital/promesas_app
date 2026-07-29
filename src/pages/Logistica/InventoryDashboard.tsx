@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { backend } from '../../lib/backendClient';
 import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, CheckCircle2, Layers, TrendingDown } from 'lucide-react';
+import { LoadingState } from '../../components/ui/PageState';
 
 export default function InventoryDashboard({ defaultScenarioId }: { defaultScenarioId?: string }) {
   const { profile } = useAuth();
@@ -79,9 +80,7 @@ export default function InventoryDashboard({ defaultScenarioId }: { defaultScena
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {[1,2,3,4].map(i => <div key={i} className="h-28 md:h-32 bg-white/5 rounded-[32px] md:rounded-[40px] animate-pulse" />)}
-        </div>
+        <LoadingState title="Cargando inventario" description="Consultando existencias y estado de elementos." />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {[

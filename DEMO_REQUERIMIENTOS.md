@@ -214,3 +214,8 @@ Este archivo resume los requerimientos que el usuario vaya pidiendo para poder r
 - Requerimiento: Corregir warning de React Router sobre v7_startTransition activando el future flag.
 - Estado: Implementado.
 - Nota demo: Validar que al abrir /login no aparezca el warning de React Router Future Flag en consola.
+### Loader unificado de paginas
+- Fecha: 2026-07-29
+- Requerimiento: Unificar los loaders de las paginas para que usen el estilo centrado con icono verde, titulo fuerte y subtitulo contextual como el loader de clubes.
+- Estado: Implementado.
+- Nota demo: Navegar entre dashboard, clubes, reservas, configuracion, liga, escenario y perfiles para validar que las cargas de vista se ven con el mismo patron visual.

@@ -4,6 +4,7 @@ import { Plus, Edit2, CheckCircle2, XCircle, CreditCard, Users, ShieldAlert, Awa
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
+import { LoadingState } from '../../components/ui/PageState';
 import { cn } from '../../lib/utils';
 import type { PlanSuscripcion } from '../../types';
 
@@ -282,10 +283,7 @@ export default function SuperAdminPlanes() {
       </div>
 
       {loading ? (
-         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="h-64 bg-gray-200 animate-pulse rounded-2xl"></div>
-            <div className="h-64 bg-gray-200 animate-pulse rounded-2xl"></div>
-         </div>
+         <LoadingState title="Cargando planes" description="Consultando modelos de negocio y limites activos." />
       ) : (
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {planes.map(plan => (

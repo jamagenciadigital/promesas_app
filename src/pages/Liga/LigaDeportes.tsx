@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
+import { LoadingState } from '../../components/ui/PageState';
 import { Shield, Settings2, Trash2, RefreshCw, Trophy } from 'lucide-react';
 
 interface DeporteConfig {
@@ -137,13 +138,7 @@ export default function LigaDeportes() {
   const groupedConfigs = groupConfigsByType();
 
   if (loading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-24 bg-gray-100 dark:bg-white/5 rounded-3xl" />
-        <div className="h-40 bg-gray-100 dark:bg-white/5 rounded-3xl" />
-        <div className="h-64 bg-gray-100 dark:bg-white/5 rounded-3xl" />
-      </div>
-    );
+    return <LoadingState title="Cargando deporte" description="Consultando configuracion deportiva de la liga." />;
   }
 
   if (!deporte) {

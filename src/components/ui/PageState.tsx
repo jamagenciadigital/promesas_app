@@ -12,13 +12,13 @@ type PageStateProps = {
 
 export function LoadingState({ title = 'Cargando', description = 'Estamos preparando la informacion.' }: Partial<PageStateProps>) {
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-center gap-4 rounded-3xl border border-gray-100 bg-white p-10 text-center dark:border-white/5 dark:bg-[#16171b]">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-10)] text-[var(--primary)]">
-        <Loader2 className="h-6 w-6 animate-spin" />
+    <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 p-8 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-20)] text-[var(--primary)] shadow-sm shadow-[var(--primary-20)]">
+        <Loader2 className="h-7 w-7 animate-spin" />
       </div>
       <div>
-        <p className="text-xs font-black uppercase tracking-widest text-gray-900 dark:text-white">{title}</p>
-        <p className="mt-1 text-xs font-medium text-gray-400">{description}</p>
+        <p className="text-sm font-black uppercase tracking-wider text-gray-950 dark:text-white">{title}</p>
+        <p className="mt-1 text-sm font-medium text-[#9fc8ff] dark:text-[#9fc8ff]">{description}</p>
       </div>
     </div>
   );

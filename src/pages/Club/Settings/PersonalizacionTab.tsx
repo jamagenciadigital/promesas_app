@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { backend } from '../../../lib/backendClient';
 import { useAuth } from '../../../context/AuthContext';
 import { ClubTheme, Club } from '../../../types';
+import { LoadingState } from '../../../components/ui/PageState';
 import { Palette, RefreshCw, CheckCircle2, AlertCircle, Save, Undo2, Layout, Sparkles, LogIn, MousePointerClick } from 'lucide-react';
 
 const DEFAULT_THEME: ClubTheme = {
@@ -187,12 +188,7 @@ export default function PersonalizacionTab() {
   };
 
   if (loading) {
-    return (
-      <div className="p-8 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 animate-spin text-[#182332]" />
-        <p className="italic">Cargando personalización visual...</p>
-      </div>
-    );
+    return <LoadingState title="Cargando tema" description="Consultando personalizacion visual del club." />;
   }
 
   return (
