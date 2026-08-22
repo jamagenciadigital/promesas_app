@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import { 
   Users, ShieldAlert, Search, UserPlus, Power, 
   Trash2, Edit3, Mail, Activity, ArrowLeft,
@@ -77,7 +77,7 @@ export default function ClubAdmins() {
             if (selectedEscenarios.length > 0) await supabase.from('escenarios').update({ gestor_id: editingAdminId }).in('id', selectedEscenarios);
         }
       } else {
-        const signupRes = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const signupRes = await fetch(`${API_URL}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
           body: JSON.stringify({

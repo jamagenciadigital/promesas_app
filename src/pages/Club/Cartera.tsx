@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
@@ -531,7 +531,7 @@ export default function Cartera() {
            for (const p of padresMail || []) {
              if (p.email) {
                try {
-                 await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+                 await fetch(`${API_URL}/api/notifications/send`, {
                    method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({
@@ -550,7 +550,7 @@ export default function Cartera() {
            for (const a of athletesMail || []) {
              if (a.email_deportista) {
                try {
-                 await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+                 await fetch(`${API_URL}/api/notifications/send`, {
                    method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({

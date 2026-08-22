@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { supabase, API_URL } from '../../../lib/supabase';
 import { useAuth } from '../../../context/AuthContext';
 import { Button } from '../../../components/ui/Button';
 import { Mail, CheckCircle2, Edit3, Eye, Key, ToggleLeft, Server, Bold, Italic, Underline, List, ListOrdered, Link2, Code } from 'lucide-react';
@@ -306,7 +306,7 @@ export default function NotificacionesTab() {
     setSuccessMsg(null);
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+      const res = await fetch(`${API_URL}/api/notifications/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

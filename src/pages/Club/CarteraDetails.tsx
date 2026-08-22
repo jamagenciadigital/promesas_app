@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { 
   ArrowLeft, CheckCircle2, XCircle, FileText, 
@@ -294,7 +294,7 @@ export default function CarteraDetails() {
         for (const p of padres) {
           if (p.email) {
             try {
-              await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+              await fetch(`${API_URL}/api/notifications/send`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -318,7 +318,7 @@ export default function CarteraDetails() {
       // B. Send to athlete
       if (athlete.email_deportista) {
         try {
-          await fetch(`${import.meta.env.VITE_SUPABASE_URL}/api/notifications/send`, {
+          await fetch(`${API_URL}/api/notifications/send`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

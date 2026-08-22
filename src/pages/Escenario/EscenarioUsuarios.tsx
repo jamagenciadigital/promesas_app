@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -69,7 +69,7 @@ export default function EscenarioUsuarios() {
         if (error) throw error;
         setSuccessMsg('Usuario actualizado');
       } else {
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${API_URL}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
           body: JSON.stringify({
@@ -95,7 +95,7 @@ export default function EscenarioUsuarios() {
     if (!window.confirm(`¿Eliminar a ${user.nombre || user.email}?`)) return;
     try {
       await supabase.from('perfiles').delete().eq('id', user.id);
-      await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${user.id}`, {
+      await fetch(`${API_URL}/rest/v1/users?id=eq.${user.id}`, {
         method: 'DELETE',
         headers: { 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
       });

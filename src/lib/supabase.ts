@@ -13,9 +13,7 @@ const supabaseUrl = typeof window !== 'undefined' && window.location.hostname !=
       ? `${window.location.origin}${rawUrl || '/api'}`
       : '';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Faltan las credenciales en el archivo .env');
-}
+export const API_URL = supabaseUrl;
 
 const authUrl = `${supabaseUrl}/auth/v1`;
 const restUrl = `${supabaseUrl}/rest/v1`;

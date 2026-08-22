@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import {
@@ -83,7 +83,7 @@ export default function EscenarioEntrenadores() {
           setSaving(false);
           return;
         }
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${API_URL}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY },
           body: JSON.stringify({
@@ -113,7 +113,7 @@ export default function EscenarioEntrenadores() {
     try {
       await supabase.from('perfiles').delete().eq('id', id);
       try {
-        await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${id}`, {
+        await fetch(`${API_URL}/rest/v1/users?id=eq.${id}`, {
           method: 'DELETE',
           headers: { 'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY }
         });

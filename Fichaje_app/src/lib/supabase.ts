@@ -2,12 +2,18 @@ import { PostgrestClient } from '@supabase/postgrest-js';
 import { GoTrueClient } from '@supabase/auth-js';
 import { StorageClient } from '@supabase/storage-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const rawUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Faltan las credenciales en el archivo .env');
-}
+const supabaseUrl = typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+  ? `${window.location.origin}/api`
+  : rawUrl && rawUrl.startsWith('http')
+    ? rawUrl
+    : typeof window !== 'undefined'
+      ? `${window.location.origin}${rawUrl || '/api'}`
+      : '';
+
+export const API_URL = supabaseUrl;
 
 const baseUrl = supabaseUrl || '';
 const anonKey = supabaseAnonKey || '';

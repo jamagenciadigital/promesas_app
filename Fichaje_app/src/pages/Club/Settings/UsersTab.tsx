@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { supabase, API_URL } from '../../../lib/supabase';
 import { useAuth } from '../../../context/AuthContext';
 import { Users, Plus, Mail, Shield, ShieldCheck, UserPlus, Search, Trash2, Power, PowerOff, CheckCircle2, Edit3 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
@@ -199,7 +199,7 @@ export default function UsersTab() {
         setTimeout(() => setSuccessMsg(null), 5000);
       } else {
         // Crear nuevo usuario
-        const signupRes = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const signupRes = await fetch(`${API_URL}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
           body: JSON.stringify({

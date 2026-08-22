@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase, API_URL } from '../../lib/supabase';
 import {
   Users, Search, UserPlus, Mail, Building2, RefreshCw,
   Shield, ShieldAlert, Edit3, Trash2, Trophy, Palette, Check, X
@@ -173,7 +173,7 @@ export default function JefaturaUsuarios() {
         } else {
           updateBody.theme = {};
         }
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/perfiles?id=eq.${editingUserId}`, {
+        const res = await fetch(`${API_URL}/rest/v1/perfiles?id=eq.${editingUserId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
           body: JSON.stringify(updateBody),
@@ -192,7 +192,7 @@ export default function JefaturaUsuarios() {
         const themeJson = selectedThemePreset && selectedThemePreset !== 'custom'
           ? THEME_PRESETS[parseInt(selectedThemePreset)].theme
           : newUser.theme;
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/signup`, {
+        const res = await fetch(`${API_URL}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -208,7 +208,7 @@ export default function JefaturaUsuarios() {
         const uid = result.user?.id;
         if (!uid) throw new Error('No se pudo obtener el ID del nuevo usuario');
 
-        const themePatch = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/perfiles?id=eq.${uid}`, {
+        const themePatch = await fetch(`${API_URL}/rest/v1/perfiles?id=eq.${uid}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ theme: Object.keys(themeJson).length > 0 ? themeJson : {} }),
@@ -237,7 +237,7 @@ export default function JefaturaUsuarios() {
     try {
       await supabase.from('escenarios').update({ gestor_id: null }).eq('gestor_id', user.id);
       await supabase.from('perfiles').delete().eq('id', user.id);
-      await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/users?id=eq.${user.id}`, { method: 'DELETE' });
+      await fetch(`${API_URL}/rest/v1/users?id=eq.${user.id}`, { method: 'DELETE' });
       setSuccessMsg(`Usuario "${user.nombre}" eliminado`);
       await fetchData();
     } catch (err: any) {
