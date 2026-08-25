@@ -68,6 +68,7 @@ const ALL_MODULES = [
   { id: 'pqrs', label: 'PQRS' },
   { id: 'reserva_escenarios', label: 'Reserva Escenarios' },
   { id: 'juegos_amistosos', label: 'Gestión de Juegos' },
+  { id: 'performance_lab', label: 'Performance Lab' },
   { id: 'compras_nomina_pagos', label: 'Compras / Pagos / Nómina' },
   { id: 'direccion_deportiva', label: 'Dirección Deportiva' },
   { id: 'asistencia_juegos', label: 'Asistencia y Eventos' },

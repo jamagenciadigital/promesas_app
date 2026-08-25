@@ -4,9 +4,9 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Trophy, MapPin, Clock, Share2, Copy, 
-  TrendingUp, Users, Shield, Calendar,
+  TrendingUp, Users, Shield, Calendar, Activity,
   CheckCircle2, ArrowLeft, Hash, Info, Edit2, RefreshCw, Trash2, Mail, Phone,
-  User, Search, AlertTriangle, MoreVertical, X, Eye, FileText, Download, Baby, Heart, Map,
+  User, Search, AlertTriangle, MoreVertical, X, Eye, FileText, Download, Baby, Heart, Map as MapIcon,
   ChevronLeft, ChevronRight, Star, PackageCheck, Wallet, Filter
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -28,6 +28,11 @@ export default function TeamDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   
+  // Metrics State
+  const [scheduledTrainingsCount, setScheduledTrainingsCount] = useState<number>(0);
+  const [evaluatedTrainingsCount, setEvaluatedTrainingsCount] = useState<number>(0);
+  const [evaluatedQuarterAthletesCount, setEvaluatedQuarterAthletesCount] = useState<number>(0);
+
   // Tabs & Players
   const [activeTab, setActiveTab] = useState<'inicio' | 'plantel' | 'calendario' | 'equipo'>('inicio');
   const [players, setPlayers] = useState<any[]>([]);
@@ -60,9 +65,102 @@ export default function TeamDashboard() {
   const [events, setEvents] = useState<any[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [calendarViewMode, setCalendarViewMode] = useState<'mes' | 'semana'>('mes');
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [positions, setPositions] = useState<any[]>([]);
   const [allTeams, setAllTeams] = useState<any[]>([]);
+
+  // Attendance State
+  const [showAttendanceModal, setShowAttendanceModal] = useState(false);
+  const [attendanceViewMode, setAttendanceViewMode] = useState<'view' | 'edit'>('edit');
+  const [attendanceData, setAttendanceData] = useState<any[]>([]);
+  const [loadingAttendance, setLoadingAttendance] = useState(false);
+  const [savingAttendance, setSavingAttendance] = useState(false);
+
+  const handleOpenAttendance = async (eventToUse: any, mode: 'view' | 'edit' = 'edit') => {
+    if (!eventToUse) return;
+    setAttendanceViewMode(mode);
+    setShowAttendanceModal(true);
+    setLoadingAttendance(true);
+
+    try {
+      let currentPlayers = players;
+      if (currentPlayers.length === 0 && team?.id) {
+        const { data } = await supabase
+          .from('deportistas')
+          .select('id, nombre_completo, apellidos, foto_url')
+          .or(`equipo_id.eq.${team.id},equipo_id_2.eq.${team.id},equipo_id_3.eq.${team.id}`)
+          .in('estado', ['activo', 'pendiente', 'pendiente_validacion']);
+        currentPlayers = data || [];
+        setPlayers(currentPlayers);
+      }
+
+      const { data: existingRecords } = await supabase
+        .from('asistencia')
+        .select('*')
+        .eq('evento_id', eventToUse.id);
+
+      const attendanceMap = new Map();
+      (existingRecords || []).forEach((r: any) => attendanceMap.set(r.deportista_id, r));
+
+      const mergedList = currentPlayers.map((p: any) => {
+        const rec = attendanceMap.get(p.id);
+        return {
+          deportista_id: p.id,
+          nombre: `${p.nombre_completo || ''} ${p.apellidos || ''}`.trim(),
+          foto_url: p.foto_url,
+          estado: rec?.estado || null,
+          notas: rec?.notas || ''
+        };
+      });
+
+      setAttendanceData(mergedList);
+    } catch (err) {
+      console.error("Error loading attendance:", err);
+      showToast("Error al cargar la asistencia", "error");
+    } finally {
+      setLoadingAttendance(false);
+    }
+  };
+
+  const handleSaveAttendance = async () => {
+    if (!selectedEvent) return;
+    try {
+      setSavingAttendance(true);
+      const recordsToSave = attendanceData.filter(a => a.estado !== null);
+
+      if (recordsToSave.length === 0) {
+        showToast("Selecciona el estado de al menos un deportista.", "error");
+        setSavingAttendance(false);
+        return;
+      }
+
+      const upserts = recordsToSave.map(a => ({
+        evento_id: selectedEvent.id,
+        deportista_id: a.deportista_id,
+        club_id: team?.club_id || activeClubId,
+        estado: a.estado,
+        notas: a.notas || null
+      }));
+
+      const { error } = await supabase
+        .from('asistencia')
+        .upsert(upserts, { onConflict: 'evento_id,deportista_id' });
+
+      if (error) throw error;
+
+      showToast("¡Asistencia y evaluación guardadas con éxito!", "success");
+      setShowAttendanceModal(false);
+      setEvents(prev => prev.map(e => e.id === selectedEvent.id ? { ...e, isEvaluated: true } : e));
+      setSelectedEvent((prev: any) => prev ? { ...prev, isEvaluated: true } : null);
+      if (team?.id) fetchTeamMetrics(team.id);
+    } catch (err: any) {
+      console.error("Error saving attendance:", err);
+      showToast(`Error al guardar asistencia: ${err.message}`, "error");
+    } finally {
+      setSavingAttendance(false);
+    }
+  };
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setToast({ message, type });
@@ -75,7 +173,6 @@ export default function TeamDashboard() {
     if (trimmed.includes('drive.google.com')) {
       const id = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1] || trimmed.match(/id=([a-zA-Z0-9_-]+)/)?.[1];
       if (id) {
-        // Thumbnail es mucho más fiable que /uc?id para evitar bloqueos por virus/tamaño
         return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
       }
     }
@@ -91,8 +188,68 @@ export default function TeamDashboard() {
     }
   }, [id]);
 
+  async function fetchTeamMetrics(teamId: string) {
+    try {
+      // 1. Scheduled Trainings / Events for team from agenda_deportiva
+      const { data: agendaEvents } = await supabase
+        .from('agenda_deportiva')
+        .select('id')
+        .eq('equipo_id', teamId);
+
+      const { count: resCount } = await supabase
+        .from('reserva_escenario')
+        .select('*', { count: 'exact', head: true })
+        .eq('equipo_id', teamId);
+
+      const eventIds = (agendaEvents || []).map(e => e.id);
+      const totalAgendados = eventIds.length + (resCount || 0);
+      setScheduledTrainingsCount(totalAgendados);
+
+      // 2. Evaluated / Calificados Trainings from asistencia
+      let totalEvaluados = 0;
+      if (eventIds.length > 0) {
+        const { data: asistData } = await supabase
+          .from('asistencia')
+          .select('evento_id, estado, puntaje_total, evaluaciones')
+          .in('evento_id', eventIds);
+
+        if (asistData && asistData.length > 0) {
+          const evaluatedSet = new Set(
+            asistData
+              .filter(a => a.estado !== null || (a.evaluaciones && Array.isArray(a.evaluaciones) && a.evaluaciones.length > 0) || (a.puntaje_total && a.puntaje_total > 0))
+              .map(a => a.evento_id)
+          );
+          totalEvaluados = evaluatedSet.size;
+        }
+      }
+      setEvaluatedTrainingsCount(totalEvaluados);
+
+      // 3. Evaluated Athletes in Current Quarter
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const qStartMonth = Math.floor(currentMonth / 3) * 3;
+      const qStart = new Date(currentYear, qStartMonth, 1).toISOString().split('T')[0];
+      const qEnd = new Date(currentYear, qStartMonth + 3, 0).toISOString().split('T')[0];
+
+      const { data: evals } = await supabase
+        .from('performance_evaluaciones')
+        .select('deportista_id')
+        .eq('equipo_id', teamId)
+        .gte('fecha', qStart)
+        .lte('fecha', qEnd);
+
+      const uniqueEvaluatedIds = new Set((evals || []).map(e => e.deportista_id));
+      setEvaluatedQuarterAthletesCount(uniqueEvaluatedIds.size);
+
+    } catch (err) {
+      console.error("Error fetching team metrics:", err);
+    }
+  }
+
   useEffect(() => {
     if (team?.id) {
+      fetchTeamMetrics(team.id);
       if (activeTab === 'plantel') {
         fetchPlayers();
       }
@@ -282,52 +439,148 @@ export default function TeamDashboard() {
     }
   };
 
+  const getWeekDays = (baseDate: Date) => {
+    const d = new Date(baseDate);
+    const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(d.setDate(diff));
+    
+    return Array.from({ length: 7 }, (_, i) => {
+      const dayDate = new Date(monday);
+      dayDate.setDate(monday.getDate() + i);
+      return dayDate;
+    });
+  };
+
+  const formatDateISO = (d: Date) => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const getEventDateISO = (rawFecha: any) => {
+    if (!rawFecha) return '';
+    if (typeof rawFecha === 'string') {
+      return rawFecha.split('T')[0];
+    }
+    if (rawFecha instanceof Date) {
+      return formatDateISO(rawFecha);
+    }
+    return String(rawFecha).substring(0, 10);
+  };
+
   const fetchEvents = async () => {
     if (!team?.id) return;
     try {
       setLoadingEvents(true);
-      const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).toISOString().split('T')[0];
-      const endOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).toISOString().split('T')[0];
+      const startRange = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1).toISOString().split('T')[0];
+      const endRange = new Date(currentDate.getFullYear(), currentDate.getMonth() + 2, 0).toISOString().split('T')[0];
 
-      // Fetch Agenda
+      let finalEvents: any[] = [];
+
+      // 1. Fetch Agenda deportiva
       const { data: agendaData, error: agendaError } = await supabase
         .from('agenda_deportiva')
         .select('*')
         .eq('equipo_id', team.id)
-        .gte('fecha', startOfMonth)
-        .lte('fecha', endOfMonth);
+        .gte('fecha', startRange)
+        .lte('fecha', endRange);
 
-      if (agendaError) throw agendaError;
+      if (agendaError) console.warn("Error fetching agenda_deportiva:", agendaError);
 
-      let finalEvents = agendaData || [];
+      if (agendaData) {
+        finalEvents = agendaData.map((e: any) => ({
+          ...e,
+          fecha: getEventDateISO(e.fecha)
+        }));
+      }
 
-      // Fetch Reservas
+      // 2. Fetch Planificaciones
+      try {
+        const { data: planData } = await supabase
+          .from('planificaciones')
+          .select('*')
+          .eq('equipo_id', team.id)
+          .gte('fecha', startRange)
+          .lte('fecha', endRange);
+
+        if (planData && planData.length > 0) {
+          const existingIds = new Set(finalEvents.map(fe => fe.id));
+          planData.forEach((p: any) => {
+            if (!existingIds.has(p.id)) {
+              finalEvents.push({
+                id: p.id,
+                titulo: p.titulo || 'Sesión de Entrenamiento',
+                descripcion: p.descripcion || 'Planificación de entrenamiento',
+                tipo: 'entrenamiento',
+                fecha: getEventDateISO(p.fecha),
+                hora_inicio: p.hora_inicio || '00:00',
+                hora_fin: p.hora_fin || '00:00',
+                lugar: p.lugar || 'Campo principal',
+                isPlanificacion: true
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("Error fetching planificaciones:", err);
+      }
+
+      // 3. Fetch Reservas de Escenario
       try {
         const { data: resData } = await supabase
           .from('reserva_escenario')
           .select('*, escenario:escenarios(nombre)')
           .eq('equipo_id', team.id)
-          .eq('tipo_reserva', 'equipo')
-          .gte('fecha', startOfMonth)
-          .lte('fecha', endOfMonth);
+          .gte('fecha', startRange)
+          .lte('fecha', endRange);
         
-        if (resData) {
-          const reservasMapped = resData.map((r: any) => ({
-            id: r.id,
-            titulo: `Reserva: ${r.escenario?.nombre || 'Escenario'}`,
-            descripcion: `Estado: ${r.estado} - Responsable: ${r.atleta_nombre}`,
-            tipo: 'evento', 
-            fecha: r.fecha,
-            hora_inicio: r.hora_inicio,
-            hora_fin: r.hora_fin,
-            lugar: r.escenario?.nombre || 'Escenario',
-            isReserva: true,
-            estadoReserva: r.estado
-          }));
-          finalEvents = [...finalEvents, ...reservasMapped];
+        if (resData && resData.length > 0) {
+          const existingIds = new Set(finalEvents.map(fe => fe.id));
+          resData.forEach((r: any) => {
+            if (!existingIds.has(r.id)) {
+              finalEvents.push({
+                id: r.id,
+                titulo: `Reserva: ${r.escenario?.nombre || 'Escenario'}`,
+                descripcion: `Estado: ${r.estado} - Responsable: ${r.atleta_nombre || 'Equipo'}`,
+                tipo: 'evento', 
+                fecha: getEventDateISO(r.fecha),
+                hora_inicio: r.hora_inicio,
+                hora_fin: r.hora_fin,
+                lugar: r.escenario?.nombre || 'Escenario',
+                isReserva: true,
+                estadoReserva: r.estado
+              });
+            }
+          });
         }
       } catch (err) {
-        console.error("Error fetching reservations:", err);
+        console.warn("Error fetching reservations:", err);
+      }
+
+      // 4. Query asistencia records to mark evaluated events
+      if (finalEvents.length > 0) {
+        try {
+          const eventIds = finalEvents.map(e => e.id);
+          const { data: asistRecords } = await supabase
+            .from('asistencia')
+            .select('evento_id, estado')
+            .in('evento_id', eventIds);
+
+          const evaluatedSet = new Set(
+            (asistRecords || [])
+              .filter((a: any) => a.estado !== null)
+              .map((a: any) => a.evento_id)
+          );
+
+          finalEvents = finalEvents.map(e => ({
+            ...e,
+            isEvaluated: evaluatedSet.has(e.id)
+          }));
+        } catch (err) {
+          console.warn("Error fetching asistencia for events:", err);
+        }
       }
 
       setEvents(finalEvents);
@@ -624,21 +877,65 @@ export default function TeamDashboard() {
       </div>
 
       {activeTab === 'inicio' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
-           {/* Summary Cards */}
-           <div className="bg-white dark:bg-[#1e293b]/40 p-8 rounded-[40px] border border-gray-100 dark:border-white/5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="p-3 bg-blue-500/10 rounded-2xl">
-                  <Users className="w-6 h-6 text-blue-500" />
-                </div>
-                <Badge variant="info" className="uppercase text-[10px] font-black">Total</Badge>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
+          {/* Card 1: Deportistas */}
+          <div className="bg-white dark:bg-[#1e293b]/40 p-8 rounded-[40px] border border-gray-100 dark:border-white/5 space-y-4 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-blue-500/10 text-blue-500 rounded-2xl">
+                <Users className="w-6 h-6" />
               </div>
-              <div>
-                <h4 className="text-sm font-bold text-gray-400 uppercase tracking-widest">Deportistas</h4>
-                <p className="text-4xl font-black text-gray-900 dark:text-white italic tracking-tighter">{players.length}</p>
+              <Badge variant="info" className="uppercase text-[9px] font-black tracking-wider">Plantel</Badge>
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">Deportistas en Equipo</h4>
+              <p className="text-4xl font-black text-gray-900 dark:text-white italic tracking-tighter font-mono">{players.length}</p>
+              <p className="text-[10px] text-gray-500 mt-1 font-medium">Jugadores registrados en la plantilla</p>
+            </div>
+          </div>
+
+          {/* Card 2: Entrenamientos Agendados vs Evaluados */}
+          <div className="bg-white dark:bg-[#1e293b]/40 p-8 rounded-[40px] border border-gray-100 dark:border-white/5 space-y-4 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl">
+                <Calendar className="w-6 h-6" />
               </div>
-           </div>
-           {/* Add more cards as needed */}
+              <Badge className="bg-emerald-500/10 text-emerald-500 border-none uppercase text-[9px] font-black tracking-wider">
+                Eficacia Sesiones
+              </Badge>
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">Agendados vs Calificados</h4>
+              <p className="text-4xl font-black text-emerald-500 italic tracking-tighter font-mono">
+                {scheduledTrainingsCount} <span className="text-xl font-normal text-gray-400">vs</span> {evaluatedTrainingsCount}
+              </p>
+              <p className="text-[10px] text-gray-500 mt-1 font-medium">
+                {scheduledTrainingsCount > 0 
+                  ? `${evaluatedTrainingsCount} de ${scheduledTrainingsCount} sesiones evaluadas (${Math.round((evaluatedTrainingsCount / scheduledTrainingsCount) * 100)}%)` 
+                  : 'Sin sesiones agendadas'}
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Deportistas Evaluados en el Trimestre */}
+          <div className="bg-white dark:bg-[#1e293b]/40 p-8 rounded-[40px] border border-gray-100 dark:border-white/5 space-y-4 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-amber-500/10 text-amber-500 rounded-2xl">
+                <Activity className="w-6 h-6" />
+              </div>
+              <Badge className="bg-amber-500/10 text-amber-500 border-none uppercase text-[9px] font-black tracking-wider">
+                Performance Lab
+              </Badge>
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">Evaluados en el Trimestre</h4>
+              <p className="text-4xl font-black text-amber-500 italic tracking-tighter font-mono">
+                {evaluatedQuarterAthletesCount} <span className="text-sm font-normal text-gray-400">/ {players.length}</span>
+              </p>
+              <p className="text-[10px] text-gray-500 mt-1 font-medium">
+                {players.length > 0 ? `${Math.round((evaluatedQuarterAthletesCount / players.length) * 100)}% de cobertura en este trimestre` : 'Sin jugadores en plantilla'}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
@@ -833,45 +1130,92 @@ export default function TeamDashboard() {
 
       {activeTab === 'calendario' && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
-           <div className="bg-white dark:bg-[#1e293b]/40 border border-gray-100 dark:border-white/5 rounded-[48px] p-8 shadow-sm">
+           <div className="bg-white dark:bg-[#1e293b]/40 border border-gray-100 dark:border-white/5 rounded-[48px] p-6 md:p-8 shadow-sm space-y-6">
               {/* Calendar Header */}
-              <div className="flex items-center justify-between mb-8">
-                 <div className="flex items-center gap-4">
-                    <h2 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight">
-                       {months[currentDate.getMonth()]} <span className="text-[var(--primary)]">{currentDate.getFullYear()}</span>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 dark:border-white/5 pb-6">
+                 <div className="flex flex-wrap items-center gap-4">
+                    <h2 className="text-xl md:text-3xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight">
+                       {calendarViewMode === 'mes' ? (
+                          <>
+                            {months[currentDate.getMonth()]} <span className="text-[var(--primary)]">{currentDate.getFullYear()}</span>
+                          </>
+                       ) : (
+                          <>
+                            Semana del <span className="text-[var(--primary)]">{getWeekDays(currentDate)[0].getDate()} {months[getWeekDays(currentDate)[0].getMonth()].substring(0, 3)}</span> al <span className="text-[var(--primary)]">{getWeekDays(currentDate)[6].getDate()} {months[getWeekDays(currentDate)[6].getMonth()].substring(0, 3)} {currentDate.getFullYear()}</span>
+                          </>
+                       )}
                     </h2>
-                    <div className="flex items-center gap-1">
+                    
+                    {/* Controles de Navegación */}
+                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-white/5 p-1 rounded-2xl border border-gray-200 dark:border-white/5">
                        <button 
-                        onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)))}
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl text-gray-400 hover:text-black dark:hover:text-white"
+                         onClick={() => {
+                           const next = new Date(currentDate);
+                           if (calendarViewMode === 'mes') {
+                             next.setMonth(next.getMonth() - 1);
+                           } else {
+                             next.setDate(next.getDate() - 7);
+                           }
+                           setCurrentDate(next);
+                         }}
+                         className="p-2 hover:bg-white dark:hover:bg-white/10 rounded-xl text-gray-400 hover:text-black dark:hover:text-white transition-all"
+                         title="Anterior"
                        >
                          <ChevronLeft size={20} />
                        </button>
+
+                       <button
+                         onClick={() => setCurrentDate(new Date())}
+                         className="px-3 py-1 text-[10px] font-black uppercase italic text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white"
+                       >
+                         Hoy
+                       </button>
+
                        <button 
-                        onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)))}
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl text-gray-400 hover:text-black dark:hover:text-white"
+                         onClick={() => {
+                           const next = new Date(currentDate);
+                           if (calendarViewMode === 'mes') {
+                             next.setMonth(next.getMonth() + 1);
+                           } else {
+                             next.setDate(next.getDate() + 7);
+                           }
+                           setCurrentDate(next);
+                         }}
+                         className="p-2 hover:bg-white dark:hover:bg-white/10 rounded-xl text-gray-400 hover:text-black dark:hover:text-white transition-all"
+                         title="Siguiente"
                        >
                          <ChevronRight size={20} />
                        </button>
                     </div>
                  </div>
                  
-                 <div className="hidden md:flex items-center gap-3 p-4 bg-blue-500/5 rounded-2xl border border-blue-500/10 max-w-xs">
-                    <Info size={16} className="text-blue-500 shrink-0" />
-                    <p className="text-[10px] text-blue-600 dark:text-blue-400 font-medium leading-tight">
-                      Calendario oficial del equipo. Selecciona un día para ver detalles.
-                    </p>
+                 {/* Selector de Modo: Vista Mes vs Vista Semana */}
+                 <div className="flex items-center gap-2">
+                    <div className="bg-gray-100 dark:bg-white/5 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-200 dark:border-white/5">
+                       <button
+                         onClick={() => setCalendarViewMode('mes')}
+                         className={cn(
+                           "px-5 py-2 rounded-xl text-[10px] font-black uppercase italic tracking-wider transition-all",
+                           calendarViewMode === 'mes'
+                             ? "bg-[var(--primary)] text-gray-900 shadow-md"
+                             : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                         )}
+                       >
+                         Vista Mes
+                       </button>
+                       <button
+                         onClick={() => setCalendarViewMode('semana')}
+                         className={cn(
+                           "px-5 py-2 rounded-xl text-[10px] font-black uppercase italic tracking-wider transition-all",
+                           calendarViewMode === 'semana'
+                             ? "bg-[var(--primary)] text-gray-900 shadow-md"
+                             : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                         )}
+                       >
+                         Vista Semana
+                       </button>
+                    </div>
                  </div>
-              </div>
-
-
-              {/* Grid Header */}
-              <div className="grid grid-cols-7 gap-px mb-4">
-                 {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(day => (
-                   <div key={day} className="text-center py-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                      {day}
-                   </div>
-                 ))}
               </div>
 
               {/* Grid Days */}
@@ -879,58 +1223,165 @@ export default function TeamDashboard() {
                 <div className="min-h-[400px] flex items-center justify-center">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary)]"></div>
                 </div>
+              ) : calendarViewMode === 'mes' ? (
+                /* VISTA MES */
+                <div>
+                  <div className="grid grid-cols-7 gap-px mb-4">
+                     {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(day => (
+                       <div key={day} className="text-center py-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                          {day}
+                       </div>
+                     ))}
+                  </div>
+
+                  <div className="grid grid-cols-7 gap-3 md:gap-4">
+                     {calendarDays.map((day, idx) => {
+                        const isCurrentMonth = day.getMonth() === currentDate.getMonth();
+                        const isToday = day.toDateString() === new Date().toDateString();
+                        const dayString = formatDateISO(day);
+                        const dayEvents = events.filter(e => e.fecha === dayString);
+                        
+                        return (
+                          <div 
+                            key={idx} 
+                            onClick={() => {
+                              if (dayEvents.length === 1) setSelectedEvent(dayEvents[0]);
+                            }}
+                            className={cn(
+                              "min-h-[100px] md:min-h-[120px] p-2 md:p-3 rounded-3xl border transition-all hover:border-[var(--primary-50)] group flex flex-col justify-between",
+                              isCurrentMonth ? "bg-white dark:bg-[#1e293b]/20 border-gray-100 dark:border-white/5" : "bg-gray-50/50 dark:bg-black/5 border-transparent opacity-30",
+                              isToday && "ring-2 ring-[var(--primary)] border-[var(--primary)]",
+                              dayEvents.length > 0 && "cursor-pointer"
+                            )}
+                          >
+                             <div className="flex justify-between items-start mb-2">
+                                <span className={cn("text-xs font-black italic", isToday ? "text-[var(--primary)]" : "text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white")}>
+                                   {day.getDate()}
+                                </span>
+                                {isToday && <div className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse"></div>}
+                             </div>
+
+                             <div className="space-y-1 overflow-hidden">
+                                {dayEvents.map((event, eIdx) => (
+                                   <div 
+                                    key={eIdx}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedEvent(event);
+                                    }}
+                                    className={cn(
+                                        "px-2 py-1 rounded-lg text-[8px] font-black uppercase truncate border hover:scale-105 transition-transform cursor-pointer flex items-center justify-between gap-1",
+                                        event.isEvaluated
+                                            ? "bg-purple-500/20 text-purple-600 dark:text-purple-300 border-purple-500/40 ring-1 ring-purple-500/30"
+                                            : event.isReserva
+                                                ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                                                : event.tipo === 'entrenamiento' 
+                                                    ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" 
+                                                    : "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                                    )}
+                                   >
+                                      <span className="truncate">{event.isReserva ? 'RESERVA' : event.titulo.replace('Entrenamiento ', '')}</span>
+                                      {event.isEvaluated && (
+                                        <span className="text-[7px] bg-purple-600 text-white font-black px-1 rounded-sm shrink-0">✓</span>
+                                      )}
+                                   </div>
+                                ))}
+                             </div>
+                          </div>
+                        );
+                     })}
+                  </div>
+                </div>
               ) : (
-                <div className="grid grid-cols-7 gap-4">
-                   {calendarDays.map((day, idx) => {
-                      const isCurrentMonth = day.getMonth() === currentDate.getMonth();
-                      const isToday = day.toDateString() === new Date().toDateString();
-                      const dayString = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+                /* VISTA SEMANA */
+                <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 gap-4">
+                    {getWeekDays(currentDate).map((dayDate, dayIdx) => {
+                      const dayString = formatDateISO(dayDate);
                       const dayEvents = events.filter(e => e.fecha === dayString);
-                      
+                      const isToday = dayDate.toDateString() === new Date().toDateString();
+                      const dayNames = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
                       return (
                         <div 
-                          key={idx} 
-                          onClick={() => {
-                            if (dayEvents.length === 1) setSelectedEvent(dayEvents[0]);
-                          }}
+                          key={dayIdx}
                           className={cn(
-                            "min-h-[100px] md:min-h-[120px] p-2 md:p-4 rounded-3xl border transition-all hover:border-[var(--primary-50)] group",
-                            isCurrentMonth ? "bg-white dark:bg-[#1e293b]/20 border-gray-50 dark:border-white/5" : "bg-gray-50/50 dark:bg-black/5 border-transparent opacity-30",
-                            isToday && "ring-2 ring-[var(--primary)] border-[var(--primary)]",
-                            dayEvents.length > 0 && "cursor-pointer"
+                            "rounded-3xl border p-4 flex flex-col space-y-3 min-h-[320px] transition-all",
+                            isToday 
+                              ? "bg-blue-50/40 dark:bg-blue-950/20 border-blue-500/50 ring-2 ring-blue-500/30" 
+                              : "bg-gray-50/50 dark:bg-white/5 border-gray-100 dark:border-white/5"
                           )}
                         >
-                           <div className="flex justify-between items-start mb-2">
-                              <span className={cn("text-xs font-black italic", isToday ? "text-[var(--primary)]" : "text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white")}>
-                                 {day.getDate()}
+                          {/* Encabezado Día */}
+                          <div className="border-b border-gray-200 dark:border-white/10 pb-3 text-center">
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                              {dayNames[dayIdx]}
+                            </p>
+                            <p className={cn(
+                              "text-2xl font-black italic tracking-tight",
+                              isToday ? "text-[var(--primary)]" : "text-gray-900 dark:text-white"
+                            )}>
+                              {dayDate.getDate()} <span className="text-xs font-bold text-gray-400">{months[dayDate.getMonth()].substring(0, 3)}</span>
+                            </p>
+                            {isToday && (
+                              <span className="text-[8px] font-black uppercase tracking-widest text-blue-600 bg-blue-500/10 px-2.5 py-0.5 rounded-full inline-block mt-1">
+                                Hoy
                               </span>
-                              {isToday && <div className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse"></div>}
-                           </div>
+                            )}
+                          </div>
 
-                           <div className="space-y-1 overflow-hidden">
-                              {dayEvents.map((event, eIdx) => (
-                                 <div 
+                          {/* Lista de Eventos */}
+                          <div className="space-y-2 flex-1 overflow-y-auto">
+                            {dayEvents.length === 0 ? (
+                              <div className="h-full flex items-center justify-center text-center p-4">
+                                <p className="text-[9px] font-bold text-gray-400 uppercase italic">Sin entrenamientos</p>
+                              </div>
+                            ) : (
+                              dayEvents.map((event, eIdx) => (
+                                <div
                                   key={eIdx}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedEvent(event);
-                                  }}
+                                  onClick={() => setSelectedEvent(event)}
                                   className={cn(
-                                      "px-2 py-1 rounded-lg text-[8px] font-black uppercase truncate border hover:scale-105 transition-transform cursor-pointer",
-                                      event.isReserva
-                                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                                          : event.tipo === 'entrenamiento' 
-                                              ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" 
-                                              : "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                                    "p-3 rounded-2xl border text-left cursor-pointer transition-all hover:scale-102 shadow-sm space-y-1.5",
+                                    event.isEvaluated
+                                      ? "bg-purple-950/20 border-purple-500/40 text-purple-600 dark:text-purple-300 ring-1 ring-purple-500/20"
+                                      : event.isReserva
+                                        ? "bg-amber-500/10 border-amber-500/30 text-amber-500"
+                                        : event.tipo === 'entrenamiento'
+                                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+                                          : "bg-blue-500/10 border-blue-500/30 text-blue-500"
                                   )}
-                                 >
-                                    {event.isReserva ? 'RESERVA' : event.titulo.replace('Entrenamiento ', '')}
-                                 </div>
-                              ))}
-                           </div>
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span className={cn(
+                                      "text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border",
+                                      event.isEvaluated 
+                                        ? "bg-purple-600 text-white border-purple-500" 
+                                        : "bg-black/10 border-current"
+                                    )}>
+                                      {event.isEvaluated ? '✓ EVALUADO' : event.isReserva ? 'RESERVA' : 'PENDIENTE'}
+                                    </span>
+                                    <Clock size={12} className="opacity-70" />
+                                  </div>
+                                  <h5 className="text-xs font-black uppercase italic tracking-tight line-clamp-2 text-gray-900 dark:text-white">
+                                    {event.titulo}
+                                  </h5>
+                                  <p className="text-[10px] font-bold text-gray-400">
+                                    {event.hora_inicio || '00:00'} - {event.hora_fin || '00:00'}
+                                  </p>
+                                  {event.lugar && (
+                                    <p className="text-[9px] text-gray-500 truncate flex items-center gap-1">
+                                      <MapPin size={10} /> {event.lugar}
+                                    </p>
+                                  )}
+                                </div>
+                              ))
+                            )}
+                          </div>
                         </div>
                       );
-                   })}
+                    })}
+                  </div>
                 </div>
               )}
            </div>
@@ -1772,7 +2223,7 @@ export default function TeamDashboard() {
 
                 <div className="p-6 rounded-[32px] bg-black text-white space-y-4 shadow-xl relative overflow-hidden group">
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-125 transition-transform duration-700">
-                    <Map size={80} />
+                    <MapIcon size={80} />
                   </div>
                   <div className="flex items-center gap-2 relative z-10">
                      <div className="p-1.5 bg-[var(--primary)] text-black rounded-lg"><MapPin size={14} /></div>
@@ -1974,18 +2425,248 @@ export default function TeamDashboard() {
                 </div>
              </div>
 
-             {(selectedEvent.descripcion || selectedEvent.observaciones) && (
-                <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-3xl space-y-2">
-                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Información Adicional</p>
-                   <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">
-                      {selectedEvent.descripcion || selectedEvent.observaciones}
-                   </p>
-                </div>
-             )}
+              {(selectedEvent.descripcion || selectedEvent.observaciones) && (
+                 <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-3xl space-y-2">
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Información Adicional</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">
+                       {selectedEvent.descripcion || selectedEvent.observaciones}
+                    </p>
+                 </div>
+              )}
 
-             <Button variant="ghost" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] italic" onClick={() => setSelectedEvent(null)}>Cerrar Ventana</Button>
-          </div>
+              {/* Status Banner */}
+              <div className={cn(
+                "p-4 rounded-2xl border flex items-center justify-between",
+                selectedEvent.isEvaluated
+                  ? "bg-purple-500/10 border-purple-500/30 text-purple-400"
+                  : "bg-amber-500/10 border-amber-500/30 text-amber-400"
+              )}>
+                <div className="flex items-center gap-2">
+                  <Badge className={cn(
+                    "text-[10px] font-black uppercase tracking-widest border-none",
+                    selectedEvent.isEvaluated ? "bg-purple-600 text-white" : "bg-amber-500 text-black"
+                  )}>
+                    {selectedEvent.isEvaluated ? '✓ EVALUADO' : 'PENDIENTE'}
+                  </Badge>
+                  <span className="text-xs font-bold italic">
+                    {selectedEvent.isEvaluated ? 'Sesión evaluada con registro de asistencia' : 'Sin registrar evaluación de asistencia'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 space-y-3">
+                {selectedEvent.isEvaluated ? (
+                  <>
+                    <Button 
+                      onClick={() => handleOpenAttendance(selectedEvent, 'view')}
+                      className="w-full h-14 bg-purple-600 text-white hover:bg-purple-700 rounded-2xl font-black uppercase tracking-widest text-xs italic flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20 border-0"
+                    >
+                      <Eye size={18} /> Ver Evaluación / Resumen Asistencia
+                    </Button>
+                    <Button 
+                      onClick={() => handleOpenAttendance(selectedEvent, 'edit')}
+                      variant="outline"
+                      className="w-full h-12 rounded-2xl font-black uppercase tracking-widest text-[10px] italic border-gray-200 dark:border-white/10"
+                    >
+                      <Edit2 size={14} className="mr-1.5" /> Modificar Asistencia
+                    </Button>
+                  </>
+                ) : (
+                  <Button 
+                    onClick={() => handleOpenAttendance(selectedEvent, 'edit')}
+                    className="w-full h-14 bg-[var(--primary)] text-gray-900 hover:bg-[var(--primary-80)] rounded-2xl font-black uppercase tracking-widest text-xs italic flex items-center justify-center gap-2 shadow-lg shadow-[var(--primary-20)] border-0"
+                  >
+                    <CheckCircle2 size={18} /> Evaluar Entrenamiento / Asistencia
+                  </Button>
+                )}
+                <Button variant="ghost" className="w-full h-12 rounded-2xl font-black uppercase tracking-widest text-[10px] italic" onClick={() => setSelectedEvent(null)}>Cerrar Ventana</Button>
+              </div>
+           </div>
         )}
+      </Modal>
+
+      {/* Attendance & Evaluation Control Modal */}
+      <Modal
+        isOpen={showAttendanceModal}
+        onClose={() => setShowAttendanceModal(false)}
+        title={attendanceViewMode === 'view' ? "Resumen de Evaluación de Entrenamiento" : "Control de Asistencia y Evaluación"}
+      >
+        <div className="space-y-6">
+          {selectedEvent && (
+            <div className="p-5 rounded-3xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className={cn(
+                      "text-[9px] font-black uppercase px-2 py-0.5 rounded-full",
+                      selectedEvent.isEvaluated ? "bg-purple-600 text-white" : "bg-amber-500 text-black"
+                    )}>
+                      {selectedEvent.isEvaluated ? '✓ EVALUADO' : 'PENDIENTE'}
+                    </span>
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                      {selectedEvent.fecha} • {selectedEvent.hora_inicio || '00:00'} - {selectedEvent.hora_fin || '00:00'}
+                    </span>
+                  </div>
+                  <h4 className="text-xl font-black uppercase italic tracking-tight text-gray-900 dark:text-white">
+                    {selectedEvent.titulo}
+                  </h4>
+                </div>
+
+                {attendanceViewMode === 'edit' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAttendanceData(prev => prev.map(item => ({ ...item, estado: 'presente' })));
+                    }}
+                    className="px-4 py-2 rounded-2xl bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[10px] font-black uppercase italic tracking-wider transition-all border border-emerald-500/20 shrink-0"
+                  >
+                    Marcar Todos Presentes
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAttendanceViewMode('edit')}
+                    className="px-4 py-2 rounded-2xl bg-purple-600/10 text-purple-400 hover:bg-purple-600 hover:text-white text-[10px] font-black uppercase italic tracking-wider transition-all border border-purple-500/20 flex items-center gap-1.5 shrink-0"
+                  >
+                    <Edit2 size={12} /> Editar Asistencia
+                  </button>
+                )}
+              </div>
+
+              {/* Resumen Métrica Rápido */}
+              {attendanceData.length > 0 && (
+                <div className="grid grid-cols-4 gap-2 pt-2 border-t border-gray-100 dark:border-white/5">
+                  <div className="bg-emerald-500/10 p-2.5 rounded-2xl text-center">
+                    <p className="text-lg font-black text-emerald-500 leading-none">{attendanceData.filter(a => a.estado === 'presente').length}</p>
+                    <p className="text-[8px] font-extrabold text-emerald-500/80 uppercase tracking-widest mt-1">Presentes</p>
+                  </div>
+                  <div className="bg-amber-500/10 p-2.5 rounded-2xl text-center">
+                    <p className="text-lg font-black text-amber-500 leading-none">{attendanceData.filter(a => a.estado === 'tarde').length}</p>
+                    <p className="text-[8px] font-extrabold text-amber-500/80 uppercase tracking-widest mt-1">Tardes</p>
+                  </div>
+                  <div className="bg-red-500/10 p-2.5 rounded-2xl text-center">
+                    <p className="text-lg font-black text-red-500 leading-none">{attendanceData.filter(a => a.estado === 'ausente').length}</p>
+                    <p className="text-[8px] font-extrabold text-red-500/80 uppercase tracking-widest mt-1">Ausentes</p>
+                  </div>
+                  <div className="bg-blue-500/10 p-2.5 rounded-2xl text-center">
+                    <p className="text-lg font-black text-blue-500 leading-none">{attendanceData.filter(a => a.estado === 'excusa').length}</p>
+                    <p className="text-[8px] font-extrabold text-blue-500/80 uppercase tracking-widest mt-1">Excusas</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {loadingAttendance ? (
+            <div className="py-16 text-center">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[var(--primary)] mx-auto"></div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-4">Cargando nómina de evaluación...</p>
+            </div>
+          ) : attendanceData.length === 0 ? (
+            <div className="p-8 text-center bg-gray-50 dark:bg-white/5 rounded-3xl border border-dashed border-gray-200 dark:border-white/10">
+              <Users className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+              <p className="text-xs font-bold text-gray-400 uppercase italic">Sin deportistas registrados en la plantilla</p>
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+              {attendanceData.map((athlete, idx) => (
+                <div 
+                  key={athlete.deportista_id || idx}
+                  className="p-4 rounded-3xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-gray-200 dark:bg-white/10 overflow-hidden flex items-center justify-center text-gray-600 dark:text-white font-black text-sm shrink-0">
+                      {athlete.foto_url ? (
+                        <img src={getDirectImageUrl(athlete.foto_url)} alt={athlete.nombre} className="w-full h-full object-cover" />
+                      ) : (
+                        <User size={18} />
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-black text-gray-900 dark:text-white uppercase italic tracking-tight">
+                        {athlete.nombre}
+                      </p>
+                      {athlete.notas && (
+                        <p className="text-[10px] text-gray-400 italic">Nota: {athlete.notas}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {attendanceViewMode === 'view' ? (
+                    /* Vista Resumen (Read Only) */
+                    <div>
+                      <span className={cn(
+                        "px-4 py-2 rounded-2xl text-xs font-black uppercase italic tracking-wider inline-block border",
+                        athlete.estado === 'presente' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
+                        athlete.estado === 'tarde' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
+                        athlete.estado === 'ausente' ? "bg-red-500/10 text-red-500 border-red-500/20" :
+                        athlete.estado === 'excusa' ? "bg-blue-500/10 text-blue-500 border-blue-500/20" :
+                        "bg-gray-100 text-gray-400 border-gray-200"
+                      )}>
+                        {athlete.estado ? athlete.estado.toUpperCase() : 'SIN REGISTRAR'}
+                      </span>
+                    </div>
+                  ) : (
+                    /* Vista Edición */
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[
+                        { key: 'presente', label: 'Presente', activeClass: 'bg-emerald-500 text-white border-emerald-500' },
+                        { key: 'tarde', label: 'Tarde', activeClass: 'bg-amber-500 text-white border-amber-500' },
+                        { key: 'ausente', label: 'Ausente', activeClass: 'bg-red-500 text-white border-red-500' },
+                        { key: 'excusa', label: 'Excusa', activeClass: 'bg-blue-500 text-white border-blue-500' }
+                      ].map(st => (
+                        <button
+                          key={st.key}
+                          type="button"
+                          onClick={() => {
+                            setAttendanceData(prev => prev.map((item, i) => i === idx ? { ...item, estado: st.key } : item));
+                          }}
+                          className={cn(
+                            "px-3 py-1.5 rounded-xl text-[9px] font-black uppercase italic tracking-wider transition-all border",
+                            athlete.estado === st.key 
+                              ? st.activeClass 
+                              : "bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                          )}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="pt-4 border-t border-gray-100 dark:border-white/5 flex items-center justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowAttendanceModal(false)}
+              className="h-12 px-6 rounded-2xl font-black uppercase italic text-xs border-0"
+            >
+              {attendanceViewMode === 'view' ? 'Cerrar' : 'Cancelar'}
+            </Button>
+            {attendanceViewMode === 'edit' ? (
+              <Button
+                type="button"
+                onClick={handleSaveAttendance}
+                disabled={savingAttendance}
+                className="h-12 px-8 bg-[var(--primary)] text-gray-900 hover:bg-[var(--primary-80)] rounded-2xl font-black uppercase italic text-xs shadow-lg border-0"
+              >
+                {savingAttendance ? 'Guardando...' : 'Guardar Asistencia'}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => setAttendanceViewMode('edit')}
+                className="h-12 px-8 bg-purple-600 text-white hover:bg-purple-700 rounded-2xl font-black uppercase italic text-xs shadow-lg border-0 flex items-center gap-2"
+              >
+                <Edit2 size={14} /> Editar Evaluación
+              </Button>
+            )}
+          </div>
+        </div>
       </Modal>
 
       {toast && (

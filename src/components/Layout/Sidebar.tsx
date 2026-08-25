@@ -27,24 +27,34 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
       const adminItems = [
         { name: t('nav.dashboard'), icon: Home, path: '/club', requiredMod: 'admin_club' },
         { name: t('nav.cartera'), icon: Activity, path: '/club/finance', requiredMod: 'cartera' },
-        { name: t('nav.teams'), icon: Users, path: '/club/teams', requiredMod: 'equipos' },
-        { name: t('nav.calendar'), icon: Calendar, path: '/club/calendar', requiredMod: 'admin_club' },
-        { name: t('nav.planning'), icon: FileText, path: '/club/planning', requiredMod: 'admin_club' },
+        {
+          name: 'Dir Deportiva',
+          icon: Shield,
+          requiredMod: 'admin_club',
+          submenu: [
+            { name: t('nav.teams'), icon: Users, path: '/club/teams', requiredMod: 'equipos' },
+            { name: t('nav.coaches'), icon: Users, path: '/club/coaches', requiredMod: 'entrenadores' },
+            { name: t('nav.calendar'), icon: Calendar, path: '/club/calendar', requiredMod: 'admin_club' },
+            { name: t('nav.planning'), icon: FileText, path: '/club/planning', requiredMod: 'admin_club' },
+            { name: 'Gestión de Juegos', icon: Trophy, path: '/club/games', requiredMod: 'juegos_amistosos' },
+            { name: 'Performance Lab', icon: Activity, path: '/club/performance-lab', requiredMod: 'performance_lab' },
+            { name: 'Panel Dirección', icon: Shield, path: '/club/pro/direccion', requiredMod: 'direccion_deportiva' },
+          ].filter(sub => hasModule(sub.requiredMod))
+        },
         { name: 'Reservas', icon: Calendar, path: '/club/reservations', requiredMod: 'reserva_escenarios' },
-        { name: t('nav.coaches'), icon: Users, path: '/club/coaches', requiredMod: 'entrenadores' },
         { name: 'Comunicaciones', icon: MessageCircle, path: '/club/comunicaciones', requiredMod: 'comunicaciones' },
         
         // Módulos Pro
         { name: 'Logística', icon: Box, path: '/club/logistica', requiredMod: 'logistica' },
-        { name: 'Dirección Deportiva', icon: Shield, path: '/club/pro/direccion', requiredMod: 'direccion_deportiva' },
-        { name: 'Gestión de Juegos', icon: Trophy, path: '/club/games', requiredMod: 'juegos_amistosos' },
         { name: 'Nómina & Pagos', icon: Wallet, path: '/club/pro/nomina', requiredMod: 'compras_nomina_pagos' },
         { name: 'Marketing', icon: Share2, path: '/club/pro/marketing', requiredMod: 'marketing' },
         
         { name: 'PQRS', icon: MessageCircle, path: '/club/pqrs', requiredMod: 'pqrs' },
         { name: t('nav.settings'), icon: Settings, path: '/club/settings', requiredMod: 'admin_club' },
       ];
-      return adminItems.filter(item => hasModule(item.requiredMod)).map(({requiredMod, ...rest}) => rest);
+      return adminItems
+        .filter(item => hasModule(item.requiredMod) && (!item.submenu || item.submenu.length > 0))
+        .map(({requiredMod, ...rest}) => rest);
     case 'admin_equipo':
       const teamAdminItems = [
         { name: t('nav.dashboard'), icon: Home, path: '/coordinator' },
@@ -57,13 +67,23 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
     case 'entrenador':
       const coachItems = [
         { name: t('nav.dashboard'), icon: Home, path: '/coach', requiredMod: 'admin_club' },
-        { name: t('nav.calendar'), icon: Calendar, path: '/coach/calendar', requiredMod: 'admin_club' },
-        { name: t('nav.planning'), icon: FileText, path: '/coach/planning', requiredMod: 'admin_club' },
+        {
+          name: 'Dir Deportiva',
+          icon: Shield,
+          requiredMod: 'admin_club',
+          submenu: [
+            { name: t('nav.calendar'), icon: Calendar, path: '/coach/calendar', requiredMod: 'admin_club' },
+            { name: t('nav.planning'), icon: FileText, path: '/coach/planning', requiredMod: 'admin_club' },
+            { name: 'Gestión de Juegos', icon: Trophy, path: '/coach/games', requiredMod: 'juegos_amistosos' },
+            { name: 'Performance Lab', icon: Activity, path: '/coach/performance-lab', requiredMod: 'performance_lab' },
+          ].filter(sub => hasModule(sub.requiredMod || 'admin_club'))
+        },
         { name: 'Reservas', icon: Calendar, path: '/coach/reservations', requiredMod: 'reserva_escenarios' },
-        { name: 'Gestión de Juegos', icon: Trophy, path: '/coach/games', requiredMod: 'juegos_amistosos' },
         { name: 'PQRS', icon: MessageCircle, path: '/coach/pqrs', requiredMod: 'pqrs' },
       ];
-      return coachItems.filter(item => hasModule(item.requiredMod || 'admin_club')).map(({requiredMod, ...rest}) => rest);
+      return coachItems
+        .filter(item => hasModule(item.requiredMod || 'admin_club') && (!item.submenu || item.submenu.length > 0))
+        .map(({requiredMod, ...rest}) => rest);
     case 'padre':
       return [
         { name: t('nav.dashboard'), icon: Home, path: '/player' },
@@ -79,6 +99,7 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
         { name: t('nav.teams'), icon: Users, path: '/sports-dir/teams' },
         { name: t('nav.calendar'), icon: Calendar, path: '/sports-dir/calendar' },
         { name: t('nav.planning'), icon: FileText, path: '/sports-dir/planning' },
+        { name: 'Performance Lab', icon: Activity, path: '/sports-dir/performance-lab', requiredMod: 'performance_lab' },
         { name: 'Logística', icon: Box, path: '/club/logistica', requiredMod: 'logistica' },
       ];
       return dirDeportivaItems.filter(item => hasModule(item.requiredMod || 'admin_club')).map(({requiredMod, ...rest}) => rest);
@@ -191,6 +212,14 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
     }
     loadPlanModules();
   }, [activeClubId]);
+
+  useEffect(() => {
+    navItems.forEach((item: any) => {
+      if (item.submenu?.some((sub: any) => location.pathname.startsWith(sub.path))) {
+        setExpandedMenus(prev => ({ ...prev, [item.name]: true }));
+      }
+    });
+  }, [location.pathname]);
 
   const toggleMenu = (name: string) => {
     setExpandedMenus(prev => ({ ...prev, [name]: !prev[name] }));

@@ -22,6 +22,7 @@ const FORMATIVE_MODULES = [
 const PRO_MODULES = [
   { id: 'compras_nomina_pagos', label: 'Compras / Pagos / Nómina General' },
   { id: 'direccion_deportiva', label: 'Dirección Deportiva' },
+  { id: 'performance_lab', label: 'Performance Lab' },
   { id: 'asistencia_juegos', label: 'Asistencia y Eventos' },
   { id: 'juegos_amistosos', label: 'Gestión de Juegos y Partidos' },
   { id: 'nomina_deportiva', label: 'Nómina Deportiva (Jugadores/Coach)' },

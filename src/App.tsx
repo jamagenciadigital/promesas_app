@@ -54,6 +54,9 @@ import JefaturaJugadores from './pages/Jefatura/JefaturaJugadores';
 import JefaturaEntrenadores from './pages/Jefatura/JefaturaEntrenadores';
 
 import DireccionDeportiva from './pages/Club/Pro/DireccionDeportiva';
+import PerformanceLab from './pages/Club/Pro/PerformanceLab';
+import NewPerformanceEvaluation from './pages/Club/Pro/NewPerformanceEvaluation';
+import AthletePerformanceHistory from './pages/Club/Pro/AthletePerformanceHistory';
 import RegisterElitePlayer from './pages/Club/RegisterElitePlayer';
 import PublicReservation from './pages/Escenario/PublicReservation';
 import ConsultaReserva from './pages/Escenario/ConsultaReserva';
@@ -128,6 +131,9 @@ function App() {
                   <Route path="finance" element={<Cartera />} />
                   <Route path="finance/:id" element={<CarteraDetails />} />
                   <Route path="pro/direccion" element={<DireccionDeportiva />} />
+                  <Route path="performance-lab" element={<PerformanceLab />} />
+                  <Route path="performance-lab/new-evaluation/:athleteId" element={<NewPerformanceEvaluation />} />
+                  <Route path="performance-lab/history/:athleteId" element={<AthletePerformanceHistory />} />
                   <Route path="games" element={<FriendlyMatches />} />
                   <Route path="games/:id/score/basketball" element={<BasketballScorekeeper />} />
                   <Route path="pqrs" element={<ClubPQRS />} />
@@ -169,6 +175,9 @@ function App() {
                   <Route path="reservations/new" element={<ClubNewReservation />} />
                   <Route path="games" element={<FriendlyMatches />} />
                   <Route path="games/:id/score/basketball" element={<BasketballScorekeeper />} />
+                  <Route path="performance-lab" element={<PerformanceLab />} />
+                  <Route path="performance-lab/new-evaluation/:athleteId" element={<NewPerformanceEvaluation />} />
+                  <Route path="performance-lab/history/:athleteId" element={<AthletePerformanceHistory />} />
                   <Route path="pqrs" element={<CoachPQRS />} />
                 </Routes>
               </DashboardLayout>
@@ -263,6 +272,9 @@ function App() {
                   <Route path="players/:id" element={<PlayerProfile />} />
                   <Route path="calendar" element={<Calendar />} />
                   <Route path="planning" element={<Planning />} />
+                  <Route path="performance-lab" element={<PerformanceLab />} />
+                  <Route path="performance-lab/new-evaluation/:athleteId" element={<NewPerformanceEvaluation />} />
+                  <Route path="performance-lab/history/:athleteId" element={<AthletePerformanceHistory />} />
                 </Routes>
               </DashboardLayout>
             </ProtectedRoute>

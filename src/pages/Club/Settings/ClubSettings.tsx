@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Settings, Globe, MessageCircle, Bell, CreditCard, ShieldCheck, Users, FormInput, Info, Palette } from 'lucide-react';
+import { Settings, Globe, MessageCircle, Bell, CreditCard, ShieldCheck, Users, FormInput, Info, Palette, Activity, MapPin } from 'lucide-react';
 import GeneralInfoTab from './GeneralInfoTab';
 import RegionalTab from './RegionalTab';
 import WhatsAppTab from './WhatsAppTab';
@@ -9,9 +9,9 @@ import SubscriptionTab from './SubscriptionTab';
 import UsersTab from './UsersTab';
 import NotificacionesTab from './NotificacionesTab';
 import PersonalizacionTab from './PersonalizacionTab';
-import { MapPin, CreditCard as CardIcon } from 'lucide-react';
+import KPIsPerformanceTab from './KPIsPerformanceTab';
 
-type Tab = 'general' | 'regional' | 'whatsapp' | 'notifications' | 'payments' | 'subscription' | 'users' | 'sedes' | 'personalizacion';
+type Tab = 'general' | 'personalizacion' | 'performance_kpis' | 'regional' | 'whatsapp' | 'notifications' | 'payments' | 'subscription' | 'users' | 'sedes';
 
 export default function ClubSettings() {
   const [activeTab, setActiveTab] = useState<Tab>('general');
@@ -19,6 +19,7 @@ export default function ClubSettings() {
   const tabs = [
     { id: 'general', label: 'Información General', icon: Info },
     { id: 'personalizacion', label: 'Personalización Visual', icon: Palette },
+    { id: 'performance_kpis', label: 'Performance Lab & KPIs', icon: Activity },
     { id: 'regional', label: 'Configuración Regional', icon: Globe },
     { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
     { id: 'notifications', label: 'Notificaciones App', icon: Bell },
@@ -30,11 +31,9 @@ export default function ClubSettings() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in">
-      
-
       <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap gap-8">
         {/* Sidebar de Secciones */}
-        <div className="md:w-64 flex-shrink-0 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="md:w-64 flex-shrink-0 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
           <h2 className="text-sm font-bold text-[#182332] uppercase tracking-wider px-4 pt-4 pb-3">Secciones</h2>
           <nav className="flex flex-col space-y-1 px-3 pb-3">
             {tabs.map((tab) => {
@@ -63,6 +62,7 @@ export default function ClubSettings() {
         <div className="flex-1 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm min-h-[500px]">
           {activeTab === 'general' && <GeneralInfoTab />}
           {activeTab === 'personalizacion' && <PersonalizacionTab />}
+          {activeTab === 'performance_kpis' && <KPIsPerformanceTab />}
           {activeTab === 'regional' && <RegionalTab />}
           {activeTab === 'whatsapp' && <WhatsAppTab />}
           {activeTab === 'sedes' && <SedesTab />}
@@ -70,13 +70,6 @@ export default function ClubSettings() {
           {activeTab === 'subscription' && <SubscriptionTab />}
           {activeTab === 'users' && <UsersTab />}
           {activeTab === 'notifications' && <NotificacionesTab />}
-          {(activeTab !== 'general' && activeTab !== 'personalizacion' && activeTab !== 'regional' && activeTab !== 'whatsapp' && activeTab !== 'sedes' && activeTab !== 'payments' && activeTab !== 'subscription' && activeTab !== 'users' && activeTab !== 'notifications') && (
-            <div className="p-12 flex flex-col items-center justify-center text-center h-full text-gray-500">
-              <Settings className="w-12 h-12 mb-4 text-gray-300" />
-              <h3 className="text-xl font-medium text-gray-900 mb-2">Próximamente</h3>
-              <p className="max-w-sm">Esta sección de configuración está en desarrollo y estará disponible pronto.</p>
-            </div>
-          )}
         </div>
       </div>
     </div>

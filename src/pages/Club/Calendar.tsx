@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { 
@@ -48,6 +49,26 @@ const getLocalDateString = (dateInput: any): string => {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+};
+
+const getObjectiveText = (obj: any): string => {
+  if (!obj) return '';
+  if (typeof obj === 'string') return obj;
+  return obj.text || obj.descripcion || obj.nombre || String(obj);
+};
+
+const DEFAULT_OBJECTIVES = [
+  { text: 'Técnica y Control', type: 'tecnico' },
+  { text: 'Táctica y Posicionamiento', type: 'tactico' },
+  { text: 'Condición Física', type: 'fisico' },
+  { text: 'Actitud y Disciplina', type: 'psicologico' }
+];
+
+const getSessionObjectives = (planning: any) => {
+  if (planning && Array.isArray(planning.objetivos) && planning.objetivos.length > 0) {
+    return planning.objetivos;
+  }
+  return DEFAULT_OBJECTIVES;
 };
 
 export default function Calendar() {
@@ -179,9 +200,15 @@ export default function Calendar() {
           .from('planificaciones')
           .select('*')
           .eq('equipo_id', selectedEvent.equipo_id)
-          .eq('fecha', dateOnly)
-          .maybeSingle()
-          .then(({ data }) => setPlanningForEvent(data));
+          .or(`fecha.eq.${dateOnly},fecha.like.${dateOnly}%`)
+          .order('created_at', { ascending: false })
+          .then(({ data, error }) => {
+            if (!error && data && data.length > 0) {
+              setPlanningForEvent(data[0]);
+            } else {
+              setPlanningForEvent(null);
+            }
+          });
 
       } else if (selectedEvent.tipo === 'evento' && selectedEvent.invitados) {
         // Para eventos, el total es la longitud de invitados
@@ -210,6 +237,42 @@ export default function Calendar() {
       setGamePlayers([]);
     }
   }, [selectedEvent]);
+
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.openAttendance && location.state?.eventId) {
+      const targetEventId = location.state.eventId;
+      supabase
+        .from('agenda_deportiva')
+        .select('*, equipo:equipos(nombre)')
+        .eq('id', targetEventId)
+        .maybeSingle()
+        .then(async ({ data: evData }) => {
+          if (evData) {
+            setSelectedEvent(evData);
+            setShowAttendanceModal(true);
+
+            let playersToLoad: any[] = [];
+            if (evData.tipo === 'entrenamiento' && evData.equipo_id) {
+              const { data: pData } = await supabase
+                .from('deportistas')
+                .select('id, nombre_completo, apellidos, estado_pago')
+                .or(`equipo_id.eq.${evData.equipo_id},equipo_id_2.eq.${evData.equipo_id},equipo_id_3.eq.${evData.equipo_id}`);
+              playersToLoad = pData || [];
+            } else if (evData.tipo === 'evento' && evData.invitados) {
+              const { data: pData } = await supabase
+                .from('deportistas')
+                .select('id, nombre_completo, apellidos, estado_pago')
+                .in('id', evData.invitados);
+              playersToLoad = pData || [];
+            }
+
+            fetchAttendance(evData.id, playersToLoad, evData);
+          }
+        });
+    }
+  }, [location.state]);
 
   async function fetchTeamPlayersCount(teamId: string) {
     try {
@@ -347,10 +410,13 @@ export default function Calendar() {
           equipo_id,
           equipos (*)
         `)
-        .eq('perfil_id', profile.id);
+        .eq('entrenador_id', profile.id);
       
-      if (assignments) {
-        setTeams(assignments.map((a: any) => a.equipos).filter(Boolean));
+      if (assignments && assignments.length > 0) {
+        const coachTeams = assignments
+          .map((a: any) => a.equipos)
+          .filter((t: any) => t && (!profile?.club_id || t.club_id === profile.club_id));
+        setTeams(coachTeams);
         return;
       }
     }
@@ -581,15 +647,15 @@ export default function Calendar() {
         // Extraemos solo YYYY-MM-DD cortando por T, por espacio o por longitud
         const dateOnly = getLocalDateString(eventToUse.fecha);
 
-        const { data: planning, error: pError } = await supabase
+        const { data: plannings, error: pError } = await supabase
           .from('planificaciones')
           .select('*')
           .eq('equipo_id', eventToUse.equipo_id)
-          .eq('fecha', dateOnly)
-          .maybeSingle();
+          .or(`fecha.eq.${dateOnly},fecha.like.${dateOnly}%`)
+          .order('created_at', { ascending: false });
           
         if (pError) console.error("Error buscando planificación:", pError);
-        setPlanningForEvent(planning);
+        setPlanningForEvent(plannings && plannings.length > 0 ? plannings[0] : null);
       } else {
         setPlanningForEvent(null);
       }
@@ -762,14 +828,15 @@ export default function Calendar() {
          let scoreMatch = transcript.match(/\b([1-5])\b/);
          let score = scoreMatch ? parseInt(scoreMatch[1]) : null;
 
-         // Intentar hacer match de algún objetivo específico
+         const activeObjectives = getSessionObjectives(planningForEvent);
          let matchedObjectiveText = null;
-         if (planningForEvent?.objetivos) {
-           for (let obj of planningForEvent.objetivos) {
-              const objWords = obj.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(' ').filter((w:string) => w.length >= 4);
+         if (activeObjectives.length > 0) {
+           for (let obj of activeObjectives) {
+              const text = getObjectiveText(obj);
+              const objWords = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(' ').filter((w:string) => w.length >= 4);
               for (let w of objWords) {
                  if (transcript.includes(w)) {
-                    matchedObjectiveText = obj.text;
+                    matchedObjectiveText = text;
                     break;
                  }
               }
@@ -784,7 +851,7 @@ export default function Calendar() {
          if (!['presente', 'tarde'].includes(newStatus)) {
            newData[matchedIdx].evaluaciones = [];
            newData[matchedIdx].puntaje_total = 0;
-         } else if (score !== null && planningForEvent?.objetivos) {
+         } else if (score !== null && activeObjectives.length > 0) {
            let newEvals = [...(newData[matchedIdx].evaluaciones || [])];
            
            if (matchedObjectiveText) {
@@ -795,15 +862,15 @@ export default function Calendar() {
                  newEvals.push({ objetivo: matchedObjectiveText, puntaje: score });
               }
            } else {
-              newEvals = planningForEvent.objetivos.map((obj: any) => ({
-                objetivo: obj.text,
+              newEvals = activeObjectives.map((obj: any) => ({
+                objetivo: getObjectiveText(obj),
                 puntaje: score
               }));
            }
 
            newData[matchedIdx].evaluaciones = newEvals;
            const totalPoints = newEvals.reduce((sum: number, e: any) => sum + e.puntaje, 0);
-           const maxPoints = planningForEvent.objetivos.length * 5;
+           const maxPoints = activeObjectives.length * 5;
            newData[matchedIdx].puntaje_total = Math.round((totalPoints / maxPoints) * 100);
          }
 
@@ -918,21 +985,37 @@ export default function Calendar() {
                   </div>
                 </div>
 
-                {planningForEvent && planningForEvent.objetivos?.length > 0 && (
-                  <div className="pt-4 border-t border-[var(--primary-10)]">
-                    <p className="text-[10px] font-black text-[var(--primary)] uppercase mb-3 italic tracking-widest">Objetivos de la Sesión</p>
-                    <div className="flex flex-col gap-2">
-                      {planningForEvent.objetivos.map((obj: any, i: number) => (
-                        <div key={i} className="bg-white/50 dark:bg-black/20 p-3 rounded-2xl border border-white/5 flex items-start gap-3">
-                          <div className="w-5 h-5 rounded-full bg-[var(--primary)] flex items-center justify-center text-black text-[10px] font-bold flex-shrink-0">
-                            {i + 1}
-                          </div>
-                          <span className="text-xs font-bold text-gray-700 dark:text-gray-200">{obj.text}</span>
-                        </div>
-                      ))}
+                {(() => {
+                  const activeObjs = getSessionObjectives(planningForEvent);
+                  const isCustom = planningForEvent && planningForEvent.objetivos?.length > 0;
+                  return (
+                    <div className="pt-4 border-t border-[var(--primary-10)]">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-[10px] font-black text-[var(--primary)] uppercase italic tracking-widest">
+                          {isCustom ? "Objetivos de la Sesión" : "Objetivos de Evaluación (Estándar)"}
+                        </p>
+                        {!isCustom && (
+                          <span className="text-[8px] font-extrabold px-2 py-0.5 rounded-md bg-[var(--primary-10)] text-[var(--primary)] uppercase">
+                            Estándar
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        {activeObjs.map((obj: any, i: number) => {
+                          const objText = getObjectiveText(obj);
+                          return (
+                            <div key={i} className="bg-white/50 dark:bg-black/20 p-3 rounded-2xl border border-white/5 flex items-start gap-3">
+                              <div className="w-5 h-5 rounded-full bg-[var(--primary)] flex items-center justify-center text-black text-[10px] font-bold flex-shrink-0">
+                                {i + 1}
+                              </div>
+                              <span className="text-xs font-bold text-gray-700 dark:text-gray-200">{objText}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Leyenda de Asistencia */}
                 <div className="pt-4 border-t border-gray-100 dark:border-white/5">
@@ -956,12 +1039,6 @@ export default function Calendar() {
                     </div>
                   </div>
                 </div>
-
-                {!planningForEvent && (
-                  <div className="p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-dashed border-gray-200 dark:border-white/10">
-                    <p className="text-[10px] font-black text-gray-400 uppercase italic text-center">Sesión sin planificación previa.</p>
-                  </div>
-                )}
               </div>
 
               {/* Dashboard de Desempeño */}
@@ -1051,7 +1128,7 @@ export default function Calendar() {
                       <div className="flex items-center gap-2 mt-1">
                         <span className={cn(
                           "text-[8px] font-black px-2 py-0.5 rounded-full uppercase italic",
-                          record.estado_pago === 'pagado' ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
+                          record.estado_pago === 'pagado' ? "bg-emerald-500/10 text-emerald-500" : "bg-red-600 text-white"
                         )}>
                           {record.estado_pago === 'pagado' ? 'Al día' : 'Pendiente Pago'}
                         </span>
@@ -1091,66 +1168,73 @@ export default function Calendar() {
                 </div>
 
                 {/* Sección de Evaluación Detallada */}
-                {['presente', 'tarde'].includes(record.estado) && planningForEvent && planningForEvent.objetivos?.length > 0 && (
-                  <div className="bg-gray-50 dark:bg-black/30 rounded-[32px] p-6 lg:p-8 space-y-6 border border-gray-100 dark:border-white/5 animate-in slide-in-from-top-4 duration-500">
-                    <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Evaluación de Desempeño</p>
-                      <div className="flex items-center gap-4">
-                        <div className="h-2 w-32 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-[var(--primary)] transition-all duration-700" 
-                            style={{ width: `${record.puntaje_total}%` }}
-                          />
+                {['presente', 'tarde'].includes(record.estado) && (() => {
+                  const activeObjs = getSessionObjectives(planningForEvent);
+                  if (activeObjs.length === 0) return null;
+
+                  return (
+                    <div className="bg-gray-50 dark:bg-black/30 rounded-[32px] p-6 lg:p-8 space-y-6 border border-gray-100 dark:border-white/5 animate-in slide-in-from-top-4 duration-500">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Evaluación de Desempeño</p>
+                        <div className="flex items-center gap-4">
+                          <div className="h-2 w-32 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-[var(--primary)] transition-all duration-700" 
+                              style={{ width: `${record.puntaje_total || 0}%` }}
+                            />
+                          </div>
+                          <span className="text-xl font-black text-[var(--primary)] italic">{record.puntaje_total || 0}%</span>
                         </div>
-                        <span className="text-xl font-black text-[var(--primary)] italic">{record.puntaje_total}%</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {activeObjs.map((obj: any, objIdx: number) => {
+                          const objText = getObjectiveText(obj);
+                          const currentEval = (record.evaluaciones || []).find((e: any) => e.objetivo === objText);
+                          const currentScore = currentEval?.puntaje || 0;
+
+                          return (
+                            <div key={objIdx} className="space-y-3">
+                              <div className="flex justify-between items-center px-1">
+                                <span className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase italic tracking-tight">{objText}</span>
+                                <span className="text-xs font-black text-[var(--primary)]">{currentScore}/5</span>
+                              </div>
+                              <div className="flex gap-2">
+                                {[1, 2, 3, 4, 5].map(score => (
+                                  <button
+                                    key={score}
+                                    type="button"
+                                    onClick={() => {
+                                      const newData = [...attendanceData];
+                                      const playerRecord = newData[idx];
+                                      const playerEvals = playerRecord.evaluaciones || [];
+                                      const otherEvals = playerEvals.filter((e: any) => e.objetivo !== objText);
+                                      playerRecord.evaluaciones = [...otherEvals, { objetivo: objText, puntaje: score }];
+                                      
+                                      const totalPoints = playerRecord.evaluaciones.reduce((sum: number, e: any) => sum + e.puntaje, 0);
+                                      const maxPoints = activeObjs.length * 5;
+                                      playerRecord.puntaje_total = Math.round((totalPoints / maxPoints) * 100);
+                                      
+                                      setAttendanceData(newData);
+                                    }}
+                                    className={cn(
+                                      "flex-1 h-12 rounded-2xl text-xs font-black transition-all border-2",
+                                      currentScore === score 
+                                        ? "bg-[var(--primary)] border-[var(--primary)] text-black shadow-lg shadow-[var(--primary-10)]" 
+                                        : "bg-white dark:bg-white/5 border-transparent text-gray-400 hover:border-gray-200 dark:hover:border-white/10"
+                                    )}
+                                  >
+                                    {score}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {planningForEvent.objetivos.map((obj: any, objIdx: number) => {
-                        const currentEval = record.evaluaciones.find((e: any) => e.objetivo === obj.text);
-                        const currentScore = currentEval?.puntaje || 0;
-
-                        return (
-                          <div key={objIdx} className="space-y-3">
-                            <div className="flex justify-between items-center px-1">
-                              <span className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase italic tracking-tight">{obj.text}</span>
-                              <span className="text-xs font-black text-[var(--primary)]">{currentScore}/5</span>
-                            </div>
-                            <div className="flex gap-2">
-                              {[1, 2, 3, 4, 5].map(score => (
-                                <button
-                                  key={score}
-                                  type="button"
-                                  onClick={() => {
-                                    const newData = [...attendanceData];
-                                    const playerRecord = newData[idx];
-                                    const otherEvals = playerRecord.evaluaciones.filter((e: any) => e.objetivo !== obj.text);
-                                    playerRecord.evaluaciones = [...otherEvals, { objetivo: obj.text, puntaje: score }];
-                                    
-                                    const totalPoints = playerRecord.evaluaciones.reduce((sum: number, e: any) => sum + e.puntaje, 0);
-                                    const maxPoints = planningForEvent.objetivos.length * 5;
-                                    playerRecord.puntaje_total = Math.round((totalPoints / maxPoints) * 100);
-                                    
-                                    setAttendanceData(newData);
-                                  }}
-                                  className={cn(
-                                    "flex-1 h-12 rounded-2xl text-xs font-black transition-all border-2",
-                                    currentScore === score 
-                                      ? "bg-[var(--primary)] border-[var(--primary)] text-black shadow-lg shadow-[var(--primary-10)]" 
-                                      : "bg-white dark:bg-white/5 border-transparent text-gray-400 hover:border-gray-200 dark:hover:border-white/10"
-                                  )}
-                                >
-                                  {score}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <div className="relative">
                   <input 

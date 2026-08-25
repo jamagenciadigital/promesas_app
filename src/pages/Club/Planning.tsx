@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -6,7 +7,7 @@ import {
   Plus, Calendar as CalendarIcon, Clock, Target, 
   Layers, FileText, Save, PlusCircle, Trash2, 
   CheckCircle2, Info, Loader2, ChevronRight, ChevronLeft,
-  Zap, Brain, Shield, Sword, Trophy, Check
+  Zap, Brain, Shield, Sword, Trophy, Check, Eye
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -64,17 +65,33 @@ interface PlanningSession {
   equipo?: { nombre: string };
 }
 
+const formatDate = (dateStr: string) => {
+  if (!dateStr) return '';
+  return dateStr.split('T')[0];
+};
+
+const formatTime = (timeStr: string) => {
+  if (!timeStr) return '';
+  const timePart = timeStr.includes('T') ? timeStr.split('T')[1] : timeStr;
+  return timePart.substring(0, 5);
+};
+
 export default function Planning() {
+  const navigate = useNavigate();
   const { profile } = useAuth();
   const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [teams, setTeams] = useState<any[]>([]);
   const [sessions, setSessions] = useState<PlanningSession[]>([]);
+  const [evaluatedSessions, setEvaluatedSessions] = useState<Record<string, { eventId: string; count: number }>>({});
   const [availableDates, setAvailableDates] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [monthFilter, setMonthFilter] = useState(new Date().getMonth() + 1);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [selectedTeamFilter, setSelectedTeamFilter] = useState<string>('all');
+  const [evaluations, setEvaluations] = useState<any[]>([]);
+  const [loadingEvaluations, setLoadingEvaluations] = useState(false);
 
   // Helper: Calcular semana del año
   const getWeekNumber = (d: Date) => {
@@ -118,11 +135,36 @@ export default function Planning() {
   }, [form.equipo_id, monthFilter]);
 
   async function fetchTeams() {
-    const { data } = await supabase
-      .from('equipos')
-      .select('id, nombre')
-      .eq('club_id', profile?.club_id);
-    setTeams(data || []);
+    if (!profile?.club_id) return;
+    try {
+      if (profile.rol === 'entrenador') {
+        const { data: assignments } = await supabase
+          .from('equipo_entrenadores')
+          .select('equipo_id')
+          .eq('entrenador_id', profile.id);
+        
+        const teamIds = (assignments || []).map(a => a.equipo_id);
+        if (teamIds.length === 0) {
+          setTeams([]);
+          return;
+        }
+        
+        const { data } = await supabase
+          .from('equipos')
+          .select('id, nombre')
+          .eq('club_id', profile.club_id)
+          .in('id', teamIds);
+        setTeams(data || []);
+      } else {
+        const { data } = await supabase
+          .from('equipos')
+          .select('id, nombre')
+          .eq('club_id', profile.club_id);
+        setTeams(data || []);
+      }
+    } catch (err) {
+      console.error("Error fetching teams:", err);
+    }
   }
 
   async function fetchAvailableDates(equipoId: string) {
@@ -145,15 +187,16 @@ export default function Planning() {
       
       if (plannedError) throw plannedError;
 
-      const plannedDates = new Set(planned?.map(p => p.fecha));
+      const plannedDates = new Set(planned?.map(p => formatDate(p.fecha)));
       
       // 3. Filtrar: Solo mostrar sesiones de agenda que NO tengan planificación aún
       // Y filtrar por el mes seleccionado
       const filtered = agenda?.filter(a => {
-        const isNotPlanned = !plannedDates.has(a.fecha) || a.fecha === form.fecha;
+        const cleanAFecha = formatDate(a.fecha);
+        const cleanFormFecha = formatDate(form.fecha);
+        const isNotPlanned = !plannedDates.has(cleanAFecha) || cleanAFecha === cleanFormFecha;
         // split('T')[0] in case it has time component, then split by '-'
-        const dateStr = typeof a.fecha === 'string' ? a.fecha.split('T')[0] : '';
-        const dateParts = dateStr.split('-');
+        const dateParts = cleanAFecha.split('-');
         const month = dateParts.length >= 2 ? parseInt(dateParts[1], 10) : 0;
         return isNotPlanned && month === monthFilter;
       });
@@ -167,11 +210,26 @@ export default function Planning() {
   async function fetchSessions() {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      let query = supabase
         .from('planificaciones')
         .select('*, equipo:equipos(nombre)')
-        .eq('club_id', profile?.club_id)
-        .order('fecha', { ascending: false });
+        .eq('club_id', profile?.club_id);
+
+      if (profile?.rol === 'entrenador') {
+        const { data: assignments } = await supabase
+          .from('equipo_entrenadores')
+          .select('equipo_id')
+          .eq('entrenador_id', profile.id);
+        
+        const teamIds = (assignments || []).map(a => a.equipo_id);
+        if (teamIds.length === 0) {
+          setSessions([]);
+          return;
+        }
+        query = query.in('equipo_id', teamIds);
+      }
+
+      const { data, error } = await query.order('fecha', { ascending: false });
       
       if (error) {
         if (error.code === 'PGRST116' || error.message.includes('relation "planificaciones" does not exist')) {
@@ -180,11 +238,84 @@ export default function Planning() {
         }
         throw error;
       }
-      setSessions(data || []);
+      const sessionsData = data || [];
+      setSessions(sessionsData);
+
+      if (sessionsData.length > 0 && profile?.club_id) {
+        try {
+          const { data: events } = await supabase
+            .from('agenda_deportiva')
+            .select('id, equipo_id, fecha')
+            .eq('club_id', profile.club_id)
+            .eq('tipo', 'entrenamiento');
+
+          if (events && events.length > 0) {
+            const eventIds = events.map(e => e.id);
+            const { data: attendance } = await supabase
+              .from('asistencia')
+              .select('evento_id, estado, evaluaciones')
+              .in('evento_id', eventIds);
+
+            const attendanceByEvent: Record<string, number> = {};
+            (attendance || []).forEach(a => {
+              if (a.estado !== null || (a.evaluaciones && Array.isArray(a.evaluaciones) && a.evaluaciones.length > 0)) {
+                attendanceByEvent[a.evento_id] = (attendanceByEvent[a.evento_id] || 0) + 1;
+              }
+            });
+
+            const evalMap: Record<string, { eventId: string; count: number }> = {};
+            sessionsData.forEach(s => {
+              const cleanSFecha = formatDate(s.fecha);
+              const matchingEvent = events.find(e => 
+                e.equipo_id === s.equipo_id && formatDate(e.fecha) === cleanSFecha
+              );
+              if (matchingEvent && attendanceByEvent[matchingEvent.id] > 0) {
+                evalMap[s.id!] = {
+                  eventId: matchingEvent.id,
+                  count: attendanceByEvent[matchingEvent.id]
+                };
+              }
+            });
+            setEvaluatedSessions(evalMap);
+          }
+        } catch (evalErr) {
+          console.error("Error al cargar estado de evaluación de sesiones:", evalErr);
+        }
+      }
     } catch (err) {
       console.error("Error fetching sessions:", err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function fetchEvaluations(session: PlanningSession) {
+    if (!session.fecha || !session.equipo_id) return;
+    try {
+      setLoadingEvaluations(true);
+      setEvaluations([]);
+      const { data: events } = await supabase
+        .from('agenda_deportiva')
+        .select('id')
+        .eq('equipo_id', session.equipo_id)
+        .eq('fecha', session.fecha)
+        .eq('tipo', 'entrenamiento')
+        .limit(1);
+
+      if (events && events.length > 0) {
+        const eventId = events[0].id;
+        const { data: attendance } = await supabase
+          .from('asistencia')
+          .select('id, deportista:deportistas(nombre_completo, apellidos), evaluaciones, puntaje_total')
+          .eq('evento_id', eventId);
+        
+        const withEvals = (attendance || []).filter(a => a.evaluaciones && Array.isArray(a.evaluaciones) && a.evaluaciones.length > 0);
+        setEvaluations(withEvals);
+      }
+    } catch (err) {
+      console.error("Error fetching evaluations:", err);
+    } finally {
+      setLoadingEvaluations(false);
     }
   }
 
@@ -257,6 +388,8 @@ export default function Planning() {
       const { equipo, ...saveData } = form as any;
       const payload = {
         ...saveData,
+        fecha: formatDate(form.fecha),
+        hora: formatTime(form.hora),
         club_id: profile.club_id
       };
 
@@ -330,70 +463,157 @@ export default function Planning() {
         </Button>
       </div>
 
+      {/* Team Tabs Filter */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-4">
+        <button
+          onClick={() => setSelectedTeamFilter('all')}
+          className={cn(
+            "px-4 py-2 rounded-xl text-xs font-black uppercase italic tracking-wider transition-all",
+            selectedTeamFilter === 'all'
+              ? "bg-black text-white dark:bg-white dark:text-black"
+              : "bg-gray-50 text-gray-500 hover:bg-gray-100 dark:bg-white/5 dark:text-gray-400 dark:hover:bg-white/10"
+          )}
+        >
+          {t('common.all') || 'Todos'}
+        </button>
+        {teams.map(team => (
+          <button
+            key={team.id}
+            onClick={() => setSelectedTeamFilter(team.id)}
+            className={cn(
+              "px-4 py-2 rounded-xl text-xs font-black uppercase italic tracking-wider transition-all",
+              selectedTeamFilter === team.id
+                ? "bg-black text-white dark:bg-white dark:text-black"
+                : "bg-gray-50 text-gray-500 hover:bg-gray-100 dark:bg-white/5 dark:text-gray-400 dark:hover:bg-white/10"
+            )}
+          >
+            {team.nombre}
+          </button>
+        ))}
+      </div>
+
       {/* Sessions Grid */}
       {loading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)]" />
         </div>
-      ) : sessions.length === 0 ? (
+      ) : sessions.filter(s => selectedTeamFilter === 'all' || s.equipo_id === selectedTeamFilter).length === 0 ? (
         <div className="bg-white dark:bg-[#1e293b]/40 border-2 border-dashed border-gray-100 dark:border-white/5 rounded-[48px] p-20 text-center">
           <FileText size={48} className="mx-auto text-gray-200 mb-4" />
           <p className="text-gray-500 font-medium">{t('calendar.no_players_found')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {sessions.map(session => (
-            <div 
-              key={session.id}
-              onClick={() => { setForm(session); setShowModal(true); }}
-              className="bg-white dark:bg-[#1e293b]/40 border border-gray-100 dark:border-white/5 rounded-[40px] p-8 hover:border-[var(--primary-50)] transition-all cursor-pointer group"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <div className="p-3 bg-emerald-500/10 rounded-2xl text-emerald-500">
-                  <CalendarIcon size={20} />
-                </div>
-                {session.completada && (
-                  <div className="bg-[var(--primary)] text-black text-[8px] font-black px-2 py-1 rounded-full uppercase italic">
-                    {t('calendar.pres')}
+          {sessions.filter(s => selectedTeamFilter === 'all' || s.equipo_id === selectedTeamFilter).map(session => {
+            const evalInfo = session.id ? evaluatedSessions[session.id] : null;
+            const isEvaluated = Boolean(evalInfo);
+
+            return (
+              <div 
+                key={session.id}
+                onClick={() => { 
+                  const normalizedSession = {
+                    ...session,
+                    fecha: formatDate(session.fecha),
+                    hora: formatTime(session.hora)
+                  };
+                  setForm(normalizedSession); 
+                  setShowModal(true); 
+                  fetchEvaluations(normalizedSession); 
+                }}
+                className={cn(
+                  "bg-white dark:bg-[#1e293b]/40 rounded-[40px] p-8 transition-all cursor-pointer group flex flex-col justify-between relative",
+                  isEvaluated
+                    ? "border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 dark:border-emerald-400"
+                    : "border border-gray-100 dark:border-white/5 hover:border-[var(--primary-50)]"
+                )}
+              >
+                <div>
+                  <div className="flex justify-between items-start mb-6">
+                    <div className={cn(
+                      "p-3 rounded-2xl",
+                      isEvaluated ? "bg-emerald-500/10 text-emerald-500" : "bg-emerald-500/10 text-emerald-500"
+                    )}>
+                      <CalendarIcon size={20} />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isEvaluated && (
+                        <div className="bg-emerald-500 text-white dark:bg-emerald-500 dark:text-black text-[8px] font-black px-2.5 py-1 rounded-full uppercase italic flex items-center gap-1 shadow-sm">
+                          <CheckCircle2 size={12} /> Evaluada
+                        </div>
+                      )}
+                      {session.completada && (
+                        <div className="bg-[var(--primary)] text-black text-[8px] font-black px-2 py-1 rounded-full uppercase italic">
+                          {t('calendar.pres')}
+                        </div>
+                      )}
+                    </div>
                   </div>
+                  <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase italic mb-2 truncate group-hover:text-[var(--primary)] transition-colors">
+                    {session.titulo}
+                  </h3>
+                  <div className="flex items-center gap-2 text-xs text-gray-500 font-bold mb-6">
+                     {session.equipo?.nombre && (
+                       <>
+                        <span className="text-[var(--primary)]">{session.equipo.nombre}</span>
+                        <span>•</span>
+                       </>
+                     )}
+                    <span className="bg-gray-100 dark:bg-white/5 px-2 py-1 rounded-lg uppercase tracking-wider">{session.periodo}</span>
+                    <span>•</span>
+                    <span>{formatDate(session.fecha)}</span>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-gray-400">
+                      <span>{t('planning.objectives')}</span>
+                      <span>{session.objetivos.length}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {session.objetivos.slice(0, 3).map((obj, i) => (
+                        <div key={i} className="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 px-2 py-1 rounded-lg text-[8px] font-bold text-gray-600 dark:text-gray-400 border border-transparent">
+                          {getObjectiveIcon(obj.type)}
+                          {obj.type}
+                        </div>
+                      ))}
+                      {session.objetivos.length > 3 && (
+                        <div className="bg-gray-50 dark:bg-white/5 px-2 py-1 rounded-lg text-[8px] font-bold text-gray-400">
+                          +{session.objetivos.length - 3}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {isEvaluated && evalInfo && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const targetCalendarPath = profile?.rol === 'entrenador' 
+                        ? '/coach/calendar' 
+                        : profile?.rol === 'jefatura' 
+                        ? '/sports-dir/calendar' 
+                        : '/club/calendar';
+
+                      navigate(targetCalendarPath, { 
+                        state: { 
+                          openAttendance: true, 
+                          eventId: evalInfo.eventId,
+                          teamId: session.equipo_id,
+                          date: session.fecha
+                        } 
+                      });
+                    }}
+                    className="w-full mt-6 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-black uppercase italic text-[10px] tracking-wider rounded-2xl h-11 flex items-center justify-center gap-2 transition-all shadow-sm"
+                  >
+                    <Eye size={16} /> Ver la Evaluación
+                  </Button>
                 )}
               </div>
-              <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase italic mb-2 truncate group-hover:text-[var(--primary)] transition-colors">
-                {session.titulo}
-              </h3>
-              <div className="flex items-center gap-2 text-xs text-gray-500 font-bold mb-6">
-                 {session.equipo?.nombre && (
-                   <>
-                    <span className="text-[var(--primary)]">{session.equipo.nombre}</span>
-                    <span>•</span>
-                   </>
-                 )}
-                <span className="bg-gray-100 dark:bg-white/5 px-2 py-1 rounded-lg uppercase tracking-wider">{session.periodo}</span>
-                <span>•</span>
-                <span>{session.fecha}</span>
-              </div>
-              
-              <div className="space-y-4">
-                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-gray-400">
-                  <span>{t('planning.objectives')}</span>
-                  <span>{session.objetivos.length}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {session.objetivos.slice(0, 3).map((obj, i) => (
-                    <div key={i} className="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 px-2 py-1 rounded-lg text-[8px] font-bold text-gray-600 dark:text-gray-400 border border-transparent">
-                      {getObjectiveIcon(obj.type)}
-                      {obj.type}
-                    </div>
-                  ))}
-                  {session.objetivos.length > 3 && (
-                    <div className="bg-gray-50 dark:bg-white/5 px-2 py-1 rounded-lg text-[8px] font-bold text-gray-400">
-                      +{session.objetivos.length - 3}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -460,12 +680,12 @@ export default function Planning() {
                     value={form.fecha}
                     onChange={async (e) => {
                       const selectedDate = e.target.value;
-                      const selected = availableDates.find(d => d.fecha === selectedDate);
+                      const selected = availableDates.find(d => formatDate(d.fecha) === selectedDate);
                       
                       if (selected) {
                         const dateObj = new Date(selectedDate + 'T00:00:00');
                         const weekNo = getWeekNumber(dateObj);
-                        const cleanTime = selected.hora_inicio ? selected.hora_inicio.substring(0, 5) : '';
+                        const cleanTime = formatTime(selected.hora_inicio);
                         
                         // Calcular sesión sugerida
                         const { data: weekPlans } = await supabase
@@ -485,11 +705,15 @@ export default function Planning() {
                     }}
                   >
                     <option value="" className="dark:bg-[#0f1115] text-gray-500 italic">Elegir sesión pendiente...</option>
-                    {availableDates.map((d, i) => (
-                      <option key={i} value={d.fecha} className="dark:bg-[#1e293b]">
-                        📅 {d.fecha} - ⏰ {d.hora_inicio} - {d.titulo}
-                      </option>
-                    ))}
+                    {availableDates.map((d, i) => {
+                      const cleanD = formatDate(d.fecha);
+                      const cleanT = formatTime(d.hora_inicio);
+                      return (
+                        <option key={i} value={cleanD} className="dark:bg-[#1e293b]">
+                          📅 {cleanD} - ⏰ {cleanT} - {d.titulo}
+                        </option>
+                      );
+                    })}
                   </select>
                   <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--primary)]">
                     <CalendarIcon size={18} />
@@ -559,6 +783,51 @@ export default function Planning() {
               className="w-full p-6 bg-gray-50 dark:bg-white/5 border-none rounded-[32px] text-sm font-medium focus:ring-2 focus:ring-[var(--primary)] dark:text-white min-h-[100px] disabled:opacity-50"
             />
           </div>
+
+          {/* Section 5: Evaluaciones (Si existen) */}
+          {form.id && (
+            <div className="space-y-4 pt-6 border-t border-gray-100 dark:border-white/5">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-[var(--primary-10)] rounded-xl text-[var(--primary)]">
+                  <Trophy size={18} />
+                </div>
+                <h4 className="text-lg font-black text-gray-900 dark:text-white uppercase italic">Evaluaciones de la Sesión</h4>
+              </div>
+
+              {loadingEvaluations ? (
+                <div className="flex items-center justify-center py-6">
+                  <Loader2 className="w-6 h-6 animate-spin text-[var(--primary)]" />
+                </div>
+              ) : evaluations.length === 0 ? (
+                <div className="bg-gray-50 dark:bg-white/5 rounded-2xl p-6 text-center text-xs text-gray-500 font-bold">
+                  No hay evaluaciones registradas para esta sesión de entrenamiento.
+                </div>
+              ) : (
+                <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+                  {evaluations.map((ev, idx) => (
+                    <div key={idx} className="bg-gray-50 dark:bg-white/5 rounded-2xl p-4 border border-gray-100 dark:border-white/5">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-xs font-black text-gray-900 dark:text-white uppercase italic">
+                          {ev.deportista ? `${ev.deportista.nombre_completo} ${ev.deportista.apellidos || ''}` : 'Deportista'}
+                        </span>
+                        <span className="bg-[var(--primary-10)] text-[var(--primary)] text-[10px] font-black px-2 py-1 rounded-lg uppercase tracking-wide">
+                          Puntaje: {ev.puntaje_total}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                        {ev.evaluaciones.map((detail: any, i: number) => (
+                          <div key={i} className="flex justify-between items-center bg-white dark:bg-black/20 p-2 rounded-xl text-[10px] font-bold text-gray-600 dark:text-gray-400">
+                            <span>{detail.objetivo}</span>
+                            <span className="text-[var(--primary)] font-black">{detail.puntaje}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Section 2: Objectives */}
           <div className="space-y-6">

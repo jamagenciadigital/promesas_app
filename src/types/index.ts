@@ -63,6 +63,7 @@ export interface Club {
   temporada_fin?: string;
   created_at: string;
   plan_id?: string;
+  modulos_personalizados?: string[] | null;
   nit?: string;
   reconocimiento_deportivo_url?: string;
   documento_representante_url?: string;
@@ -70,6 +71,7 @@ export interface Club {
     nombre: string;
     precio: number;
     comision?: number;
+    modulos_activos?: string[];
   };
 }
 

@@ -6,7 +6,7 @@ import {
   Settings, Eye, ShieldAlert, CheckCircle2,
   MapPin, Globe, Phone, Mail, Trophy, CreditCard,
   Plus, MoreVertical, Hash, Calendar, ArrowLeft,
-  Trash2, ShieldCheck, Lock, AlertTriangle, Users
+  Trash2, ShieldCheck, Lock, AlertTriangle, Users, Check, Award
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -17,6 +17,26 @@ import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
+const ALL_MODULES = [
+  { id: 'admin_club', label: 'Admin Club' },
+  { id: 'equipos', label: 'Equipos & Roster' },
+  { id: 'entrenadores', label: 'Entrenadores' },
+  { id: 'cartera', label: 'Cartera & Finanzas' },
+  { id: 'padre_hijo', label: 'Portal Padre/Hijo' },
+  { id: 'comunicaciones', label: 'Comunicaciones' },
+  { id: 'admin_equipo', label: 'Admin Equipo' },
+  { id: 'pqrs', label: 'PQRS' },
+  { id: 'reserva_escenarios', label: 'Reserva Escenarios' },
+  { id: 'juegos_amistosos', label: 'Gestión de Juegos' },
+  { id: 'performance_lab', label: 'Performance Lab' },
+  { id: 'compras_nomina_pagos', label: 'Compras / Pagos / Nómina' },
+  { id: 'direccion_deportiva', label: 'Dirección Deportiva' },
+  { id: 'asistencia_juegos', label: 'Asistencia y Eventos' },
+  { id: 'nomina_deportiva', label: 'Nómina Deportiva' },
+  { id: 'marketing', label: 'Marketing' },
+  { id: 'logistica', label: 'Logística' },
+];
+
 export default function ClubList() {
   const navigate = useNavigate();
   const { setActiveClubId, setIsViewOnly } = useAuth();
@@ -26,6 +46,12 @@ export default function ClubList() {
 
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isPermisosModalOpen, setIsPermisosModalOpen] = useState(false);
+  const [permisosClub, setPermisosClub] = useState<Club | null>(null);
+  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [toggledModules, setToggledModules] = useState<string[]>([]);
+  const [savingPermisos, setSavingPermisos] = useState(false);
+  const [permisosError, setPermisosError] = useState<string | null>(null);
   const [selectedClub, setSelectedClub] = useState<Club | null>(null);
   const [deportes, setDeportes] = useState<any[]>([]);
   const [planes, setPlanes] = useState<any[]>([]);
@@ -145,7 +171,7 @@ export default function ClubList() {
       setLoading(true);
       const { data, error } = await supabase
         .from('clubes')
-        .select('*, deportes(nombre), planes_suscripcion(nombre, precio, comision)')
+        .select('*, deportes(nombre), planes_suscripcion(nombre, precio, comision, modulos_activos)')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -274,6 +300,55 @@ export default function ClubList() {
     navigate('/club');
   };
 
+  const getPlan = (club: Club): { nombre: string; modulos_activos?: string[] } | null => {
+    if (!club.planes_suscripcion) return null;
+    return Array.isArray(club.planes_suscripcion) ? club.planes_suscripcion[0] : club.planes_suscripcion;
+  };
+
+  const openPermisos = (club: Club) => {
+    setPermisosClub(club);
+    setSelectedPlanId(club.plan_id || '');
+    setIsPermisosModalOpen(true);
+    setPermisosError(null);
+    const plan = getPlan(club);
+    const baseModules = (club.modulos_personalizados && club.modulos_personalizados.length > 0)
+      ? club.modulos_personalizados
+      : (plan?.modulos_activos || []);
+    setToggledModules([...baseModules]);
+  };
+
+  const toggleModule = (modId: string) => {
+    if (modId === 'admin_club') return;
+    setToggledModules(prev =>
+      prev.includes(modId) ? prev.filter(m => m !== modId) : [...prev, modId]
+    );
+  };
+
+  const handleSavePermisos = async () => {
+    if (!permisosClub) return;
+    setSavingPermisos(true);
+    setPermisosError(null);
+    try {
+      const { error } = await supabase
+        .from('clubes')
+        .update({
+          plan_id: selectedPlanId || null,
+          modulos_personalizados: toggledModules,
+        })
+        .eq('id', permisosClub.id);
+      if (error) throw error;
+      
+      setIsPermisosModalOpen(false);
+      setPermisosClub(null);
+      await fetchClubs();
+    } catch (err: any) {
+      console.error('Error updating club permisos:', err);
+      setPermisosError(err.message || 'Error al actualizar permisos.');
+    } finally {
+      setSavingPermisos(false);
+    }
+  };
+
   const filteredClubs = clubs.filter(club =>
     club.nombre.toLowerCase().includes(search.toLowerCase())
   );
@@ -399,6 +474,13 @@ export default function ClubList() {
                           title="Editar"
                         >
                           <Settings size={16} />
+                        </button>
+                        <button
+                          onClick={() => openPermisos(club)}
+                          className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:scale-110 transition-all hover:bg-indigo-50 hover:text-indigo-500"
+                          title="Permisos de Módulos"
+                        >
+                          <ShieldCheck size={16} />
                         </button>
                         <button
                           onClick={() => openViewModal(club)}
@@ -643,6 +725,141 @@ export default function ClubList() {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      {/* Modal: Permisos de Módulos */}
+      <Modal
+        isOpen={isPermisosModalOpen}
+        onClose={() => { setIsPermisosModalOpen(false); setPermisosClub(null); }}
+        title="Módulos y Permisos del Club"
+        maxWidth="max-w-2xl"
+      >
+        {permisosClub && (
+          <div className="space-y-6">
+            <div className="p-4 bg-gray-50 rounded-2xl flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#182332] flex items-center justify-center text-white font-bold text-base">
+                {permisosClub.nombre.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">{permisosClub.nombre}</h3>
+                <p className="text-[10px] text-gray-400 mt-0.5">
+                  Plan actual: <span className="font-bold text-indigo-600">{getPlan(permisosClub)?.nombre || 'Sin plan asignado'}</span>
+                </p>
+              </div>
+            </div>
+
+            {permisosError && (
+              <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-center gap-2">
+                <ShieldAlert size={14} className="text-red-500 shrink-0" />
+                <p className="text-xs text-red-700 font-medium">{permisosError}</p>
+              </div>
+            )}
+
+            {/* Plan Selector */}
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Cambiar Plan</label>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => {
+                  const newPlanId = e.target.value;
+                  setSelectedPlanId(newPlanId);
+                  const plan = planes.find(p => p.id === newPlanId);
+                  if (plan) {
+                    setToggledModules([...(plan.modulos_activos || [])]);
+                  } else {
+                    setToggledModules([]);
+                  }
+                }}
+                className="w-full h-12 px-4 bg-gray-50 rounded-xl text-sm font-medium border border-gray-200 text-gray-900 outline-none focus:ring-2 focus:ring-indigo-500 transition-all appearance-none border px-3 py-2 bg-white"
+              >
+                <option value="">Sin plan</option>
+                {planes.map(p => (
+                  <option key={p.id} value={p.id}>{p.nombre}</option>
+                ))}
+              </select>
+              {selectedPlanId && (
+                <p className="text-[10px] text-indigo-500 mt-1 italic">
+                  Al seleccionar un plan se cargan sus módulos por defecto. Puedes personalizarlos abajo.
+                </p>
+              )}
+            </div>
+
+            {/* Editable Toggles */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="font-black text-xs uppercase tracking-widest text-gray-900 flex items-center gap-2">
+                  <ShieldAlert size={14} /> Módulos y Permisos
+                </h4>
+                <span className="text-[10px] font-bold text-gray-400">
+                  {toggledModules.length} / {ALL_MODULES.length} activos
+                </span>
+              </div>
+
+              {/* Plan info */}
+              {getPlan(permisosClub) && (!permisosClub.modulos_personalizados || permisosClub.modulos_personalizados.length === 0) && (
+                <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 mb-4 flex items-center gap-2">
+                  <ShieldAlert size={14} className="text-indigo-500 shrink-0" />
+                  <p className="text-[10px] text-indigo-700 font-medium">
+                    Mostrando módulos del plan <strong>{getPlan(permisosClub)!.nombre}</strong>. Activa/desactiva para personalizar este club.
+                  </p>
+                </div>
+              )}
+              {permisosClub.modulos_personalizados && permisosClub.modulos_personalizados.length > 0 && (
+                <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 mb-4 flex items-center gap-2">
+                  <Settings size={14} className="text-amber-500 shrink-0" />
+                  <p className="text-[10px] text-amber-700 font-medium">
+                    Este club tiene módulos personalizados que sobrescriben los del plan.
+                  </p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+                {ALL_MODULES.map(mod => {
+                  const active = toggledModules.includes(mod.id);
+                  return (
+                    <div
+                      key={mod.id}
+                      onClick={() => toggleModule(mod.id)}
+                      className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                        active
+                          ? 'bg-emerald-50 border-emerald-300 shadow-sm'
+                          : 'bg-white border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded flex items-center justify-center transition-all ${
+                          active ? 'bg-emerald-500' : 'bg-gray-200'
+                        }`}
+                      >
+                        {active ? <Check className="w-3 h-3 text-white" /> : null}
+                      </div>
+                      <span className={`text-xs font-bold ${active ? 'text-emerald-800' : 'text-gray-500'}`}>
+                        {mod.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <Button
+                variant="ghost"
+                onClick={() => { setIsPermisosModalOpen(false); setPermisosClub(null); }}
+                className="rounded-xl px-5"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleSavePermisos}
+                isLoading={savingPermisos}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 rounded-xl"
+              >
+                Guardar Permisos
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

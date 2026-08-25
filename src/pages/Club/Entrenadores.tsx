@@ -28,6 +28,7 @@ interface Coach {
   certificado_grado_url?: string;
   certificado_entrenador_url?: string;
   created_at: string;
+  equipos_asignados?: { id: string; nombre: string; codigo: string }[];
 }
 
 export default function Entrenadores() {
@@ -68,7 +69,9 @@ export default function Entrenadores() {
     }
     try {
       setLoading(true);
-      const { data, error } = await supabase
+
+      // 1. Fetch coaches profiles
+      const { data: coachData, error } = await supabase
         .from('perfiles')
         .select('*')
         .eq('club_id', activeClubId)
@@ -76,7 +79,41 @@ export default function Entrenadores() {
         .order('nombre', { ascending: true });
 
       if (error) throw error;
-      setCoaches(data || []);
+      const loadedCoaches = coachData || [];
+
+      // 2. Fetch assigned teams for all coaches in club
+      const coachIds = loadedCoaches.map(c => c.id);
+      let teamsByCoach: Record<string, { id: string; nombre: string; codigo: string }[]> = {};
+
+      if (coachIds.length > 0) {
+        const { data: assignments } = await supabase
+          .from('equipo_entrenadores')
+          .select(`
+            entrenador_id,
+            equipo:equipos(id, nombre, codigo, club_id)
+          `)
+          .in('entrenador_id', coachIds);
+
+        (assignments || []).forEach((a: any) => {
+          if (a.entrenador_id && a.equipo && a.equipo.club_id === activeClubId) {
+            if (!teamsByCoach[a.entrenador_id]) {
+              teamsByCoach[a.entrenador_id] = [];
+            }
+            teamsByCoach[a.entrenador_id].push({
+              id: a.equipo.id,
+              nombre: a.equipo.nombre,
+              codigo: a.equipo.codigo
+            });
+          }
+        });
+      }
+
+      const enrichedCoaches: Coach[] = loadedCoaches.map(c => ({
+        ...c,
+        equipos_asignados: teamsByCoach[c.id] || []
+      }));
+
+      setCoaches(enrichedCoaches);
     } catch (err: any) {
       console.error("Error fetching coaches:", err);
       showToast("Error al cargar entrenadores", "error");
@@ -228,7 +265,22 @@ export default function Entrenadores() {
                     )}
                 </div>
                 
-                <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight mb-4">{coach.nombre}</h3>
+                <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight mb-2">{coach.nombre}</h3>
+
+                {/* Equipos a su cargo */}
+                <div className="flex flex-wrap justify-center gap-1.5 mb-4 max-w-full">
+                  {coach.equipos_asignados && coach.equipos_asignados.length > 0 ? (
+                    coach.equipos_asignados.map(eq => (
+                      <span key={eq.id} className="text-[8px] font-black uppercase italic bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/40 px-2.5 py-1 rounded-full">
+                        {eq.nombre}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-[8px] font-bold uppercase italic text-gray-400 bg-gray-50 dark:bg-white/5 px-2.5 py-1 rounded-full">
+                      Sin equipos asignados
+                    </span>
+                  )}
+                </div>
 
                 <div className="w-full space-y-2 pt-4 border-t border-gray-50 dark:border-white/5 mb-8 text-center">
                   <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-400">
