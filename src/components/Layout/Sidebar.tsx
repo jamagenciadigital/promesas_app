@@ -10,6 +10,9 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
   const hasModule = (mod: string) => {
     if (!activeModules) return true;
     if (mod === 'admin_club') return true;
+    if (mod === 'reserva_escenarios' || mod === 'reserva_escenario') {
+      return activeModules.includes('reserva_escenarios') || activeModules.includes('reserva_escenario');
+    }
     return activeModules.includes(mod);
   };
 
@@ -85,14 +88,17 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
         .filter(item => hasModule(item.requiredMod || 'admin_club') && (!item.submenu || item.submenu.length > 0))
         .map(({requiredMod, ...rest}) => rest);
     case 'padre':
-      return [
-        { name: t('nav.dashboard'), icon: Home, path: '/player' },
-        { name: t('nav.my_ficha'), icon: User, path: '/player/profile' },
-        { name: 'Mis Reservas', icon: Calendar, path: '/player/reservations' },
-        { name: 'PQRS', icon: MessageCircle, path: '/player/pqrs' },
-        { name: t('nav.cartera'), icon: Activity, path: '/player/finance' },
-        { name: t('nav.calendar'), icon: Calendar, path: '/player/calendar' },
+      const playerItems = [
+        { name: t('nav.dashboard'), icon: Home, path: '/player', requiredMod: 'admin_club' },
+        { name: t('nav.my_ficha'), icon: User, path: '/player/profile', requiredMod: 'admin_club' },
+        { name: 'Mis Reservas', icon: Calendar, path: '/player/reservations', requiredMod: 'reserva_escenarios' },
+        { name: 'PQRS', icon: MessageCircle, path: '/player/pqrs', requiredMod: 'pqrs' },
+        { name: t('nav.cartera'), icon: Activity, path: '/player/finance', requiredMod: 'cartera' },
+        { name: t('nav.calendar'), icon: Calendar, path: '/player/calendar', requiredMod: 'admin_club' },
       ];
+      return playerItems
+        .filter(item => hasModule(item.requiredMod || 'admin_club'))
+        .map(({requiredMod, ...rest}) => rest);
     case 'direccion_deportiva':
       const dirDeportivaItems = [
         { name: 'Dirección Deportiva', icon: Home, path: '/sports-dir' }, 
@@ -184,12 +190,13 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
 
   useEffect(() => {
     async function loadPlanModules() {
-      if (activeClubId) {
+      const targetClubId = activeClubId || profile?.club_id;
+      if (targetClubId) {
          try {
             const { data: club } = await supabase
               .from('clubes')
               .select('plan_id, modulos_personalizados')
-              .eq('id', activeClubId)
+              .eq('id', targetClubId)
               .single();
 
             if (club?.modulos_personalizados && Array.isArray(club.modulos_personalizados) && club.modulos_personalizados.length > 0) {
@@ -211,7 +218,7 @@ export default function Sidebar({ isMobile, isMobileOpen, onClose }: SidebarProp
       }
     }
     loadPlanModules();
-  }, [activeClubId]);
+  }, [activeClubId, profile?.club_id]);
 
   useEffect(() => {
     navItems.forEach((item: any) => {
