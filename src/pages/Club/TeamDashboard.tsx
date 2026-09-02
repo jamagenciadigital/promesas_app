@@ -88,11 +88,28 @@ export default function TeamDashboard() {
       if (currentPlayers.length === 0 && team?.id) {
         const { data } = await supabase
           .from('deportistas')
-          .select('id, nombre_completo, apellidos, foto_url')
+          .select('id, nombre_completo, apellidos, foto_url, estado_pago')
           .or(`equipo_id.eq.${team.id},equipo_id_2.eq.${team.id},equipo_id_3.eq.${team.id}`)
           .in('estado', ['activo', 'pendiente', 'pendiente_validacion']);
         currentPlayers = data || [];
         setPlayers(currentPlayers);
+      }
+
+      // Check cartera table for pending/unpaid charges for team athletes
+      const playerIds = currentPlayers.map((p: any) => p.id);
+      let pendingDebtPlayerIds = new Set<string>();
+      if (playerIds.length > 0) {
+        try {
+          const { data: carteraData } = await supabase
+            .from('cartera')
+            .select('deportista_id, estado')
+            .in('deportista_id', playerIds)
+            .in('estado', ['pendiente', 'atrasado', 'vencido', 'verificando']);
+
+          (carteraData || []).forEach((c: any) => pendingDebtPlayerIds.add(c.deportista_id));
+        } catch (cErr) {
+          console.warn("Error fetching cartera for players:", cErr);
+        }
       }
 
       const { data: existingRecords } = await supabase
@@ -105,10 +122,15 @@ export default function TeamDashboard() {
 
       const mergedList = currentPlayers.map((p: any) => {
         const rec = attendanceMap.get(p.id);
+        const hasDebt = pendingDebtPlayerIds.has(p.id) || p.estado_pago === 'mora' || p.estado_pago === 'deuda';
+        const isPaidUp = !hasDebt;
+
         return {
           deportista_id: p.id,
           nombre: `${p.nombre_completo || ''} ${p.apellidos || ''}`.trim(),
           foto_url: p.foto_url,
+          estado_pago: p.estado_pago,
+          isPaidUp,
           estado: rec?.estado || null,
           notas: rec?.notas || ''
         };
@@ -145,7 +167,7 @@ export default function TeamDashboard() {
 
       const { error } = await supabase
         .from('asistencia')
-        .upsert(upserts, { onConflict: 'evento_id,deportista_id' });
+        .upsert(upserts, { onConflict: 'deportista_id,evento_id' });
 
       if (error) throw error;
 
@@ -2583,11 +2605,21 @@ export default function TeamDashboard() {
                       )}
                     </div>
                     <div>
-                      <p className="text-sm font-black text-gray-900 dark:text-white uppercase italic tracking-tight">
-                        {athlete.nombre}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-black text-gray-900 dark:text-white uppercase italic tracking-tight">
+                          {athlete.nombre}
+                        </p>
+                        <span className={cn(
+                          "text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0",
+                          athlete.isPaidUp
+                            ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                            : "bg-red-500/10 text-red-500 border-red-500/30 font-bold"
+                        )}>
+                          {athlete.isPaidUp ? '✓ AL DÍA' : '⚠ PAGO PENDIENTE'}
+                        </span>
+                      </div>
                       {athlete.notas && (
-                        <p className="text-[10px] text-gray-400 italic">Nota: {athlete.notas}</p>
+                        <p className="text-[10px] text-gray-400 italic mt-0.5">Nota: {athlete.notas}</p>
                       )}
                     </div>
                   </div>

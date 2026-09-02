@@ -29,7 +29,15 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
     case 'admin_club':
       const adminItems = [
         { name: t('nav.dashboard'), icon: Home, path: '/club', requiredMod: 'admin_club' },
-        { name: t('nav.cartera'), icon: Activity, path: '/club/finance', requiredMod: 'cartera' },
+        {
+          name: 'Finanzas & Nómina',
+          icon: Wallet,
+          requiredMod: 'admin_club',
+          submenu: [
+            { name: t('nav.cartera'), icon: Activity, path: '/club/finance', requiredMod: 'cartera' },
+            { name: 'Nómina & Pagos', icon: Wallet, path: '/club/pro/nomina', requiredMod: 'compras_nomina_pagos' },
+          ].filter(sub => hasModule(sub.requiredMod))
+        },
         {
           name: 'Dir Deportiva',
           icon: Shield,
@@ -44,15 +52,18 @@ const getNavItems = (role: string | undefined, t: (key: string) => string, activ
             { name: 'Panel Dirección', icon: Shield, path: '/club/pro/direccion', requiredMod: 'direccion_deportiva' },
           ].filter(sub => hasModule(sub.requiredMod))
         },
-        { name: 'Reservas', icon: Calendar, path: '/club/reservations', requiredMod: 'reserva_escenarios' },
-        { name: 'Comunicaciones', icon: MessageCircle, path: '/club/comunicaciones', requiredMod: 'comunicaciones' },
-        
-        // Módulos Pro
-        { name: 'Logística', icon: Box, path: '/club/logistica', requiredMod: 'logistica' },
-        { name: 'Nómina & Pagos', icon: Wallet, path: '/club/pro/nomina', requiredMod: 'compras_nomina_pagos' },
-        { name: 'Marketing', icon: Share2, path: '/club/pro/marketing', requiredMod: 'marketing' },
-        
-        { name: 'PQRS', icon: MessageCircle, path: '/club/pqrs', requiredMod: 'pqrs' },
+        {
+          name: 'Club',
+          icon: Building2,
+          requiredMod: 'admin_club',
+          submenu: [
+            { name: 'Reservas', icon: Calendar, path: '/club/reservations', requiredMod: 'reserva_escenarios' },
+            { name: 'Comunicaciones', icon: MessageCircle, path: '/club/comunicaciones', requiredMod: 'comunicaciones' },
+            { name: 'Logística', icon: Box, path: '/club/logistica', requiredMod: 'logistica' },
+            { name: 'Marketing', icon: Share2, path: '/club/pro/marketing', requiredMod: 'marketing' },
+            { name: 'PQRS', icon: MessageCircle, path: '/club/pqrs', requiredMod: 'pqrs' },
+          ].filter(sub => hasModule(sub.requiredMod))
+        },
         { name: t('nav.settings'), icon: Settings, path: '/club/settings', requiredMod: 'admin_club' },
       ];
       return adminItems

@@ -668,12 +668,33 @@ export default function Calendar() {
       const attendanceMap = new Map();
       existingAttendance?.forEach(a => attendanceMap.set(a.deportista_id, a));
 
+      // Fetch cartera pending records for players
+      const playerIds = players.map(p => p.id);
+      let pendingDebtPlayerIds = new Set<string>();
+      if (playerIds.length > 0) {
+        try {
+          const { data: carteraData } = await supabase
+            .from('cartera')
+            .select('deportista_id, estado')
+            .in('deportista_id', playerIds)
+            .in('estado', ['pendiente', 'atrasado', 'vencido', 'verificando']);
+
+          (carteraData || []).forEach(c => pendingDebtPlayerIds.add(c.deportista_id));
+        } catch (cErr) {
+          console.warn("Error fetching cartera for players in Calendar:", cErr);
+        }
+      }
+
       const mergedData = players.map(p => {
         const existing = attendanceMap.get(p.id);
+        const hasDebt = pendingDebtPlayerIds.has(p.id) || p.estado_pago === 'mora' || p.estado_pago === 'deuda';
+        const isPaidUp = !hasDebt;
+
         return {
           deportista_id: p.id,
           nombre: `${p.nombre_completo} ${p.apellidos}`,
-          estado_pago: p.estado_pago || 'pendiente',
+          estado_pago: p.estado_pago || 'al_dia',
+          isPaidUp,
           estado: existing?.estado || null,
           notas: existing?.notas || '',
           evaluaciones: existing?.evaluaciones || [],
@@ -736,7 +757,7 @@ export default function Calendar() {
 
       const { error } = await supabase
         .from('asistencia')
-        .upsert(upserts, { onConflict: 'evento_id,deportista_id' });
+        .upsert(upserts, { onConflict: 'deportista_id,evento_id' });
 
       if (error) throw error;
 
@@ -1128,9 +1149,9 @@ export default function Calendar() {
                       <div className="flex items-center gap-2 mt-1">
                         <span className={cn(
                           "text-[8px] font-black px-2 py-0.5 rounded-full uppercase italic",
-                          record.estado_pago === 'pagado' ? "bg-emerald-500/10 text-emerald-500" : "bg-red-600 text-white"
+                          record.isPaidUp ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/30" : "bg-red-600 text-white"
                         )}>
-                          {record.estado_pago === 'pagado' ? 'Al día' : 'Pendiente Pago'}
+                          {record.isPaidUp ? '✓ Al día' : 'Pendiente Pago'}
                         </span>
                       </div>
                     </div>
@@ -2035,12 +2056,12 @@ export default function Calendar() {
               attendanceData.map((record, idx) => (
                 <div key={record.deportista_id} className={cn(
                   "bg-white dark:bg-white/5 p-4 rounded-[32px] border transition-all space-y-4",
-                  record.estado_pago !== 'pagado' ? "border-amber-500/30" : "border-gray-100 dark:border-white/5"
+                  !record.isPaidUp ? "border-amber-500/30" : "border-gray-100 dark:border-white/5"
                 )}>
                    <div className="flex items-center justify-between">
                       <div className="flex flex-col">
                         <span className="text-xs font-black dark:text-white truncate max-w-[150px]">{record.nombre}</span>
-                        {record.estado_pago !== 'pagado' && (
+                        {!record.isPaidUp && (
                           <span className="text-[8px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 self-start px-1.5 py-0.5 rounded-full mt-1 uppercase">
                             ⚠️ {t('calendar.wallet_warning')}
                           </span>

@@ -1,10 +1,16 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+
 import express from 'express';
 import cors from 'cors';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import path from 'path';
 import fs from 'fs';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -866,8 +872,9 @@ async function executeQuery(table: string, method: string, args: any[], filters:
   if (method === 'select') {
     queryText = `SELECT * FROM "${schemaName}"."${table}" ${whereString} ${orderByClause} ${limitClause}`;
   } 
-  else if (method === 'insert') {
+  else if (method === 'insert' || method === 'upsert') {
     const data = args[0];
+    const options = args[1];
     const dataRows = Array.isArray(data) ? data : [data];
     if (dataRows.length === 0) {
       return { data: [], count: 0 };
@@ -903,8 +910,22 @@ async function executeQuery(table: string, method: string, args: any[], filters:
       }
       valueStrings.push(`(${rowVals.join(', ')})`);
     }
+
+    let onConflictClause = '';
+    const conflictTarget = options?.onConflict || (table === 'asistencia' ? 'deportista_id, evento_id' : null);
+    if (conflictTarget || method === 'upsert') {
+      const targetCols = conflictTarget 
+        ? conflictTarget.split(',').map((c: string) => `"${c.trim()}"`).join(', ') 
+        : '"id"';
+      const updateCols = cols.filter(c => c !== 'id').map(c => `"${c}" = EXCLUDED."${c}"`).join(', ');
+      if (updateCols.length > 0) {
+        onConflictClause = ` ON CONFLICT (${targetCols}) DO UPDATE SET ${updateCols}`;
+      } else {
+        onConflictClause = ` ON CONFLICT (${targetCols}) DO NOTHING`;
+      }
+    }
     
-    queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')} RETURNING *`;
+    queryText = `INSERT INTO "${schemaName}"."${table}" (${colStrings}) VALUES ${valueStrings.join(', ')}${onConflictClause} RETURNING *`;
   }
    else if (method === 'update') {
     const data = args[0];

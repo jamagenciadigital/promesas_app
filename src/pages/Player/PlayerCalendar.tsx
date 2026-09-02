@@ -118,6 +118,33 @@ export default function PlayerCalendar() {
          console.error("Error fetching player games:", err);
       }
 
+      // Check which events have been evaluated (exist in asistencia)
+      const eventIds = finalEvents.map((e: any) => e.id);
+      let evaluatedEventIds = new Set<string>();
+      let playerAttendanceMap = new Map<string, any>();
+
+      if (eventIds.length > 0) {
+        const { data: assistData } = await supabase
+          .from('asistencia')
+          .select('*')
+          .in('evento_id', eventIds);
+
+        if (assistData) {
+          assistData.forEach((a: any) => {
+            evaluatedEventIds.add(a.evento_id);
+            if (a.deportista_id === profile?.deportista_id) {
+              playerAttendanceMap.set(a.evento_id, a);
+            }
+          });
+        }
+      }
+
+      finalEvents = finalEvents.map((e: any) => ({
+        ...e,
+        isEvaluated: evaluatedEventIds.has(e.id),
+        playerAttendance: playerAttendanceMap.get(e.id)
+      }));
+
       setEvents(finalEvents);
     } catch (err) {
       console.error("Error fetching player events:", err);
@@ -245,20 +272,45 @@ export default function PlayerCalendar() {
             </div>
         ) : (
           events.map((event) => (
-            <div key={event.id} className="group bg-white dark:bg-[#16171b] border border-gray-100 dark:border-white/5 rounded-[40px] p-8 hover:border-[var(--primary)] hover:shadow-2xl transition-all duration-500 relative overflow-hidden">
+            <div 
+              key={event.id} 
+              className={cn(
+                "group border rounded-[40px] p-8 hover:shadow-2xl transition-all duration-500 relative overflow-hidden",
+                event.isEvaluated 
+                  ? "bg-gradient-to-b from-purple-500/10 via-purple-500/5 to-transparent border-purple-500/30 dark:border-purple-500/40 hover:border-purple-500" 
+                  : "bg-white dark:bg-[#16171b] border-gray-100 dark:border-white/5 hover:border-[var(--primary)]"
+              )}
+            >
                {/* Date Badge */}
                <div className="absolute top-0 right-0 p-6">
-                  <div className="w-14 h-14 bg-black dark:bg-[#111215] rounded-2xl flex flex-col items-center justify-center shadow-lg group-hover:bg-[var(--primary)] transition-colors">
-                     <span className="text-[10px] font-black text-gray-400 group-hover:text-black uppercase leading-none">{parseLocalDate(event.fecha).toLocaleString('es-ES', { month: 'short' })}</span>
-                     <span className="text-xl font-black text-white group-hover:text-black tabular-nums">{parseLocalDate(event.fecha).getDate()}</span>
+                  <div className={cn(
+                    "w-14 h-14 rounded-2xl flex flex-col items-center justify-center shadow-lg transition-colors",
+                    event.isEvaluated 
+                      ? "bg-purple-600 text-white" 
+                      : "bg-black dark:bg-[#111215] text-white group-hover:bg-[var(--primary)] group-hover:text-black"
+                  )}>
+                     <span className={cn(
+                       "text-[10px] font-black uppercase leading-none",
+                       event.isEvaluated ? "text-purple-200" : "text-gray-400 group-hover:text-black"
+                     )}>
+                       {parseLocalDate(event.fecha).toLocaleString('es-ES', { month: 'short' })}
+                     </span>
+                     <span className="text-xl font-black tabular-nums">{parseLocalDate(event.fecha).getDate()}</span>
                   </div>
                </div>
 
                <div className="space-y-6 pt-4">
                   <div className="space-y-2">
-                    <span className={`px-3 py-1 text-[8px] font-black uppercase tracking-widest rounded-full ${event.isJuego ? 'bg-[var(--primary-20)] text-[var(--primary)]' : event.tipo === 'entrenamiento' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
-                      {event.isJuego ? 'Partido Amistoso' : event.tipo}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`px-3 py-1 text-[8px] font-black uppercase tracking-widest rounded-full ${event.isJuego ? 'bg-[var(--primary-20)] text-[var(--primary)]' : event.tipo === 'entrenamiento' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                        {event.isJuego ? 'Partido Amistoso' : event.tipo}
+                      </span>
+                      {event.isEvaluated && (
+                        <span className="px-3 py-1 text-[8px] font-black uppercase tracking-widest rounded-full bg-purple-600 text-white flex items-center gap-1 shadow-sm">
+                          ✓ EVALUADO
+                        </span>
+                      )}
+                    </div>
                     <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase italic tracking-tighter leading-tight pr-12 line-clamp-2">{event.titulo}</h3>
                   </div>
 
@@ -273,6 +325,21 @@ export default function PlayerCalendar() {
                     </div>
                   </div>
 
+                  {event.playerAttendance && (
+                    <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-between">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-purple-400">Asistencia / Eval:</span>
+                      <span className={cn(
+                        "text-[9px] font-black uppercase italic px-2 py-0.5 rounded-lg",
+                        event.playerAttendance.estado === 'presente' ? "bg-emerald-500/20 text-emerald-400" :
+                        event.playerAttendance.estado === 'tarde' ? "bg-amber-500/20 text-amber-400" :
+                        "bg-red-500/20 text-red-400"
+                      )}>
+                        {event.playerAttendance.estado ? event.playerAttendance.estado.toUpperCase() : 'REGISTRADO'} 
+                        {event.playerAttendance.puntaje_total && parseFloat(event.playerAttendance.puntaje_total) > 0 ? ` (${parseFloat(event.playerAttendance.puntaje_total)}%)` : ''}
+                      </span>
+                    </div>
+                  )}
+
                   {event.descripcion && (
                     <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 italic leading-relaxed">{event.descripcion}</p>
                   )}
@@ -280,9 +347,14 @@ export default function PlayerCalendar() {
                   <div className="pt-4 flex gap-2">
                       <Button 
                         onClick={() => fetchEventDetails(event)}
-                        className="flex-1 py-3 bg-gray-50 dark:bg-white/5 text-[9px] font-black uppercase tracking-widest italic rounded-xl border border-gray-100 dark:border-white/5 hover:bg-[var(--primary)] hover:text-black transition-all"
+                        className={cn(
+                          "flex-1 py-3 text-[9px] font-black uppercase tracking-widest italic rounded-xl transition-all border",
+                          event.isEvaluated 
+                            ? "bg-purple-600 text-white hover:bg-purple-500 border-purple-500 shadow-lg shadow-purple-500/20"
+                            : "bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-white/5 hover:bg-[var(--primary)] hover:text-black"
+                        )}
                       >
-                        {confirmedEvents.has(event.id) ? 'Ver Detalles' : 'Ver Invitación'}
+                        {event.isEvaluated ? '✓ Ver Evaluación' : confirmedEvents.has(event.id) ? 'Ver Detalles' : 'Ver Invitación'}
                       </Button>
                   </div>
                </div>
@@ -299,6 +371,23 @@ export default function PlayerCalendar() {
         maxWidth="max-w-2xl"
       >
         <div className="space-y-8">
+           {selectedEvent?.isEvaluated && (
+              <div className="p-4 rounded-2xl bg-purple-600/10 border border-purple-500/30 flex items-center justify-between">
+                 <div className="flex items-center gap-3">
+                    <div className="p-2 bg-purple-600 text-white rounded-xl">
+                       <CheckCircle2 size={16} />
+                    </div>
+                    <div>
+                       <p className="text-xs font-black uppercase italic text-purple-400">Entrenamiento Evaluado</p>
+                       <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">El cuerpo técnico ha registrado la asistencia y evaluación de este entrenamiento</p>
+                    </div>
+                 </div>
+                 <span className="px-3 py-1 text-[8px] font-black uppercase tracking-widest rounded-full bg-purple-600 text-white shrink-0">
+                    ✓ EVALUADO
+                 </span>
+              </div>
+           )}
+
            <div className="grid grid-cols-2 gap-4">
               <div className="p-6 bg-gray-50 dark:bg-white/5 rounded-3xl space-y-2">
                  <div className="flex items-center gap-2 text-[var(--primary)]">

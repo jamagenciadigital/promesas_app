@@ -57,6 +57,7 @@ import DireccionDeportiva from './pages/Club/Pro/DireccionDeportiva';
 import PerformanceLab from './pages/Club/Pro/PerformanceLab';
 import NewPerformanceEvaluation from './pages/Club/Pro/NewPerformanceEvaluation';
 import AthletePerformanceHistory from './pages/Club/Pro/AthletePerformanceHistory';
+import NominaPagos from './pages/Club/Pro/NominaPagos';
 import RegisterElitePlayer from './pages/Club/RegisterElitePlayer';
 import PublicReservation from './pages/Escenario/PublicReservation';
 import ConsultaReserva from './pages/Escenario/ConsultaReserva';
@@ -131,6 +132,7 @@ function App() {
                   <Route path="finance" element={<Cartera />} />
                   <Route path="finance/:id" element={<CarteraDetails />} />
                   <Route path="pro/direccion" element={<DireccionDeportiva />} />
+                  <Route path="pro/nomina" element={<NominaPagos />} />
                   <Route path="performance-lab" element={<PerformanceLab />} />
                   <Route path="performance-lab/new-evaluation/:athleteId" element={<NewPerformanceEvaluation />} />
                   <Route path="performance-lab/history/:athleteId" element={<AthletePerformanceHistory />} />
